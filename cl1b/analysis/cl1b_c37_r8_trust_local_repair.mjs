@@ -89,11 +89,11 @@ function run(s,mode){
  return {credit,paid,earned,correct,wrong,skip,done,dead,peak,queries,edits,evictions,gateMiss,postMiss,repairQueries,cacheHits,ledger,trace};
 }
 const scenarios=[];
-for(const seed of [10973,11087,11213,11329,11443,11579])for(const reg of regimes)for(const initial of [80,500])for(const price of [6,24])for(const cap of [2,4])scenarios.push(scenario(seed,reg,initial,price,cap));
+for(const seed of [10973,11087,11213,11329,11443,11579])for(const reg of regimes)for(const initial of [80,500])for(const price of [6,12,24])for(const cap of [2,4])scenarios.push(scenario(seed,reg,initial,price,cap));
 const rows=scenarios.map(s=>({seed:s.seed,reg:s.reg,initial:s.initial,price:s.price,cap:s.cap,arms:Object.fromEntries(modes.map(m=>[m,run(s,m)]))}));
 function agg(rs){return Object.fromEntries(modes.map(m=>[m,{paid:rs.reduce((n,r)=>n+r.arms[m].paid,0),correct:rs.reduce((n,r)=>n+r.arms[m].correct,0),wrong:rs.reduce((n,r)=>n+r.arms[m].wrong,0),skip:rs.reduce((n,r)=>n+r.arms[m].skip,0),complete:rs.filter(r=>!r.arms[m].dead&&r.arms[m].done===256).length,strict:rs.filter(r=>!r.arms[m].dead&&r.arms[m].correct===256&&r.arms[m].credit>=r.initial).length,safe95:rs.filter(r=>!r.arms[m].dead&&r.arms[m].wrong===0&&r.arms[m].correct>=244&&r.arms[m].credit>=r.initial).length,net:rs.reduce((n,r)=>n+r.arms[m].credit-r.initial,0),queries:rs.reduce((n,r)=>n+r.arms[m].queries,0),repairQueries:rs.reduce((n,r)=>n+r.arms[m].repairQueries,0),edits:rs.reduce((n,r)=>n+r.arms[m].edits,0),evictions:rs.reduce((n,r)=>n+r.arms[m].evictions,0),peak:Math.max(...rs.map(r=>r.arms[m].peak))}]))}
 const high=rows.filter(r=>r.initial===500&&r.price===6),paired=rows.filter(r=>modes.every(m=>!r.arms[m].dead));
-const summary={worlds:rows.length*modes.length,pairedScenarios:rows.length,offersPerArm:rows.length*256,all:agg(rows),highCheap:agg(high),allArmComplete:paired.length,groups:Object.fromEntries(regimes.map(k=>[k,agg(high.filter(r=>r.reg===k))])),price:Object.fromEntries([6,24].map(p=>[p,agg(rows.filter(r=>r.price===p))])),capacity:Object.fromEntries([2,4].map(c=>[c,agg(high.filter(r=>r.cap===c))]))};
+const summary={worlds:rows.length*modes.length,pairedScenarios:rows.length,offersPerArm:rows.length*256,all:agg(rows),highCheap:agg(high),allArmComplete:paired.length,groups:Object.fromEntries(regimes.map(k=>[k,agg(high.filter(r=>r.reg===k))])),price:Object.fromEntries([6,12,24].map(p=>[p,agg(rows.filter(r=>r.price===p))])),capacity:Object.fromEntries([2,4].map(c=>[c,agg(high.filter(r=>r.cap===c))]))};
 const report={tier:"NON_NATIVE_TRUST_LOCAL_REPAIR",summary,rows,scenarios};
 
 console.log(JSON.stringify(report,null,2));
