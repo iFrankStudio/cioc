@@ -1,0 +1,79 @@
+Native execution evidence: workflow run 46597884488, head 1c48f296bca5193e480030c9c86a2c74932b4da6, completed success.
+Source: https://github.com/iFrankStudio/cioc/actions/runs/46597884488
+Selected contiguous test-output excerpts from actual job logs (setup and cleanup omitted). Not full raw logs or independent per-step traces.
+
+JOB 142471455211
+2026-12-01T07:23:27.8082112Z running 3 tests
+2026-12-01T07:23:27.8083612Z halted child storage retained; paid attempts=19
+2026-12-01T07:23:27.8099189Z test c38_r0_launched_halt_retains_storage ... ok
+2026-12-01T07:23:27.8099716Z test c38_r0_unlaunched_graph_reclamation ... ok
+2026-12-01T07:23:27.8365427Z cell=Outcome { done: 24, steps: 2443, probes: 3, sales: 24, rejected: 2, installs: 3, credit: 1380 } literal=Outcome { done: 24, steps: 2443, probes: 3, sales: 24, rejected: 2, installs: 3, credit: 1380 } register=Outcome { done: 24, steps: 2443, probes: 3, sales: 24, rejected: 2, installs: 3, credit: 1380 } suppressed=Outcome { done: 0, steps: 391, probes: 4, sales: 0, rejected: 3, installs: 3, credit: 0 }
+2026-12-01T07:23:27.8366920Z [1m[92m     Running[0m tests/cl1b_c38_r1_halt_reclamation.rs (target/debug/build/cl0-world/c7c1eb30b7d73448/out/cl1b_c38_r1_halt_reclamation-c7c1eb30b7d73448)
+2026-12-01T07:23:27.8367566Z test c38_r0_reuse_and_rollback ... ok
+2026-12-01T07:23:27.8367739Z 
+2026-12-01T07:23:27.8368170Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2026-12-01T07:23:27.8368458Z 
+2026-12-01T07:23:27.8372293Z 
+2026-12-01T07:23:27.8372458Z running 3 tests
+2026-12-01T07:23:27.8374743Z reclaim=false steps=7 launches=1 halted=1 peak=9
+2026-12-01T07:23:27.8375324Z reclaim=true steps=60 launches=10 halted=10 peak=9
+2026-12-01T07:23:27.8375958Z test c38_r1_bounded_repeated_launch_and_reclaim ... ok
+2026-12-01T07:23:27.8376514Z test c38_r1_references_and_traps_are_not_reaped ... ok
+2026-12-01T07:23:27.8377470Z test c38_r1_reader_grant_and_snapshot_compatibility ... ok
+2026-12-01T07:23:27.8377784Z 
+2026-12-01T07:23:27.8378384Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+JOB 142471455594
+2026-12-01T07:23:19.4548112Z running 1 test
+2026-12-01T07:23:19.4600075Z reward=100 wrong=false ResultRow { completed: 12, correct: 12, wrong: 0, steps: 1461, probes: 12, sales: 12, producer_credit: 517, buyer_credit: 1142 }
+2026-12-01T07:23:19.4607558Z reward=0 wrong=false ResultRow { completed: 1, correct: 1, wrong: 0, steps: 215, probes: 2, sales: 2, producer_credit: 0, buyer_credit: 2905 }
+2026-12-01T07:23:19.4615045Z reward=100 wrong=true ResultRow { completed: 1, correct: 0, wrong: 1, steps: 215, probes: 2, sales: 0, producer_credit: 0, buyer_credit: 2905 }
+2026-12-01T07:23:19.4615970Z test c36_r6_native_paid_probe_and_reciprocal_production ... ok
+2026-12-01T07:23:19.4616297Z 
+2026-12-01T07:23:19.4616668Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-01T07:23:19.4617052Z 
+2026-12-01T07:23:19.4618479Z [1m[92m     Running[0m tests/cl1b_c36_r7_native_verified_publication.rs (target/debug/build/cl0-world/5be3c9d56305de26/out/cl1b_c36_r7_native_verified_publication-5be3c9d56305de26)
+2026-12-01T07:23:19.4627549Z 
+2026-12-01T07:23:19.4627656Z running 1 test
+2026-12-01T07:23:19.4750755Z fresh: Row { completed: 24, accepted: 24, rejected: 0, invalid_candidates: 0, steps: 3311, probes: 24, sales: 24, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.4834791Z cache: Row { completed: 24, accepted: 24, rejected: 0, invalid_candidates: 1, steps: 2325, probes: 2, sales: 24, producer_credit: 1445, buyer_credit: 11450 }
+2026-12-01T07:23:19.4908009Z no_retry: Row { completed: 24, accepted: 12, rejected: 12, invalid_candidates: 12, steps: 2039, probes: 1, sales: 12, producer_credit: 394, buyer_credit: 12787 }
+2026-12-01T07:23:19.4923714Z cache_zero: Row { completed: 4, accepted: 4, rejected: 0, invalid_candidates: 0, steps: 427, probes: 1, sales: 4, producer_credit: 0, buyer_credit: 14793 }
+2026-12-01T07:23:19.5042920Z fresh: Row { completed: 24, accepted: 24, rejected: 0, invalid_candidates: 0, steps: 3311, probes: 24, sales: 24, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.5142355Z cache: Row { completed: 24, accepted: 24, rejected: 0, invalid_candidates: 5, steps: 2797, probes: 6, sales: 24, producer_credit: 1185, buyer_credit: 11238 }
+2026-12-01T07:23:19.5186597Z no_retry: Row { completed: 14, accepted: 4, rejected: 10, invalid_candidates: 11, steps: 1227, probes: 1, sales: 4, producer_credit: 0, buyer_credit: 13993 }
+2026-12-01T07:23:19.5202614Z cache_zero: Row { completed: 4, accepted: 4, rejected: 0, invalid_candidates: 0, steps: 427, probes: 1, sales: 4, producer_credit: 0, buyer_credit: 14793 }
+2026-12-01T07:23:19.5319909Z fresh: Row { completed: 24, accepted: 24, rejected: 0, invalid_candidates: 0, steps: 3311, probes: 24, sales: 24, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.5462595Z cache: Row { completed: 19, accepted: 19, rejected: 0, invalid_candidates: 19, steps: 3999, probes: 20, sales: 19, producer_credit: 0, buyer_credit: 11221 }
+2026-12-01T07:23:19.5485114Z no_retry: Row { completed: 7, accepted: 1, rejected: 6, invalid_candidates: 6, steps: 627, probes: 1, sales: 1, producer_credit: 0, buyer_credit: 14593 }
+2026-12-01T07:23:19.5500638Z cache_zero: Row { completed: 2, accepted: 2, rejected: 0, invalid_candidates: 2, steps: 415, probes: 2, sales: 2, producer_credit: 0, buyer_credit: 14805 }
+2026-12-01T07:23:19.5501288Z test c36_r7_native_verified_publication ... ok
+2026-12-01T07:23:19.5501518Z 
+2026-12-01T07:23:19.5501958Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+2026-12-01T07:23:19.5502373Z 
+2026-12-01T07:23:19.5505750Z [1m[92m     Running[0m tests/cl1b_c36_r8_native_sensing_path_edit.rs (target/debug/build/cl0-world/d99797d8f2200098/out/cl1b_c36_r8_native_sensing_path_edit-d99797d8f2200098)
+2026-12-01T07:23:19.5517326Z 
+2026-12-01T07:23:19.5517450Z running 1 test
+2026-12-01T07:23:19.5673712Z stable fresh: Row { completed: 24, steps: 3311, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.5787086Z stable cache: Row { completed: 24, steps: 2325, probes: 2, sales: 24, invalid_candidates: 1, patch_attempts: 0, edits: 0, producer_credit: 1445, buyer_credit: 11450 }
+2026-12-01T07:23:19.5911999Z stable adaptive: Row { completed: 24, steps: 2491, probes: 4, sales: 24, invalid_candidates: 1, patch_attempts: 3, edits: 3, producer_credit: 1350, buyer_credit: 11379 }
+2026-12-01T07:23:19.6120419Z stable edit_off: Row { completed: 24, steps: 3739, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 22, edits: 0, producer_credit: 606, buyer_credit: 10875 }
+2026-12-01T07:23:19.6272700Z mixed fresh: Row { completed: 24, steps: 3311, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.6397925Z mixed cache: Row { completed: 24, steps: 2797, probes: 6, sales: 24, invalid_candidates: 5, patch_attempts: 0, edits: 0, producer_credit: 1185, buyer_credit: 11238 }
+2026-12-01T07:23:19.6556466Z mixed adaptive: Row { completed: 24, steps: 3299, probes: 12, sales: 24, invalid_candidates: 5, patch_attempts: 11, edits: 11, producer_credit: 898, buyer_credit: 11023 }
+2026-12-01T07:23:19.6757972Z mixed edit_off: Row { completed: 24, steps: 3731, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 18, edits: 0, producer_credit: 610, buyer_credit: 10879 }
+2026-12-01T07:23:19.6908108Z fast fresh: Row { completed: 24, steps: 3311, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.7085935Z fast cache: Row { completed: 19, steps: 3999, probes: 20, sales: 19, invalid_candidates: 19, patch_attempts: 0, edits: 0, producer_credit: 0, buyer_credit: 11221 }
+2026-12-01T07:23:19.7260167Z fast adaptive: Row { completed: 24, steps: 3695, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 628, buyer_credit: 10897 }
+2026-12-01T07:23:19.7438101Z fast edit_off: Row { completed: 24, steps: 3695, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 628, buyer_credit: 10897 }
+2026-12-01T07:23:19.7590231Z switch fresh: Row { completed: 24, steps: 3311, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.7749361Z switch cache: Row { completed: 24, steps: 3599, probes: 13, sales: 24, invalid_candidates: 12, patch_attempts: 0, edits: 0, producer_credit: 742, buyer_credit: 10879 }
+2026-12-01T07:23:19.7893965Z switch adaptive: Row { completed: 24, steps: 3053, probes: 14, sales: 24, invalid_candidates: 0, patch_attempts: 1, edits: 1, producer_credit: 1009, buyer_credit: 11158 }
+2026-12-01T07:23:19.8093257Z switch edit_off: Row { completed: 24, steps: 3693, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 11, edits: 0, producer_credit: 629, buyer_credit: 10898 }
+2026-12-01T07:23:19.8241150Z reverse fresh: Row { completed: 24, steps: 3311, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 0, edits: 0, producer_credit: 820, buyer_credit: 11089 }
+2026-12-01T07:23:19.8403419Z reverse cache: Row { completed: 24, steps: 3647, probes: 13, sales: 24, invalid_candidates: 12, patch_attempts: 0, edits: 0, producer_credit: 718, buyer_credit: 10855 }
+2026-12-01T07:23:19.8551228Z reverse adaptive: Row { completed: 24, steps: 3125, probes: 14, sales: 24, invalid_candidates: 1, patch_attempts: 2, edits: 2, producer_credit: 973, buyer_credit: 11122 }
+2026-12-01T07:23:19.8736358Z reverse edit_off: Row { completed: 24, steps: 3693, probes: 24, sales: 24, invalid_candidates: 0, patch_attempts: 11, edits: 0, producer_credit: 629, buyer_credit: 10898 }
+2026-12-01T07:23:19.8739798Z test c36_r8_native_sensing_path_edit ... ok
+2026-12-01T07:23:19.8740055Z 
+2026-12-01T07:23:19.8740367Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
