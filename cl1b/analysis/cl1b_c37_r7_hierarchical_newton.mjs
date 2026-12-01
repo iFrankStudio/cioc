@@ -269,4 +269,21 @@ tR('terms:terms.length,kind:','terms:newton?dif.filter(x=>x!==0).length:terms.le
 tR('["related","novel","extended","mixed","unsupported"].map(k=>','["related","novel","extended","mixed","unsupported","alias"].map(k=>');
 tR('NON_NATIVE_DIRECT_POLYNOMIAL_IDENTIFICATION','NON_NATIVE_HIERARCHICAL_NEWTON');
 
+
+tR('["two_inverse","two_inverse_hybrid","direct_compact","newton_full","newton_layered","newton_layered_gate","newton_layered_expensive"]','["two_inverse","two_inverse_hybrid","direct_compact","newton_full","newton_layered","newton_layered_gate","newton_layered_expensive","newton_full_mono","newton_layered_mono","newton_layered_mono_gate"]');
+tR('layered=mode.includes("layered");','layered=mode.includes("layered"),mono=mode.includes("mono");');
+tR('function identify(e){if(newton)return identifyNewton(e);','function identify(e){if(newton){const ok=identifyNewton(e);if(!ok||!mono)return ok;return convert();}');
+const cStart=t.indexOf('  coef=Array(35).fill(0);'),cEnd=t.indexOf('\n function engine(x)',cStart);
+if(cStart<0||cEnd<0)throw Error("conversion bounds");
+const cv=t.slice(cStart,cEnd);
+t=t.slice(0,cStart)+'  return convert();\n }\n function convert(){\n'+cv.replace('t<points.length','t<dif.length')+t.slice(cEnd);
+tR('  if(newton){\n   const stride=degree+1;', '  if(newton&&!mono){\n   const stride=degree+1;');
+tR('const v=newton?dif.reduce','const v=newton&&!mono?dif.reduce');
+tR('mode==="newton_layered_gate")','mode==="newton_layered_gate"||mode==="newton_layered_mono_gate")');
+tR('terms:newton?dif.filter(x=>x!==0).length:terms.length','terms:newton&&!mono?dif.filter(x=>x!==0).length:terms.length');
+// Explicit adversarial point audit: the target is defined as base +1 at
+// its trap. Check actual candidate at this point without changing policy.
+tR('  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){\n   const x=[i,j,k],bin=', '  const auditPoints=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)auditPoints.push([i,j,k]);if(e.g.kind==="alias")auditPoints.push(e.g.trap);\n  for(const x of auditPoints){\n   const bin=');
+r('const semantic=safe&&sigs.get(recipe.join(","))===e.key;if(safe&&!semantic)semanticErrors++;','const semantic=safe&&sigs.get(recipe.join(","))===e.key&&(!(e.g.kind==="alias")||val(recipe,e.g.trap)===val(e.g,e.g.trap));if(safe&&!semantic)semanticErrors++;');
+
 console.log(JSON.stringify(new Function(s.replace(/^#![^\n]*\n/,"")+t+"\nreturn report;")(),null,2));
