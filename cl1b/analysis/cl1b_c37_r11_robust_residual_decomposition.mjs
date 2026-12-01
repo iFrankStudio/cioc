@@ -2,7 +2,7 @@
 // C37-R8: isolate trust and local repair after induction. Preinstalled base model.
 // Abstract paid operations, exact external oracle and one-bit external feedback.
 const assert=(x,m)=>{if(!x)throw Error(m)};
-const modes=["feedback_repair","global_probe","structured","robust","robust_exact","robust_off","robust_cooldown","oracle_direct"];
+const modes=["feedback_repair","global_probe","structured","robust","robust_exact","robust_off","robust_cooldown","robust_sparse","robust_sparse_off","oracle_direct"];
 const regimes=["clean","persistent","global","regional","global_local","rare","quadrant","regional_local","alias","diagonal","moving_boundary"];
 function rng(seed){let z=seed>>>0;return n=>{z=(Math.imul(z,1664525)+1013904223)>>>0;return Math.floor(z/4294967296*n)}}
 const base=(x,y)=>2*x-y+x*y;
@@ -256,14 +256,14 @@ function structure(s,mode){
 }
 
 function robust(s,mode){
- const exact=mode==="robust_exact",off=mode==="robust_off",cool=mode==="robust_cooldown";
+ const sparse=mode.startsWith("robust_sparse"),exact=mode==="robust_exact",off=mode==="robust_off"||mode==="robust_sparse_off",cool=mode==="robust_cooldown"||sparse;
  let credit=s.initial,paid=0,earned=0,correct=0,wrong=0,done=0,dead=false,queries=0,peak=40,attempts=0,installs=0,broadBad=0,compositeBad=0,failed=0,exceptions=0,evictions=0,kind=0,values=[0],last=-100,lastKey=-1,blockedUntil=0;
  const bank=[],samples=[],candidate=[],proposed=[],ledger={},types=[0,0,0,0];
  const pay=(k,n=1)=>{assert(Number.isSafeInteger(n)&&n>=0,"cost");if(credit<n)throw STOP;credit-=n;paid+=n;ledger[k]=(ledger[k]??0)+n};
  const space=()=>{const n=40+1+values.length+(cool?3:0)+bank.length*3+samples.length*2+candidate.length+proposed.length*3;peak=Math.max(peak,n);assert(n<=112,"storage "+n)};
  function evalBase(k){pay("input",2);pay("alu",4);return base(k%4-2,Math.floor(k/4)-2)}
  function which(type,k){return type===0?0:type===1?(k%4>=2?1:0):type===2?(k>=8?1:0):(k%4>=2?1:0)+(k>=8?2:0)}
- function evalResidual(type,vals,k){pay("kind_read");pay("dispatch");if(type!==0)pay("region_test",type===3?3:1);pay("model_read");return vals[which(type,k)]}
+ function evalResidual(type,vals,k){pay("kind_read");if(!sparse)pay("dispatch");if(type!==0)pay("region_test",type===3?3:1);pay("model_read");return vals[which(type,k)]}
  function observe(r,k,b){pay("query",s.price);queries++;if(b===undefined)b=evalBase(k);pay("alu");return r.oracle[k]-b}
  function locate(k){pay("cache_policy");for(let i=0;i<bank.length;i++){pay("key_read");pay("compare");if(bank[i].k===k)return i}return -1}
  function local(k,d,i){pay("compare");if(i>=0){if(d===0){pay("release",3);bank.splice(i,1)}else{pay("cache_write");bank[i].d=d}return}
@@ -290,7 +290,7 @@ function robust(s,mode){
  pay("candidate_read",4);pay("candidate_write",v.length);pay("release",4-v.length);candidate.splice(0,4,...v);
  // Fourth coordinate is always held out of majority fit (unless trigger
  // itself; still an observation not used in fitting).
- for(let g=0;g<4;g++)sample(r,key(g,3));
+ for(let g=0;g<4;g++){pay("validation_policy");if(!sparse||g===which(3,r.k)||g===(which(3,r.k)+3)%4)sample(r,key(g,3));}
  let oldMiss=0,newMiss=0;
  for(const a of samples){
   pay("sample_read",2);const old=evalResidual(kind,values,a.k),p=evalResidual(type,candidate,a.k);
@@ -325,7 +325,7 @@ function robust(s,mode){
   let probe=true;
   if(cool){pay("trigger_read",3);pay("alu");pay("compare",3);probe=lastKey!==r.k&&t-last<=16&&t>=blockedUntil;pay("trigger_write",2);lastKey=r.k;last=t;}
   pay("compare");
-  if(d!==d0&&probe){if(diagnose(r,d,t))continue;if(cool){pay("alu");pay("trigger_write");blockedUntil=t+16}}
+  if(d!==d0&&probe){if(diagnose(r,d,t))continue;if(cool){pay("alu");pay("trigger_write");blockedUntil=t+(sparse?32:16)}}
   pay("alu");local(r.k,d-d0,idx);
  }
  pay("release",1+values.length+bank.length*3+(cool?3:0));
