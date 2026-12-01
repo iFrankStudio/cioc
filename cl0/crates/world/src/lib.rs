@@ -1045,6 +1045,9 @@ pub struct World {
     /// Environment-held computation credits; transfers preserve the total inventory.
     #[serde(default)]
     compute_pool: u64,
+    /// Opt-in neutral lifetime law: successful Halt can release unencumbered executable storage.
+    #[serde(default, skip_serializing_if = "is_false")]
+    reclaim_halted_processes: bool,
     /// Generic, opt-in substrate rule: a zero-credit actor may attempt its own
     /// next DrawCompute using one world-pool credit as the instruction charge.
     /// Not equivalent to an actor-targeted host refill or autonomous energy creation.
@@ -1159,6 +1162,7 @@ impl World {
             total_storage_limit: None,
             strict_accounting: false,
             compute_pool: 0,
+            reclaim_halted_processes: false,
             pool_paid_draw: false,
             pool_paid_all_instructions: false,
             recoverable_draw_shortage: false,
@@ -1189,6 +1193,19 @@ impl World {
         let mut world = Self::new(storage_limit, max_nodes_per_process);
         world.total_storage_limit = Some(total);
         world
+    }
+
+    /// Enable only on a fresh strict-capacity world. No implicit graph/cell deletion,
+    /// trap cleanup, actor rescue or credit creation. IDs remain monotonic.
+    pub fn with_reclaim_halted_processes(mut self) -> Self {
+        assert!(self.strict_accounting && self.total_storage_limit.is_some(), "requires strict bounded world");
+        assert!(self.processes.is_empty() && self.events.is_empty(), "enable before loading or intervening");
+        self.reclaim_halted_processes = true;
+        self
+    }
+
+    pub fn reclaim_halted_processes_enabled(&self) -> bool {
+        self.reclaim_halted_processes
     }
 
     pub fn occupied_units(&self) -> usize {
@@ -1370,6 +1387,10 @@ impl World {
 
     /// External initial loading, intentionally distinct from internally executed CIL.
     pub fn load(&mut self, process: Process) -> Result<(), &'static str> {
+        // Retired identities must not be reassigned while shared cells may retain provenance.
+        if self.reclaim_halted_processes && process.id < self.next_process_id {
+            return Err("process id below lifetime high-water mark");
+        }
         if self.processes.contains_key(&process.id) {
             return Err("duplicate process id");
         }
@@ -1651,6 +1672,21 @@ impl World {
                 EventKind::Trapped(message)
             }
         };
+        let credits = p.credits;
+        // The paid Halt itself is the actor request. Preserve stopped actors
+        // that still hold graph ownership or read grants; traps are never reaped.
+        // Existing shared data and historical writer IDs remain unchanged.
+        let reclaim = self.reclaim_halted_processes
+            && matches!(&kind, EventKind::Halted)
+            && !self.graph_objects.values().any(|g| g.owner == id || g.readers.contains(&id));
+        let mut credits_after = credits;
+        if reclaim {
+            if let Some(pool) = self.compute_pool.checked_add(credits) {
+                self.compute_pool = pool;
+                self.processes.remove(&id).expect("halted actor exists");
+                credits_after = 0;
+            }
+        }
         self.tick += 1;
         self.events.push(Event {
             tick: self.tick,
@@ -1658,7 +1694,7 @@ impl World {
             process: id,
             pc,
             kind,
-            credits_after: p.credits,
+            credits_after,
             pool_paid_attempt,
         });
         true
