@@ -53,7 +53,7 @@ fn hoisted()->Vec<Op>{
     let mut v=prefix(6);
     let leaf=6+15*3;
     let tail=leaf+16*7;
-    for i in 0..15 {
+    for i in 0..15_usize {
         let depth=(usize::BITS-(i+1).leading_zeros()-1) as i64;
         let b=6+3*i;
         let target=|n:usize| if n<15 {6+3*n} else {leaf+(n-15)*7};
