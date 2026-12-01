@@ -1,0 +1,21 @@
+# C38-R7 — native paid unknown affine inference
+
+Parent 76b076abaa43c6c04c59e5af0b555fd058335cc4. Test 19cf708e3bb619f04648ff7cdc6d0f0d006c195e; CI 38d3df8464547904b740990880d1d5ccada90c72. Native pending until actual job logs. No new VM primitives.
+
+## Experimental protocol
+
+360 native worlds: five slopes -2,-1,0,1,2 with intercept 3-a; three regimes (exact affine, +7 exception at x=2, +7 exception at x=4); query transfer price6/40/100; verified sale reward0/100; four producers. Each world has24 offers, x=3+(5i mod8), all nonnegative and disjoint from training0/1 and holdout2. Same producer program per mode/price across targets, no target constants in producer code, cells initially zero except offered input. Buyer code contains hidden coefficients/exception, inaccessible via guest data reads in this protocol (kernel is not a general confidentiality sandbox). Buyer computes target with ordinary paid CIL repeated addition, then adds intercept/exception. Buyer responds to exact query only after producer transfer and request; verifies candidate on separate request, pays reward only on equality. Producer copies verified candidate to distinct formal cell13 and signals receipt14. Both actor fees, query and reward transfers checked with exact conserved inventory at every step. Initial private credits producer30000, buyer300000, no pool/refill. Strict cap320, shared cell limit16; eleven fixed cells. Host only changes next offer after receipt, never patches producer or supplies target output. All actors persist through24 receipts. No unbounded negative liquidity test; high initial funding intentionally ensures comparative complete exposure. No independent full native replay.
+
+Modes:
+- direct: buy exact answer for each offer, then separately verify and publish.
+- unchecked: buy x0/x1, store b=f(0) and a=f(1)-b, compute all production via ordinary repeated Add, fall back to direct on first rejection.
+- validated: same, buy x2 and compare independent model prediction before production. On failure switch to direct permanently; on later rejected candidate switch to direct, retry current offer. Rejected candidate never formal publication.
+- relearn: same validated learner but starts again after each successful receipt, even if model rejected. Amortization control, not matched exact cost when fallback trajectories differ.
+
+Training identifies affine model family assumed by programmer. x=2 exception tests detection at validation; x=4 exception tests a finite validation alias. No autonomous hypothesis-family selection or dynamically authored program, only learned data coefficients. Affine fit assumes no nonlinear terms. Model evaluation uses repeated addition and no free multiply. Producer uses exact feedback verification as a service; buyer cost is metered but not charged to producer separately beyond the agreed transfer. Direct baseline verifies even after purchasing exact output, since reward protocol is identical. Shared memory globally readable, honest buyer/producer programs and single request outstanding; not proof of adversarial privacy or enforcement of payment against arbitrary CIL.
+
+## Frozen checks
+
+24 correct formal receipts and24 sales per world, no traps, exact conserved total inventory; no host credit replenishment, no executable mutation. Direct24 probes and zero rejections. Exact affine unchecked2 probes, validated3, relearn72, zero production rejections. Holdout exception validated27 probes, zero production rejections; unchecked production still affine because exception outside production inputs. Production alias validated incurs one rejected candidate then paid direct recovery. Query, verified sale, candidate and final outputs recorded by native events. Compare producer net credit vs direct and reward0 to distinguish external productive income from private initial budget; total system inventory necessarily declines by native instruction charges. Repeated input schedule not evidence of unbounded generalization. Test output will be archived if successful, not interpreted before run. Historical observer failures unresolved. B3/B4 NOT_MET.
+
+Native command: cd cl0 && cargo test --locked -p cl0-world --test cl1b_c38_r7_native_paid_unknown_affine -- --nocapture
