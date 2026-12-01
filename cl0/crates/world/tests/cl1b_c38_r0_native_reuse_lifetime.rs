@@ -176,6 +176,13 @@ fn c38_r0_reuse_and_rollback() {
     let c=trial("register",&offers);
     let off=trial("literal_off",&offers);
     println!("cell={a:?} literal={b:?} register={c:?} suppressed={off:?}");
+    // Independent subset instruction-model predictions, not native observations.
+    assert_eq!(a.steps,2443);
+    assert_eq!(a.credit,1380);
+    assert_eq!(off.steps,391);
+    assert_eq!(off.probes,4);
+    assert_eq!(off.rejected,3);
+    assert_eq!(off.installs,3);
     assert_eq!(a.done,24);
     assert_eq!(a.sales,24);
     assert_eq!(a.probes,3);
