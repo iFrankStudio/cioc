@@ -1,0 +1,37 @@
+{
+  "nodes": 243,
+  "stats": {
+    "stable": {
+      "cases": 2292,
+      "accept": 2292,
+      "reject": 0,
+      "min": 233,
+      "max": 912,
+      "sum": 1088336,
+      "peak": 266
+    },
+    "mixed": {
+      "cases": 1488,
+      "accept": 111,
+      "reject": 1377,
+      "min": 132,
+      "max": 2470,
+      "sum": 509069,
+      "peak": 265
+    },
+    "edge": {
+      "cases": 15,
+      "accept": 4,
+      "reject": 11,
+      "min": 10,
+      "max": 2269,
+      "sum": 12892,
+      "peak": 265
+    }
+  },
+  "low": {
+    "result": null,
+    "steps": 5,
+    "peak": 250
+  }
+}
