@@ -1,0 +1,3 @@
+# R25f native economic gate results
+
+NATIVE_CI_OBSERVED. Source 0d7126e5c14954823cfe571838c9f924cd7e84b1; run46918561062 job143593287194, completed 2026-12-02 15:48:45 UTC. 1728 worlds complete, 145152 verified receipts, 142.84s. R24 net1608928 strict290 peak417; arbitrary net2083668 strict284 peak636; compact net2122040 strict284 peak615; gate net2137258 strict284 peak615. Gate attempts1154 vs1212 compact; net +15218 (+0.717%). Broad rebuild912 vs916; domain mismatch32 in both. Native matches prior totals. No survival improvement. Global workflow46918561079 failed; historical observer failures unresolved. B3/B4 NOT_MET.
