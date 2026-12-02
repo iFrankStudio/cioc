@@ -659,7 +659,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
 fn c38_r21_native_reuse_boundary(){
     for a in [-2,2]{let b=3-a;
         for reg in ["affine","slow","fast"]{
-            for width in [2,7,28]{for horizon in [56,112]{for price in [6,100]{
+            for width in [2,7,28]{for horizon in [width as usize,56,112]{for price in [6,100]{
                 for schedule in ["spread","grouped"]{let reward=480;let initial=30000;
                     for mode in ["direct","memo","table_repair","cheap_cool"]{
                         let r=trial(mode,a,b,reg,price,reward,initial,width,horizon,schedule);
