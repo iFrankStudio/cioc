@@ -978,7 +978,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
         Op::Write { address: 0, value: 1, next: 460 }, // 459
         Op::Const { dst: 1, value: 2, next: 461 }, // 460
         Op::Const { dst: 0, value: 76, next: 462 }, // 461
-        Op::Write { address: 0, value: 1, next: 463 }, // 462
+        Op::Write { address: 0, value: 1, next: 483 }, // 462
         Op::Const { dst: 0, value: 16, next: 464 }, // 463
         Op::Write { address: 0, value: 1, next: 465 }, // 464
         Op::Const { dst: 0, value: 10, next: 466 }, // 465
@@ -999,6 +999,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
         Op::Const { dst: 0, value: 74, next: 481 }, // 480
         Op::Write { address: 0, value: 1, next: 482 }, // 481
         Op::Const { dst: 3, value: 0, next: 141 }, // 482
+        Op::Const { dst: 1, value: 0, next: 463 }, // 483
     ],
     "experience_arbitrary_off"=>vec![
         Op::Const { dst: 1, value: 0, next: 1 }, // 0
@@ -1463,7 +1464,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
         Op::Write { address: 0, value: 1, next: 460 }, // 459
         Op::Const { dst: 1, value: 2, next: 461 }, // 460
         Op::Const { dst: 0, value: 76, next: 462 }, // 461
-        Op::Write { address: 0, value: 1, next: 463 }, // 462
+        Op::Write { address: 0, value: 1, next: 483 }, // 462
         Op::Const { dst: 0, value: 16, next: 464 }, // 463
         Op::Write { address: 0, value: 1, next: 465 }, // 464
         Op::Const { dst: 0, value: 10, next: 466 }, // 465
@@ -1484,6 +1485,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
         Op::Const { dst: 0, value: 74, next: 481 }, // 480
         Op::Write { address: 0, value: 1, next: 482 }, // 481
         Op::Const { dst: 3, value: 0, next: 141 }, // 482
+        Op::Const { dst: 1, value: 0, next: 463 }, // 483
     ],
     "experience"=>vec![
         Op::Const { dst: 1, value: 0, next: 1 }, // 0
@@ -2502,7 +2504,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
             if matches!(&ev.kind,EventKind::CellWritten{key:76,value:2}){reused+=2;}
         }
         if p.stopped{assert_eq!(ev.process,1);assert!(matches!(&ev.kind,EventKind::Trapped(s) if s=="insufficient process compute"));trap=true;break;}
-        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
+        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){if mode.starts_with("experience_arbitrary")&&pc0==469{assert_eq!(w.cell(16),Some(0),"holdout must query f(0)");}probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
         if ev.process==2&&matches!(q.code.nodes[bc0],Op::TransferCompute{..}){sales+=1;assert_eq!(bc-q.credits,reward as u64+1);assert_eq!(p.credits-pc,reward as u64);}
         if ev.process==2&&matches!(&ev.kind,EventKind::CellWritten{key:11,value:0})&&w.cell(10)==Some(2){rejected+=1;}
         if (mode=="cheap_cool"||mode.starts_with("experience"))&&ev.process==1{
