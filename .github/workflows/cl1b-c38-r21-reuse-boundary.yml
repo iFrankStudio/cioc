@@ -1,0 +1,20 @@
+name: CL1B C38 R21 reuse boundary
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-c38-r21-reuse-boundary.yml'
+      - 'cl0/crates/world/tests/cl1b_c38_r21_native_reuse_boundary.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Execute equal-cost reuse boundary experiment
+        working-directory: cl0
+        run: cargo test --locked -p cl0-world --test cl1b_c38_r21_native_reuse_boundary -- --nocapture
