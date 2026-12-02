@@ -26,6 +26,8 @@ pub enum Op {
         rhs: usize,
         next: usize,
     },
+    /// Generic paid signed comparison: dst=1 iff lhs<rhs, else 0.
+    LessThan { dst: usize, lhs: usize, rhs: usize, next: usize },
     Read {
         dst: usize,
         address: usize,
@@ -233,6 +235,18 @@ impl Op {
                 next,
             } => Ok([
                 2,
+                i64::try_from(*dst).map_err(|_| "operand exceeds i64".to_string())?,
+                i64::try_from(*lhs).map_err(|_| "operand exceeds i64".to_string())?,
+                i64::try_from(*rhs).map_err(|_| "operand exceeds i64".to_string())?,
+                i64::try_from(*next).map_err(|_| "operand exceeds i64".to_string())?,
+            ]),
+            Op::LessThan {
+                dst,
+                lhs,
+                rhs,
+                next,
+            } => Ok([
+                36,
                 i64::try_from(*dst).map_err(|_| "operand exceeds i64".to_string())?,
                 i64::try_from(*lhs).map_err(|_| "operand exceeds i64".to_string())?,
                 i64::try_from(*rhs).map_err(|_| "operand exceeds i64".to_string())?,
@@ -543,6 +557,7 @@ impl Op {
             Op::Const { .. } => 0,
             Op::Add { .. } => 1,
             Op::Sub { .. } => 2,
+            Op::LessThan { .. } => 36,
             Op::Read { .. } => 3,
             Op::ReadLastWriter { .. } => 33,
             Op::Write { .. } => 4,
@@ -583,6 +598,7 @@ impl Op {
             Op::Const { next, .. }
             | Op::Add { next, .. }
             | Op::Sub { next, .. }
+            | Op::LessThan { next, .. }
             | Op::Read { next, .. }
             | Op::ReadLastWriter { next, .. }
             | Op::Write { next, .. }
@@ -829,6 +845,7 @@ impl Op {
                 dst: slot(1)?,
                 next: slot(2)?,
             }),
+            36 => Ok(Op::LessThan { dst: slot(1)?, lhs: slot(2)?, rhs: slot(3)?, next: slot(4)? }),
             _ => Err("unknown opcode tag".into()),
         }
     }
@@ -1882,6 +1899,21 @@ impl World {
                 p.registers[dst] = a.wrapping_sub(b);
                 p.pc = next;
             }
+            Op::LessThan {
+                dst,
+                lhs,
+                rhs,
+                next,
+            } => {
+                edge(next)?;
+                let a = reg(lhs)?;
+                let b = reg(rhs)?;
+                if dst >= REGISTERS {
+                    return Err("invalid register".into());
+                }
+                p.registers[dst] = i64::from(a < b);
+                p.pc = next;
+            }
             Op::SenseComputePool { dst, next } => {
                 edge(next)?;
                 if dst >= REGISTERS {
@@ -2015,6 +2047,7 @@ impl World {
                     Op::Const { next, .. }
                     | Op::Add { next, .. }
                     | Op::Sub { next, .. }
+                    | Op::LessThan { next, .. }
                     | Op::Read { next, .. }
                     | Op::ReadLastWriter { next, .. }
                     | Op::Write { next, .. }
