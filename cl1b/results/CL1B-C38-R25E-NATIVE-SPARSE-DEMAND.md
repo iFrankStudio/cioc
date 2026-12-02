@@ -1,0 +1,3 @@
+# R25e native sparse demand results
+
+NATIVE_CI_OBSERVED. Source 6a2eb4dd09e9ec86e53762ce866b237c09fac07f; run 46917272505 job 143588654840; 2026-12-02 15:42:09 UTC. Native 1152/1152 worlds complete, 96768 verified receipts, 128.31s. R24 net797408 strict194 probes5940 peak416; arbitrary net1342298 strict188 probes4626 peak636; arbitrary_off net625522 strict188 probes5778 peak636; table net662320 strict190 probes6140 peak221. Native agrees with subset. Arbitrary broad rebuild704 domain mismatch24 vs adjacent88/4. Enriched schedules not deployment frequencies. Global workflow46917272727 failed; historical observer failures unresolved. B3/B4 NOT_MET.
