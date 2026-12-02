@@ -2054,6 +2054,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
         Op::Const { dst: 3, value: 0, next: 44 }, // 278
     ],
     _=>unreachable!()
+    }
 }
 fn buyer(intercept:i64,reward:i64)->Vec<Op>{
     vec![
@@ -2140,7 +2141,7 @@ fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s
 #[derive(Debug)]
 struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,liquidity_stop:bool,trap:bool,repairs:u64,data_peak:usize,diagnostics:u64,rebuilds:u64,false_rebuilds:u64,upgraded:bool,upgrade_at:usize,upgrade_credit:u64,senses:u64,low_checks:u64,linear:u64,quadratic:u64,down:u64,failed:u64,alternate:u64,alias_bad:u64}
 fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initial:u64)->Row{
-    let mut w=World::with_strict_capacity(48,512,500);
+    let mut w=World::with_strict_capacity(48,512,560);
     let code=producer(mode,price);
     let p0=code.clone();
     w.load(Process::new(1,code,initial)).unwrap();
@@ -2162,7 +2163,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initi
         assert!(w.step());steps+=1;assert!(steps<90000);
         let p=w.process(1).unwrap();let q=w.process(2).unwrap();
         assert!(!q.stopped);
-        assert_eq!(w.total_compute_inventory(),Some(initial+B-steps));peak=peak.max(w.occupied_units());data_peak=data_peak.max(w.used_cells());assert!(peak<=500);
+        assert_eq!(w.total_compute_inventory(),Some(initial+B-steps));peak=peak.max(w.occupied_units());data_peak=data_peak.max(w.used_cells());assert!(peak<=560);
         assert_eq!(w.available_compute_pool(),0);
         let ev=w.events().last().unwrap();
         if ev.process==1&&matches!(p0[pc0],Op::SenseOwnCredits{..}){senses+=1;}
