@@ -932,7 +932,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
     for k in [10,11,12,13,14,15,16,17,18,19,50,51,52,53,54,55]{set(&mut w,k,0)}
     let xs:Vec<i64>=(0..horizon).map(|i|4+match schedule{"spread"=>i as i64%width,"grouped"=>(i/(horizon/width as usize)) as i64,"burst"=>((i/4*5+i%2) as i64)%width,"mixed"=>if (i/16)%2==0{(i/16) as i64%width}else{i as i64%width},_=>unreachable!()}).collect();
     assert!(xs.iter().all(|x|*x>=4&&*x<=31));
-    let phase_len=match reg{"slow"=>56,"fast"=>8,_=>horizon};
+    let phase_len=match reg{"slow"|"local"=>56,"fast"=>8,_=>horizon};
     let distinct:usize=xs.chunks(phase_len).map(|c|c.iter().copied().collect::<std::collections::BTreeSet<_>>().len()).sum();
     let(e,d,s,c)=state(reg,0,a);set(&mut w,50,e);set(&mut w,52,d);set(&mut w,53,s);set(&mut w,54,c);set(&mut w,51,xs[0]);
     let(mut steps,mut probes,mut sales,mut rejected,mut correct)=(0_u64,0,0,0,0_usize);
