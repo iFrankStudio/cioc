@@ -1,0 +1,24 @@
+name: CL1B C38 R12 resource-sensitive knowledge
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-c38-r12-resource-sensitive.yml'
+      - 'cl0/crates/world/tests/cl1b_c38_r12_native_resource_sensitive.rs'
+      - 'cl0/crates/world/src/lib.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Execute resource-sensitive knowledge and comparison primitive
+        working-directory: cl0
+        run: cargo test --locked -p cl0-world --test cl1b_c38_r12_native_resource_sensitive -- --nocapture
+      - name: Check workspace compatibility
+        working-directory: cl0
+        run: cargo check --locked --workspace
