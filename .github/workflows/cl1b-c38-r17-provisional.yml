@@ -1,0 +1,20 @@
+name: CL1B C38 R17 provisional models
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-c38-r17-provisional.yml'
+      - 'cl0/crates/world/tests/cl1b_c38_r17_native_provisional.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Execute native provisional model controls
+        working-directory: cl0
+        run: cargo test --locked -p cl0-world --test cl1b_c38_r17_native_provisional -- --nocapture
