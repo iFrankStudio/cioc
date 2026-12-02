@@ -1,0 +1,3 @@
+# R25g native recovery feedback
+
+NATIVE_CI_OBSERVED. Source 99c66e61c7a2a51ba6a442e919141854b717f50c; run46919740661 job143597553558, completed 2026-12-02 15:55:56 UTC. 2304 worlds, 193536 verified receipts, 238.38s. R24 net2215476 strict388; gate net2928498 strict378; sham net2913216 strict378; recovery net2565314 strict380. Recovery attempts1470, blocks1068, opportunities2538; sham1624,0,1624. Domain mismatch40 vs48, peak623 both. Native matches subset. Global workflow46919740234 failed; historical observer failures unresolved. B3/B4 NOT_MET. Recovery gate is not preferred for aggregate economics.
