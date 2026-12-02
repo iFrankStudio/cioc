@@ -1,0 +1,3 @@
+# C38-R25b native arithmetic results
+
+NATIVE_CI_OBSERVED. Tested 05ec7f4a32973b39f86c52a9e4a8a2ea4fc08905, run 46870531303 / job 143423187111, completed 2026-12-02 11:22:38 UTC. Native test 1.68s, pass. Native output exactly matches prior independent subset preflight: 243 nodes, stable 2292/2292 accepted, min233 max912 sum1088336 peak266; mixed 111/1488 accepted, min132 max2470 sum509069 peak265; edge 4/15 accepted min10 max2269 sum12892 peak265; low None/5 steps/250 peak. Acceptance is arithmetic, not truth in changing regimes. No production or survival claim. Next R25c compact bounded division and graph sharing.
