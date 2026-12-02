@@ -1,0 +1,20 @@
+name: CL1B C38 R23 error gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-c38-r23-error-gate.yml'
+      - 'cl0/crates/world/tests/cl1b_c38_r23_native_error_gate.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Execute event-driven error gating and cost controls
+        working-directory: cl0
+        run: cargo test --locked -p cl0-world --test cl1b_c38_r23_native_error_gate -- --nocapture
