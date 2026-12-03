@@ -1,0 +1,412 @@
+{
+  "all": {
+    "n": 552,
+    "always": {
+      "admit": 552,
+      "block": 0,
+      "net": 187024,
+      "positive_blocked": 0,
+      "negative_admitted": 102,
+      "negative_blocked": 0,
+      "positive_admitted": 450,
+      "net4": 117384,
+      "net8": 179980
+    },
+    "local_loss": {
+      "admit": 502,
+      "block": 50,
+      "net": 179846,
+      "positive_blocked": 32,
+      "negative_admitted": 84,
+      "negative_blocked": 18,
+      "positive_admitted": 418,
+      "net4": 139814,
+      "net8": 183634
+    },
+    "recovered": {
+      "admit": 336,
+      "block": 216,
+      "net": 131476,
+      "positive_blocked": 180,
+      "negative_admitted": 66,
+      "negative_blocked": 36,
+      "positive_admitted": 270,
+      "net4": 71084,
+      "net8": 115584
+    },
+    "dense3": {
+      "admit": 404,
+      "block": 148,
+      "net": 205228,
+      "positive_blocked": 92,
+      "negative_admitted": 46,
+      "negative_blocked": 56,
+      "positive_admitted": 358,
+      "net4": 146836,
+      "net8": 198656
+    },
+    "dense4": {
+      "admit": 436,
+      "block": 116,
+      "net": 213388,
+      "positive_blocked": 68,
+      "negative_admitted": 54,
+      "negative_blocked": 48,
+      "positive_admitted": 382,
+      "net4": 146736,
+      "net8": 190772
+    },
+    "dense6": {
+      "admit": 516,
+      "block": 36,
+      "net": 187424,
+      "positive_blocked": 16,
+      "negative_admitted": 82,
+      "negative_blocked": 20,
+      "positive_admitted": 434,
+      "net4": 130820,
+      "net8": 191268
+    },
+    "dense8": {
+      "admit": 528,
+      "block": 24,
+      "net": 183728,
+      "positive_blocked": 16,
+      "negative_admitted": 94,
+      "negative_blocked": 8,
+      "positive_admitted": 434,
+      "net4": 127140,
+      "net8": 187556
+    },
+    "recent1": {
+      "admit": 408,
+      "block": 144,
+      "net": 202692,
+      "positive_blocked": 92,
+      "negative_admitted": 50,
+      "negative_blocked": 52,
+      "positive_admitted": 358,
+      "net4": 144348,
+      "net8": 196120
+    },
+    "recent2": {
+      "admit": 408,
+      "block": 144,
+      "net": 202692,
+      "positive_blocked": 92,
+      "negative_admitted": 50,
+      "negative_blocked": 52,
+      "positive_admitted": 358,
+      "net4": 144348,
+      "net8": 196120
+    },
+    "nonadjacent": {
+      "admit": 372,
+      "block": 180,
+      "net": 111672,
+      "positive_blocked": 172,
+      "negative_admitted": 94,
+      "negative_blocked": 8,
+      "positive_admitted": 278,
+      "net4": 69512,
+      "net8": 111464
+    },
+    "dense4_or_nonadjacent": {
+      "admit": 500,
+      "block": 52,
+      "net": 190852,
+      "positive_blocked": 44,
+      "negative_admitted": 94,
+      "negative_blocked": 8,
+      "positive_admitted": 406,
+      "net4": 137912,
+      "net8": 181784
+    }
+  },
+  "ordinary": {
+    "n": 396,
+    "always": {
+      "admit": 396,
+      "block": 0,
+      "net": 123680,
+      "positive_blocked": 0,
+      "negative_admitted": 78,
+      "negative_blocked": 0,
+      "positive_admitted": 318,
+      "net4": 80924,
+      "net8": 117248
+    },
+    "local_loss": {
+      "admit": 362,
+      "block": 34,
+      "net": 121974,
+      "positive_blocked": 16,
+      "negative_admitted": 60,
+      "negative_blocked": 18,
+      "positive_admitted": 302,
+      "net4": 92294,
+      "net8": 126422
+    },
+    "recovered": {
+      "admit": 240,
+      "block": 156,
+      "net": 97556,
+      "positive_blocked": 124,
+      "negative_admitted": 46,
+      "negative_blocked": 32,
+      "positive_admitted": 194,
+      "net4": 57308,
+      "net8": 82220
+    },
+    "dense3": {
+      "admit": 284,
+      "block": 112,
+      "net": 147216,
+      "positive_blocked": 64,
+      "negative_admitted": 30,
+      "negative_blocked": 48,
+      "positive_admitted": 254,
+      "net4": 99056,
+      "net8": 141144
+    },
+    "dense4": {
+      "admit": 316,
+      "block": 80,
+      "net": 155376,
+      "positive_blocked": 40,
+      "negative_admitted": 38,
+      "negative_blocked": 40,
+      "positive_admitted": 278,
+      "net4": 98956,
+      "net8": 133260
+    },
+    "dense6": {
+      "admit": 360,
+      "block": 36,
+      "net": 124080,
+      "positive_blocked": 16,
+      "negative_admitted": 58,
+      "negative_blocked": 20,
+      "positive_admitted": 302,
+      "net4": 94360,
+      "net8": 128536
+    },
+    "dense8": {
+      "admit": 372,
+      "block": 24,
+      "net": 120384,
+      "positive_blocked": 16,
+      "negative_admitted": 70,
+      "negative_blocked": 8,
+      "positive_admitted": 302,
+      "net4": 90680,
+      "net8": 124824
+    },
+    "recent1": {
+      "admit": 288,
+      "block": 108,
+      "net": 144680,
+      "positive_blocked": 64,
+      "negative_admitted": 34,
+      "negative_blocked": 44,
+      "positive_admitted": 254,
+      "net4": 96568,
+      "net8": 138608
+    },
+    "recent2": {
+      "admit": 288,
+      "block": 108,
+      "net": 144680,
+      "positive_blocked": 64,
+      "negative_admitted": 34,
+      "negative_blocked": 44,
+      "positive_admitted": 254,
+      "net4": 96568,
+      "net8": 138608
+    },
+    "nonadjacent": {
+      "admit": 264,
+      "block": 132,
+      "net": 75048,
+      "positive_blocked": 124,
+      "negative_admitted": 70,
+      "negative_blocked": 8,
+      "positive_admitted": 194,
+      "net4": 43240,
+      "net8": 75500
+    },
+    "dense4_or_nonadjacent": {
+      "admit": 360,
+      "block": 36,
+      "net": 132980,
+      "positive_blocked": 28,
+      "negative_admitted": 70,
+      "negative_blocked": 8,
+      "positive_admitted": 290,
+      "net4": 90392,
+      "net8": 124572
+    }
+  },
+  "composite": {
+    "n": 156,
+    "always": {
+      "admit": 156,
+      "block": 0,
+      "net": 63344,
+      "positive_blocked": 0,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 132,
+      "net4": 36460,
+      "net8": 62732
+    },
+    "local_loss": {
+      "admit": 140,
+      "block": 16,
+      "net": 57872,
+      "positive_blocked": 16,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 116,
+      "net4": 47520,
+      "net8": 57212
+    },
+    "recovered": {
+      "admit": 96,
+      "block": 60,
+      "net": 33920,
+      "positive_blocked": 56,
+      "negative_admitted": 20,
+      "negative_blocked": 4,
+      "positive_admitted": 76,
+      "net4": 13776,
+      "net8": 33364
+    },
+    "dense3": {
+      "admit": 120,
+      "block": 36,
+      "net": 58012,
+      "positive_blocked": 28,
+      "negative_admitted": 16,
+      "negative_blocked": 8,
+      "positive_admitted": 104,
+      "net4": 47780,
+      "net8": 57512
+    },
+    "dense4": {
+      "admit": 120,
+      "block": 36,
+      "net": 58012,
+      "positive_blocked": 28,
+      "negative_admitted": 16,
+      "negative_blocked": 8,
+      "positive_admitted": 104,
+      "net4": 47780,
+      "net8": 57512
+    },
+    "dense6": {
+      "admit": 156,
+      "block": 0,
+      "net": 63344,
+      "positive_blocked": 0,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 132,
+      "net4": 36460,
+      "net8": 62732
+    },
+    "dense8": {
+      "admit": 156,
+      "block": 0,
+      "net": 63344,
+      "positive_blocked": 0,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 132,
+      "net4": 36460,
+      "net8": 62732
+    },
+    "recent1": {
+      "admit": 120,
+      "block": 36,
+      "net": 58012,
+      "positive_blocked": 28,
+      "negative_admitted": 16,
+      "negative_blocked": 8,
+      "positive_admitted": 104,
+      "net4": 47780,
+      "net8": 57512
+    },
+    "recent2": {
+      "admit": 120,
+      "block": 36,
+      "net": 58012,
+      "positive_blocked": 28,
+      "negative_admitted": 16,
+      "negative_blocked": 8,
+      "positive_admitted": 104,
+      "net4": 47780,
+      "net8": 57512
+    },
+    "nonadjacent": {
+      "admit": 108,
+      "block": 48,
+      "net": 36624,
+      "positive_blocked": 48,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 84,
+      "net4": 26272,
+      "net8": 35964
+    },
+    "dense4_or_nonadjacent": {
+      "admit": 140,
+      "block": 16,
+      "net": 57872,
+      "positive_blocked": 16,
+      "negative_admitted": 24,
+      "negative_blocked": 0,
+      "positive_admitted": 116,
+      "net4": 47520,
+      "net8": 57212
+    }
+  },
+  "bySpan": {
+    "2": {
+      "n": 404,
+      "net": 205228
+    },
+    "4": {
+      "n": 32,
+      "net": 8160
+    },
+    "5": {
+      "n": 12,
+      "net": -34480
+    },
+    "6": {
+      "n": 68,
+      "net": 8516
+    },
+    "8": {
+      "n": 12,
+      "net": -3696
+    },
+    "11": {
+      "n": 4,
+      "net": -716
+    },
+    "13": {
+      "n": 4,
+      "net": 1640
+    },
+    "18": {
+      "n": 8,
+      "net": 2760
+    },
+    "24": {
+      "n": 8,
+      "net": -388
+    }
+  }
+}

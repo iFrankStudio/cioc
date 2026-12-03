@@ -1,0 +1,3 @@
+# R25h native fork results
+
+NATIVE_CI_OBSERVED. Source b45b32131901ef2c97e718a00faff4ab4b2f8dec; run 46923414421 job143611226948 completed 2026-12-02 16:13:49 UTC. 576 baseline worlds net2913216; 552 matched one-shot forks x4 horizons=2208 observations, exact agreement with R25h subset aggregates. Horizon1 -455604 (0 wins/552 losses),4 +117384 (360/192),8 +179980 (420/132),16 +187024 (450/102). 30.44s native release test. Native resource conservation, verified publication, single paid branch and exact code restoration verified. The observer fork is not a guest capability. Global workflow46923414209 failed; historical observer failures unresolved. B3/B4 NOT_MET.
