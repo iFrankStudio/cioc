@@ -1,0 +1,194 @@
+{
+  "agg": {
+    "8": {
+      "n": 216,
+      "interpret": 2814153,
+      "construct": 2765281,
+      "training_interpret": 2728345,
+      "training_construct": 2734177,
+      "production_interpret": 85808,
+      "production_construct": 31104,
+      "win": 216,
+      "tie": 0,
+      "loss": 0,
+      "peak_interpret": 292,
+      "peak_construct": 322
+    },
+    "64": {
+      "n": 216,
+      "interpret": 3414809,
+      "construct": 2983009,
+      "training_interpret": 2728345,
+      "training_construct": 2734177,
+      "production_interpret": 686464,
+      "production_construct": 248832,
+      "win": 216,
+      "tie": 0,
+      "loss": 0,
+      "peak_interpret": 292,
+      "peak_construct": 322
+    },
+    "256": {
+      "n": 216,
+      "interpret": 5474201,
+      "construct": 3729505,
+      "training_interpret": 2728345,
+      "training_construct": 2734177,
+      "production_interpret": 2745856,
+      "production_construct": 995328,
+      "win": 216,
+      "tie": 0,
+      "loss": 0,
+      "peak_interpret": 292,
+      "peak_construct": 322
+    }
+  },
+  "initialSignatures": 109,
+  "ambiguous": 7,
+  "added": [
+    [
+      -3,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      -2
+    ],
+    [
+      -4,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      -3,
+      0,
+      -4
+    ],
+    [
+      1,
+      1,
+      -4
+    ]
+  ],
+  "train": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      -1
+    ],
+    [
+      -2,
+      1,
+      3
+    ],
+    [
+      3,
+      -2,
+      1
+    ],
+    [
+      -1,
+      -3,
+      -2
+    ],
+    [
+      2,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      -3
+    ],
+    [
+      4,
+      1,
+      -2
+    ],
+    [
+      -4,
+      2,
+      1
+    ],
+    [
+      1,
+      -1,
+      0
+    ],
+    [
+      0,
+      -2,
+      2
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      5,
+      -4,
+      2
+    ],
+    [
+      -3,
+      -1,
+      4
+    ],
+    [
+      3,
+      3,
+      3
+    ],
+    [
+      -2,
+      -2,
+      -2
+    ],
+    [
+      -3,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      -2
+    ],
+    [
+      -4,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      -3,
+      0,
+      -4
+    ],
+    [
+      1,
+      1,
+      -4
+    ]
+  ],
+  "signatures": 123,
+  "hold": 708
+}
