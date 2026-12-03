@@ -1,0 +1,394 @@
+{
+  "evenCount": 725,
+  "allCount": 6835,
+  "rows": [
+    {
+      "split": "historical",
+      "n": 5,
+      "k": 1210,
+      "truth": [
+        0,
+        5,
+        3,
+        3,
+        4
+      ],
+      "picked": [
+        5,
+        3,
+        3,
+        4
+      ],
+      "survivingRecipes": 7,
+      "distinctFiniteBehaviors": 6,
+      "evenWitnesses": 0,
+      "allWitnesses": 50,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.0073152889539136795,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "historical",
+      "n": 5,
+      "k": 1895,
+      "truth": [
+        1,
+        2,
+        4,
+        3,
+        5
+      ],
+      "picked": [
+        4,
+        3,
+        5
+      ],
+      "survivingRecipes": 34,
+      "distinctFiniteBehaviors": 3,
+      "evenWitnesses": 13,
+      "allWitnesses": 60,
+      "evenWitnessFraction": 0.01793103448275862,
+      "allWitnessFraction": 0.008778346744696415,
+      "missProbability8Even": 0.8652386211072581
+    },
+    {
+      "split": "historical",
+      "n": 5,
+      "k": 2854,
+      "truth": [
+        2,
+        1,
+        1,
+        1,
+        4
+      ],
+      "picked": [
+        1,
+        1,
+        2,
+        4
+      ],
+      "survivingRecipes": 8,
+      "distinctFiniteBehaviors": 3,
+      "evenWitnesses": 19,
+      "allWitnesses": 187,
+      "evenWitnessFraction": 0.02620689655172414,
+      "allWitnessFraction": 0.027359180687637163,
+      "missProbability8Even": 0.8085996627200767
+    },
+    {
+      "split": "transfer",
+      "n": 4,
+      "k": 1246,
+      "truth": [
+        5,
+        4,
+        3,
+        4
+      ],
+      "picked": [
+        4,
+        3,
+        4
+      ],
+      "survivingRecipes": 52,
+      "distinctFiniteBehaviors": 18,
+      "evenWitnesses": 0,
+      "allWitnesses": 82,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.011997073884418435,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 4,
+      "k": 635,
+      "truth": [
+        2,
+        5,
+        3,
+        5
+      ],
+      "picked": [
+        5,
+        3,
+        5
+      ],
+      "survivingRecipes": 44,
+      "distinctFiniteBehaviors": 5,
+      "evenWitnesses": 10,
+      "allWitnesses": 45,
+      "evenWitnessFraction": 0.013793103448275862,
+      "allWitnessFraction": 0.006583760058522311,
+      "missProbability8Even": 0.8948377184768731
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 1186,
+      "truth": [
+        0,
+        5,
+        2,
+        5,
+        4
+      ],
+      "picked": [
+        3,
+        4,
+        4
+      ],
+      "survivingRecipes": 99,
+      "distinctFiniteBehaviors": 30,
+      "evenWitnesses": 0,
+      "allWitnesses": 101,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.014776883686905632,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 2008,
+      "truth": [
+        1,
+        3,
+        1,
+        4,
+        4
+      ],
+      "picked": [
+        0,
+        1,
+        4,
+        4
+      ],
+      "survivingRecipes": 21,
+      "distinctFiniteBehaviors": 2,
+      "evenWitnesses": 0,
+      "allWitnesses": 91,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.013313825896122896,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 2693,
+      "truth": [
+        2,
+        0,
+        2,
+        4,
+        5
+      ],
+      "picked": [
+        2,
+        4,
+        5
+      ],
+      "survivingRecipes": 67,
+      "distinctFiniteBehaviors": 4,
+      "evenWitnesses": 10,
+      "allWitnesses": 45,
+      "evenWitnessFraction": 0.013793103448275862,
+      "allWitnessFraction": 0.006583760058522311,
+      "missProbability8Even": 0.8948377184768731
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 3652,
+      "truth": [
+        2,
+        4,
+        5,
+        2,
+        4
+      ],
+      "picked": [
+        5,
+        2,
+        4
+      ],
+      "survivingRecipes": 68,
+      "distinctFiniteBehaviors": 23,
+      "evenWitnesses": 0,
+      "allWitnesses": 99,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.014484272128749085,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 4748,
+      "truth": [
+        3,
+        3,
+        5,
+        5,
+        2
+      ],
+      "picked": [
+        3,
+        5,
+        5,
+        2
+      ],
+      "survivingRecipes": 11,
+      "distinctFiniteBehaviors": 5,
+      "evenWitnesses": 10,
+      "allWitnesses": 45,
+      "evenWitnessFraction": 0.013793103448275862,
+      "allWitnessFraction": 0.006583760058522311,
+      "missProbability8Even": 0.8948377184768731
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 4885,
+      "truth": [
+        3,
+        4,
+        3,
+        4,
+        1
+      ],
+      "picked": [
+        5,
+        3,
+        4,
+        1
+      ],
+      "survivingRecipes": 8,
+      "distinctFiniteBehaviors": 8,
+      "evenWitnesses": 0,
+      "allWitnesses": 261,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.03818580833942941,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 6803,
+      "truth": [
+        5,
+        1,
+        2,
+        5,
+        5
+      ],
+      "picked": [
+        2,
+        5,
+        5
+      ],
+      "survivingRecipes": 101,
+      "distinctFiniteBehaviors": 12,
+      "evenWitnesses": 16,
+      "allWitnesses": 81,
+      "evenWitnessFraction": 0.022068965517241378,
+      "allWitnessFraction": 0.011850768105340161,
+      "missProbability8Even": 0.8364997757970175
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 6940,
+      "truth": [
+        5,
+        2,
+        0,
+        4,
+        4
+      ],
+      "picked": [
+        3,
+        5,
+        4
+      ],
+      "survivingRecipes": 94,
+      "distinctFiniteBehaviors": 27,
+      "evenWitnesses": 0,
+      "allWitnesses": 98,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.014337966349670812,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 7762,
+      "truth": [
+        5,
+        5,
+        5,
+        3,
+        4
+      ],
+      "picked": [
+        5,
+        3,
+        4
+      ],
+      "survivingRecipes": 68,
+      "distinctFiniteBehaviors": 24,
+      "evenWitnesses": 0,
+      "allWitnesses": 80,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.011704462326261888,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 808,
+      "truth": [
+        0,
+        3,
+        4,
+        2,
+        4
+      ],
+      "picked": [
+        4,
+        2,
+        4
+      ],
+      "survivingRecipes": 55,
+      "distinctFiniteBehaviors": 20,
+      "evenWitnesses": 0,
+      "allWitnesses": 18,
+      "evenWitnessFraction": 0,
+      "allWitnessFraction": 0.0026335040234089246,
+      "missProbability8Even": 1
+    },
+    {
+      "split": "transfer",
+      "n": 5,
+      "k": 1630,
+      "truth": [
+        1,
+        1,
+        3,
+        1,
+        4
+      ],
+      "picked": [
+        1,
+        1,
+        3,
+        4
+      ],
+      "survivingRecipes": 7,
+      "distinctFiniteBehaviors": 2,
+      "evenWitnesses": 19,
+      "allWitnesses": 187,
+      "evenWitnessFraction": 0.02620689655172414,
+      "allWitnessFraction": 0.027359180687637163,
+      "missProbability8Even": 0.8085996627200767
+    }
+  ]
+}
