@@ -1,0 +1,3 @@
+# C39-R0 native confirmation
+
+NATIVE_CI_OBSERVED. Source ffef28dda4c8dd9177668e53c61e6c8abf611e21, run47064979220 job144109543652 completed 2026-12-03 08:16:23 UTC; 1296 worlds,141696 correct outputs,1.58s release. Exact replay agreement across648 paired rows. N8 interpreted2814153 constructed2765281; N64 3414809/2983009; N256 5474201/3729505. Training cost2728345/2734177 per stratum, production at N256 2745856/995328. All648 pairs favor construction. Peak292/322. Training examples designed to distinguish finite grammar on calibration grid, not independent blind evidence. Global run47064979218 failed; B3/B4 NOT_MET.

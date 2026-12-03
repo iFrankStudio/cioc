@@ -1,0 +1,758 @@
+{
+  "grammar": 216,
+  "domain": 729,
+  "outside": 4183,
+  "train": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      -1
+    ],
+    [
+      -2,
+      1,
+      3
+    ],
+    [
+      3,
+      -2,
+      1
+    ],
+    [
+      -1,
+      -3,
+      -2
+    ],
+    [
+      2,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      -3
+    ],
+    [
+      4,
+      1,
+      -2
+    ],
+    [
+      -4,
+      2,
+      1
+    ],
+    [
+      1,
+      -1,
+      0
+    ],
+    [
+      0,
+      -2,
+      2
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      5,
+      -4,
+      2
+    ],
+    [
+      -3,
+      -1,
+      4
+    ],
+    [
+      3,
+      3,
+      3
+    ],
+    [
+      -2,
+      -2,
+      -2
+    ],
+    [
+      -3,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      -2
+    ],
+    [
+      -4,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      -3,
+      0,
+      -4
+    ],
+    [
+      1,
+      1,
+      -4
+    ]
+  ],
+  "agg": {
+    "fixed16": {
+      "n": 648,
+      "queries": 10368,
+      "evalFilter": 360144,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "badIn": 2238,
+      "badOut": 6975,
+      "wrongInWorlds": 57,
+      "wrongOutWorlds": 57,
+      "status": {
+        "single": 216,
+        "fixed": 432
+      },
+      "maxQueries": 16,
+      "evalTotal": 360144,
+      "avgQueries": 16,
+      "avgEvals": 555.7777777777778,
+      "costProxy": {
+        "6": 1142640,
+        "100": 2117232,
+        "1000": 11448432,
+        "10000": 104760432
+      }
+    },
+    "fixed22": {
+      "n": 648,
+      "queries": 14256,
+      "evalFilter": 374700,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "badIn": 0,
+      "badOut": 0,
+      "wrongInWorlds": 0,
+      "wrongOutWorlds": 0,
+      "status": {
+        "single": 258,
+        "fixed": 390
+      },
+      "maxQueries": 22,
+      "evalTotal": 374700,
+      "avgQueries": 22,
+      "avgEvals": 578.2407407407408,
+      "costProxy": {
+        "6": 1209636,
+        "100": 2549700,
+        "1000": 15380100,
+        "10000": 143684100
+      }
+    },
+    "passive3": {
+      "n": 648,
+      "queries": 10950,
+      "evalFilter": 368774,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "badIn": 1309,
+      "badOut": 5421,
+      "wrongInWorlds": 40,
+      "wrongOutWorlds": 40,
+      "status": {
+        "single": 227,
+        "budget": 421
+      },
+      "maxQueries": 22,
+      "evalTotal": 368774,
+      "avgQueries": 16.89814814814815,
+      "avgEvals": 569.0956790123457,
+      "costProxy": {
+        "6": 1172022,
+        "100": 2201322,
+        "1000": 12056322,
+        "10000": 110606322
+      }
+    },
+    "first3": {
+      "n": 648,
+      "queries": 3239,
+      "evalFilter": 319385,
+      "evalSelect": 1514822,
+      "scanInputs": 285671,
+      "removed": 284376,
+      "badIn": 0,
+      "badOut": 0,
+      "wrongInWorlds": 0,
+      "wrongOutWorlds": 0,
+      "status": {
+        "single": 258,
+        "consensus": 390
+      },
+      "maxQueries": 11,
+      "evalTotal": 1834207,
+      "avgQueries": 4.9984567901234565,
+      "avgEvals": 2830.5663580246915,
+      "costProxy": {
+        "6": 5522055,
+        "100": 5826521,
+        "1000": 8741621,
+        "10000": 37892621
+      }
+    },
+    "split32_3": {
+      "n": 648,
+      "queries": 3020,
+      "evalFilter": 316024,
+      "evalSelect": 2237393,
+      "scanInputs": 362203,
+      "removed": 328222,
+      "badIn": 0,
+      "badOut": 0,
+      "wrongInWorlds": 0,
+      "wrongOutWorlds": 0,
+      "status": {
+        "single": 258,
+        "consensus": 390
+      },
+      "maxQueries": 9,
+      "evalTotal": 2553417,
+      "avgQueries": 4.660493827160494,
+      "avgEvals": 3940.4583333333335,
+      "costProxy": {
+        "6": 7678371,
+        "100": 7962251,
+        "1000": 10680251,
+        "10000": 37860251
+      }
+    },
+    "splitall3": {
+      "n": 648,
+      "queries": 3018,
+      "evalFilter": 315944,
+      "evalSelect": 8502525,
+      "scanInputs": 744157,
+      "removed": 406444,
+      "badIn": 0,
+      "badOut": 0,
+      "wrongInWorlds": 0,
+      "wrongOutWorlds": 0,
+      "status": {
+        "single": 258,
+        "consensus": 390
+      },
+      "maxQueries": 8,
+      "evalTotal": 8818469,
+      "avgQueries": 4.657407407407407,
+      "avgEvals": 13608.748456790123,
+      "costProxy": {
+        "6": 26473515,
+        "100": 26757207,
+        "1000": 29473407,
+        "10000": 56635407
+      }
+    },
+    "first16": {
+      "n": 648,
+      "queries": 10547,
+      "evalFilter": 361031,
+      "evalSelect": 1475876,
+      "scanInputs": 279436,
+      "removed": 279257,
+      "badIn": 0,
+      "badOut": 0,
+      "wrongInWorlds": 0,
+      "wrongOutWorlds": 0,
+      "status": {
+        "single": 258,
+        "consensus": 390
+      },
+      "maxQueries": 20,
+      "evalTotal": 1836907,
+      "avgQueries": 16.276234567901234,
+      "avgEvals": 2834.733024691358,
+      "costProxy": {
+        "6": 5574003,
+        "100": 6565421,
+        "1000": 16057721,
+        "10000": 110980721
+      }
+    }
+  },
+  "faults": [
+    {
+      "name": "multiply",
+      "policy": "fixed16",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "fixed22",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "passive3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "first3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "split32_3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "splitall3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "multiply",
+      "policy": "first16",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 456,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "parity",
+      "policy": "fixed16",
+      "offset": 17,
+      "queries": 6,
+      "evalFilter": 532,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "parity",
+      "policy": "fixed22",
+      "offset": 17,
+      "queries": 6,
+      "evalFilter": 532,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "parity",
+      "policy": "passive3",
+      "offset": 17,
+      "queries": 6,
+      "evalFilter": 560,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 3,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "parity",
+      "policy": "first3",
+      "offset": 17,
+      "queries": 6,
+      "evalFilter": 546,
+      "evalSelect": 1538,
+      "scanInputs": 726,
+      "removed": 723,
+      "rounds": 4,
+      "live": 2,
+      "peakCandidates": 216,
+      "badIn": 364,
+      "badOut": 2092,
+      "status": "consensus",
+      "candidate": 53
+    },
+    {
+      "name": "parity",
+      "policy": "split32_3",
+      "offset": 17,
+      "queries": 7,
+      "evalFilter": 556,
+      "evalSelect": 7675,
+      "scanInputs": 838,
+      "removed": 722,
+      "rounds": 5,
+      "live": 4,
+      "peakCandidates": 216,
+      "badIn": 364,
+      "badOut": 2092,
+      "status": "consensus",
+      "candidate": 29
+    },
+    {
+      "name": "parity",
+      "policy": "splitall3",
+      "offset": 17,
+      "queries": 7,
+      "evalFilter": 556,
+      "evalSelect": 36722,
+      "scanInputs": 1578,
+      "removed": 722,
+      "rounds": 5,
+      "live": 4,
+      "peakCandidates": 216,
+      "badIn": 364,
+      "badOut": 2092,
+      "status": "consensus",
+      "candidate": 29
+    },
+    {
+      "name": "parity",
+      "policy": "first16",
+      "offset": 17,
+      "queries": 6,
+      "evalFilter": 532,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "fixed16",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "fixed22",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "passive3",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 1,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "first3",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 10,
+      "scanInputs": 5,
+      "removed": 4,
+      "rounds": 1,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "split32_3",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 200,
+      "scanInputs": 100,
+      "removed": 68,
+      "rounds": 1,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "splitall3",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 1452,
+      "scanInputs": 726,
+      "removed": 516,
+      "rounds": 1,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "threshold",
+      "policy": "first16",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 458,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "quartic",
+      "policy": "fixed16",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 440,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "quartic",
+      "policy": "fixed22",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 440,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    },
+    {
+      "name": "quartic",
+      "policy": "passive3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 439,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 1,
+      "peakCandidates": 216,
+      "badIn": 691,
+      "badOut": 4123,
+      "status": "single",
+      "candidate": 180
+    },
+    {
+      "name": "quartic",
+      "policy": "first3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 439,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 1,
+      "peakCandidates": 216,
+      "badIn": 691,
+      "badOut": 4123,
+      "status": "single",
+      "candidate": 180
+    },
+    {
+      "name": "quartic",
+      "policy": "split32_3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 439,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 1,
+      "peakCandidates": 216,
+      "badIn": 691,
+      "badOut": 4123,
+      "status": "single",
+      "candidate": 180
+    },
+    {
+      "name": "quartic",
+      "policy": "splitall3",
+      "offset": 17,
+      "queries": 3,
+      "evalFilter": 439,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 1,
+      "peakCandidates": 216,
+      "badIn": 691,
+      "badOut": 4123,
+      "status": "single",
+      "candidate": 180
+    },
+    {
+      "name": "quartic",
+      "policy": "first16",
+      "offset": 17,
+      "queries": 4,
+      "evalFilter": 440,
+      "evalSelect": 0,
+      "scanInputs": 0,
+      "removed": 0,
+      "rounds": 0,
+      "live": 0,
+      "peakCandidates": 216,
+      "badIn": 0,
+      "badOut": 0,
+      "status": "reject"
+    }
+  ]
+}
