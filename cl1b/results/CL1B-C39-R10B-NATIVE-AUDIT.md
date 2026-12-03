@@ -1,0 +1,3 @@
+# C39-R10b native verification
+
+Source b60e1e73987156eac2e60eb8367511d1d3ca7b3e, dedicated [run 47148476512](https://github.com/iFrankStudio/cioc/actions/runs/47148476512), job 144402977777 SUCCESS. 52 native worlds matched the independent witness oracle and exact subset step and peak counts. 22/26 pairs have a witness in both 8 and 64 catalog prefixes; remaining four are identical/equivalent negative controls. Total paid steps 16696/44472, equal peak477. Positive fixtures were selected conditional on an early witness; not an unbiased witness-rate estimate. Candidates and catalog externally supplied, no target labels or selected witness injected. Broader run 47148476567 FAILURE. B3/B4 NOT_MET.
