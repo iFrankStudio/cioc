@@ -1,0 +1,3 @@
+# C39-R9b native verification
+
+Source cbce763d8785a6a7795489161d79f4e974de0636, run [47142163006](https://github.com/iFrankStudio/cioc/actions/runs/47142163006), job 144380326025 SUCCESS. 128 native worlds exact preflight metrics. Raw 57 correct,3 wrong,3 rejected,1 censored; canonical 57/3/4/0. Paid steps 20260552 vs 9643644, training 19367342 vs 8750434, candidates 69132 vs 30002, equal peak555, equal485 probes. Total reduction 52.4%. Dedicated gate passed, broad run 47142163167 FAILURE. Observation labels and transition table installed externally without separate price, historical64 targets. B3/B4 NOT_MET.

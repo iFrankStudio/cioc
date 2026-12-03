@@ -1,0 +1,130 @@
+2026-12-03T15:44:49.9759791Z R9B n=3 k=19 canonical=false accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:49.9803252Z R9B n=3 k=19 canonical=true accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:49.9918912Z R9B n=3 k=156 canonical=false accepted steps=58471 training=43501 count=190 probes=8 outputs=998 errors=0 selected=[4, 0, 2] peak=551
+2026-12-03T15:44:49.9985438Z R9B n=3 k=156 canonical=true accepted steps=42229 training=27259 count=113 probes=8 outputs=998 errors=0 selected=[4, 0, 2] peak=551
+2026-12-03T15:44:50.0041198Z R9B n=3 k=77 canonical=false accepted steps=30276 training=15306 count=61 probes=8 outputs=998 errors=0 selected=[0, 2, 5] peak=551
+2026-12-03T15:44:50.0080554Z R9B n=3 k=77 canonical=true accepted steps=26568 training=11598 count=43 probes=8 outputs=998 errors=0 selected=[0, 2, 5] peak=551
+2026-12-03T15:44:50.0203351Z R9B n=3 k=214 canonical=false accepted steps=70963 training=55993 count=198 probes=8 outputs=998 errors=0 selected=[4, 1, 4] peak=551
+2026-12-03T15:44:50.0271463Z R9B n=3 k=214 canonical=true accepted steps=50958 training=35988 count=120 probes=8 outputs=998 errors=0 selected=[4, 1, 4] peak=551
+2026-12-03T15:44:50.0335816Z R9B n=3 k=135 canonical=false accepted steps=58061 training=43091 count=179 probes=8 outputs=998 errors=0 selected=[3, 4, 3] peak=551
+2026-12-03T15:44:50.0388318Z R9B n=3 k=135 canonical=true accepted steps=41402 training=26432 count=103 probes=8 outputs=998 errors=0 selected=[3, 4, 3] peak=551
+2026-12-03T15:44:50.0416061Z R9B n=3 k=56 canonical=false accepted steps=14703 training=1729 count=3 probes=8 outputs=998 errors=0 selected=[1] peak=547
+2026-12-03T15:44:50.0444390Z R9B n=3 k=56 canonical=true accepted steps=14703 training=1729 count=3 probes=8 outputs=998 errors=0 selected=[1] peak=547
+2026-12-03T15:44:50.0573002Z R9B n=3 k=193 canonical=false accepted steps=66790 training=51820 count=232 probes=8 outputs=998 errors=0 selected=[5, 1, 2] peak=551
+2026-12-03T15:44:50.0632539Z R9B n=3 k=193 canonical=true accepted steps=49316 training=34346 count=146 probes=8 outputs=998 errors=0 selected=[5, 1, 2] peak=551
+2026-12-03T15:44:50.0660893Z R9B n=3 k=114 canonical=false accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:50.0689357Z R9B n=3 k=114 canonical=true accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:50.0726508Z R9B n=3 k=35 canonical=false accepted steps=25671 training=11699 count=43 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.0763143Z R9B n=3 k=35 canonical=true accepted steps=24296 training=10324 count=35 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.0811675Z R9B n=3 k=172 canonical=false accepted steps=37203 training=22233 count=78 probes=8 outputs=998 errors=0 selected=[0, 5, 4] peak=551
+2026-12-03T15:44:50.0858245Z R9B n=3 k=172 canonical=true accepted steps=32185 training=17215 count=57 probes=8 outputs=998 errors=0 selected=[0, 5, 4] peak=551
+2026-12-03T15:44:50.0884591Z R9B n=3 k=93 canonical=false accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:50.0912794Z R9B n=3 k=93 canonical=true accepted steps=15091 training=2117 count=5 probes=8 outputs=998 errors=0 selected=[3] peak=547
+2026-12-03T15:44:50.0953816Z R9B n=3 k=14 canonical=false accepted steps=28829 training=13859 count=58 probes=8 outputs=998 errors=0 selected=[0, 2, 2] peak=551
+2026-12-03T15:44:50.0991711Z R9B n=3 k=14 canonical=true accepted steps=25430 training=10460 count=41 probes=8 outputs=998 errors=0 selected=[0, 2, 2] peak=551
+2026-12-03T15:44:50.1024930Z R9B n=4 k=83 canonical=false accepted steps=20735 training=6763 count=25 probes=8 outputs=998 errors=0 selected=[2, 5] peak=549
+2026-12-03T15:44:50.1057963Z R9B n=4 k=83 canonical=true accepted steps=19927 training=5955 count=20 probes=8 outputs=998 errors=0 selected=[2, 5] peak=549
+2026-12-03T15:44:50.1088143Z R9B n=4 k=220 canonical=false accepted steps=17841 training=3869 count=12 probes=8 outputs=998 errors=0 selected=[0, 4] peak=549
+2026-12-03T15:44:50.1119122Z R9B n=4 k=220 canonical=true accepted steps=17685 training=3713 count=11 probes=8 outputs=998 errors=0 selected=[0, 4] peak=549
+2026-12-03T15:44:50.1406328Z R9B n=4 k=357 canonical=false accepted steps=179429 training=163461 count=617 probes=8 outputs=998 errors=0 selected=[1, 3, 5, 3] peak=553
+2026-12-03T15:44:50.1540545Z R9B n=4 k=357 canonical=true accepted steps=107838 training=91870 count=327 probes=8 outputs=998 errors=0 selected=[1, 3, 5, 3] peak=553
+2026-12-03T15:44:50.1817349Z R9B n=4 k=494 canonical=false accepted steps=169976 training=154008 count=574 probes=8 outputs=998 errors=0 selected=[1, 2, 4, 2] peak=553
+2026-12-03T15:44:50.1945531Z R9B n=4 k=494 canonical=true accepted steps=102471 training=86503 count=305 probes=8 outputs=998 errors=0 selected=[1, 2, 4, 2] peak=553
+2026-12-03T15:44:50.2322284Z R9B n=4 k=631 canonical=false accepted steps=237111 training=221143 count=881 probes=8 outputs=998 errors=0 selected=[2, 5, 1, 3] peak=553
+2026-12-03T15:44:50.2571531Z R9B n=4 k=631 canonical=true accepted steps=130208 training=114240 count=436 probes=8 outputs=998 errors=0 selected=[2, 5, 1, 3] peak=553
+2026-12-03T15:44:50.2620397Z R9B n=4 k=768 canonical=false accepted steps=17466 training=3494 count=11 probes=8 outputs=998 errors=0 selected=[0, 3] peak=549
+2026-12-03T15:44:50.2652920Z R9B n=4 k=768 canonical=true accepted steps=17310 training=3338 count=10 probes=8 outputs=998 errors=0 selected=[0, 3] peak=549
+2026-12-03T15:44:50.2693024Z R9B n=4 k=905 canonical=false accepted steps=24059 training=10087 count=37 probes=8 outputs=998 errors=0 selected=[4, 5] peak=549
+2026-12-03T15:44:50.2730097Z R9B n=4 k=905 canonical=true accepted steps=22684 training=8712 count=29 probes=8 outputs=998 errors=0 selected=[4, 5] peak=549
+2026-12-03T15:44:50.2814857Z R9B n=4 k=1042 canonical=false accepted steps=70963 training=55993 count=198 probes=8 outputs=998 errors=0 selected=[4, 1, 4] peak=551
+2026-12-03T15:44:50.2878467Z R9B n=4 k=1042 canonical=true accepted steps=50958 training=35988 count=120 probes=8 outputs=998 errors=0 selected=[4, 1, 4] peak=551
+2026-12-03T15:44:50.3482271Z R9B n=4 k=1179 canonical=false accepted steps=392599 training=376631 count=1439 probes=8 outputs=998 errors=0 selected=[5, 2, 4, 3] peak=553
+2026-12-03T15:44:50.3878576Z R9B n=4 k=1179 canonical=true accepted steps=212892 training=196924 count=712 probes=8 outputs=998 errors=0 selected=[5, 2, 4, 3] peak=553
+2026-12-03T15:44:50.3938556Z R9B n=4 k=20 canonical=false accepted steps=16806 training=2834 count=8 probes=8 outputs=998 errors=0 selected=[0, 0] peak=549
+2026-12-03T15:44:50.3968825Z R9B n=4 k=20 canonical=true accepted steps=16806 training=2834 count=8 probes=8 outputs=998 errors=0 selected=[0, 0] peak=549
+2026-12-03T15:44:50.4079809Z R9B n=4 k=157 canonical=false accepted steps=111761 training=95793 count=412 probes=8 outputs=998 errors=0 selected=[0, 4, 1, 2] peak=553
+2026-12-03T15:44:50.4159423Z R9B n=4 k=157 canonical=true accepted steps=70949 training=54981 count=227 probes=8 outputs=998 errors=0 selected=[0, 4, 1, 2] peak=553
+2026-12-03T15:44:50.4191926Z R9B n=4 k=294 canonical=false accepted steps=18356 training=4384 count=16 probes=8 outputs=998 errors=0 selected=[1, 2] peak=549
+2026-12-03T15:44:50.4222206Z R9B n=4 k=294 canonical=true accepted steps=18044 training=4072 count=14 probes=8 outputs=998 errors=0 selected=[1, 2] peak=549
+2026-12-03T15:44:50.4259588Z R9B n=4 k=431 canonical=false accepted steps=25671 training=11699 count=43 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.4296448Z R9B n=4 k=431 canonical=true accepted steps=24296 training=10324 count=35 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.4332198Z R9B n=4 k=568 canonical=false accepted steps=23249 training=9277 count=36 probes=8 outputs=998 errors=0 selected=[4, 4] peak=549
+2026-12-03T15:44:50.4366315Z R9B n=4 k=568 canonical=true accepted steps=21693 training=7721 count=28 probes=8 outputs=998 errors=0 selected=[4, 4] peak=549
+2026-12-03T15:44:50.4647124Z R9B n=4 k=705 canonical=false accepted steps=164000 training=148032 count=605 probes=8 outputs=998 errors=0 selected=[1, 3, 3, 3] peak=553
+2026-12-03T15:44:50.4768246Z R9B n=4 k=705 canonical=true accepted steps=96518 training=80550 count=315 probes=8 outputs=998 errors=0 selected=[1, 3, 3, 3] peak=553
+2026-12-03T15:44:50.5229167Z R9B n=4 k=842 canonical=false accepted steps=292942 training=276974 count=1102 probes=8 outputs=998 errors=0 selected=[3, 5, 2, 2] peak=553
+2026-12-03T15:44:50.5517789Z R9B n=4 k=842 canonical=true accepted steps=149648 training=133680 count=510 probes=8 outputs=998 errors=0 selected=[3, 5, 2, 2] peak=553
+2026-12-03T15:44:50.6015470Z R9B n=4 k=979 canonical=false accepted steps=309555 training=293587 count=1169 probes=8 outputs=998 errors=0 selected=[4, 1, 1, 3] peak=553
+2026-12-03T15:44:50.6317035Z R9B n=4 k=979 canonical=true accepted steps=160529 training=144561 count=553 probes=8 outputs=998 errors=0 selected=[4, 1, 1, 3] peak=553
+2026-12-03T15:44:50.6375494Z R9B n=4 k=1116 canonical=false accepted steps=22812 training=8840 count=38 probes=8 outputs=998 errors=0 selected=[5, 0] peak=549
+2026-12-03T15:44:50.6409555Z R9B n=4 k=1116 canonical=true accepted steps=21441 training=7469 count=30 probes=8 outputs=998 errors=0 selected=[5, 0] peak=549
+2026-12-03T15:44:50.6493045Z R9B n=4 k=1253 canonical=false accepted steps=80927 training=65957 count=217 probes=8 outputs=998 errors=0 selected=[4, 4, 5] peak=551
+2026-12-03T15:44:50.6561559Z R9B n=4 k=1253 canonical=true accepted steps=60690 training=45720 count=133 probes=8 outputs=998 errors=0 selected=[4, 4, 5] peak=551
+2026-12-03T15:44:50.6592304Z R9B n=4 k=94 canonical=false accepted steps=17841 training=3869 count=12 probes=8 outputs=998 errors=0 selected=[0, 4] peak=549
+2026-12-03T15:44:50.6622880Z R9B n=4 k=94 canonical=true accepted steps=17685 training=3713 count=11 probes=8 outputs=998 errors=0 selected=[0, 4] peak=549
+2026-12-03T15:44:50.6649705Z R9B n=4 k=231 canonical=false accepted steps=12998 training=1022 count=1 probes=8 outputs=998 errors=0 selected=[] peak=545
+2026-12-03T15:44:50.6676999Z R9B n=4 k=231 canonical=true accepted steps=12998 training=1022 count=1 probes=8 outputs=998 errors=0 selected=[] peak=545
+2026-12-03T15:44:50.6949313Z R9B n=4 k=368 canonical=false accepted steps=170117 training=154149 count=628 probes=8 outputs=998 errors=0 selected=[1, 4, 1, 2] peak=553
+2026-12-03T15:44:50.7075403Z R9B n=4 k=368 canonical=true accepted steps=101916 training=85948 count=336 probes=8 outputs=998 errors=0 selected=[1, 4, 1, 2] peak=553
+2026-12-03T15:44:50.7110964Z R9B n=4 k=505 canonical=false accepted steps=19539 training=5567 count=22 probes=8 outputs=998 errors=0 selected=[2, 2] peak=549
+2026-12-03T15:44:50.7143149Z R9B n=4 k=505 canonical=true accepted steps=18903 training=4931 count=18 probes=8 outputs=998 errors=0 selected=[2, 2] peak=549
+2026-12-03T15:44:50.7538204Z R9B n=4 k=642 canonical=false accepted steps=253735 training=237767 count=902 probes=8 outputs=998 errors=0 selected=[2, 5, 5, 0] peak=553
+2026-12-03T15:44:50.7809251Z R9B n=4 k=642 canonical=true accepted steps=142561 training=126593 count=451 probes=8 outputs=998 errors=0 selected=[2, 5, 5, 0] peak=553
+2026-12-03T15:44:50.7865829Z R9B n=5 k=251 canonical=false accepted steps=25671 training=11699 count=43 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.7903038Z R9B n=5 k=251 canonical=true accepted steps=24296 training=10324 count=35 probes=8 outputs=998 errors=0 selected=[5, 5] peak=549
+2026-12-03T15:44:50.7954040Z R9B n=5 k=388 canonical=false accepted steps=37203 training=22233 count=78 probes=8 outputs=998 errors=0 selected=[0, 5, 4] peak=551
+2026-12-03T15:44:50.7998595Z R9B n=5 k=388 canonical=true accepted steps=32185 training=17215 count=57 probes=8 outputs=998 errors=0 selected=[0, 5, 4] peak=551
+2026-12-03T15:44:50.8032332Z R9B n=5 k=525 canonical=false accepted steps=14515 training=1541 count=2 probes=8 outputs=998 errors=0 selected=[0] peak=547
+2026-12-03T15:44:50.8060533Z R9B n=5 k=525 canonical=true accepted steps=14515 training=1541 count=2 probes=8 outputs=998 errors=0 selected=[0] peak=547
+2026-12-03T15:44:50.8097410Z R9B n=5 k=662 canonical=false accepted steps=25511 training=10541 count=46 probes=8 outputs=998 errors=0 selected=[0, 0, 2] peak=551
+2026-12-03T15:44:50.8133316Z R9B n=5 k=662 canonical=true accepted steps=23958 training=8988 count=37 probes=8 outputs=998 errors=0 selected=[0, 0, 2] peak=551
+2026-12-03T15:44:50.9073517Z R9B n=5 k=799 canonical=false accepted steps=621389 training=604423 count=2355 probes=8 outputs=998 errors=0 selected=[0, 3, 4, 1, 1] peak=555
+2026-12-03T15:44:50.9606970Z R9B n=5 k=799 canonical=true accepted steps=281551 training=264585 count=992 probes=8 outputs=998 errors=0 selected=[0, 3, 4, 1, 1] peak=555
+2026-12-03T15:44:51.0646980Z R9B n=5 k=936 canonical=false accepted steps=652477 training=635511 count=2422 probes=8 outputs=998 errors=0 selected=[0, 4, 0, 0, 2] peak=555
+2026-12-03T15:44:51.1215880Z R9B n=5 k=936 canonical=true accepted steps=300004 training=283038 count=1044 probes=8 outputs=998 errors=0 selected=[0, 4, 0, 0, 2] peak=555
+2026-12-03T15:44:51.1343049Z R9B n=5 k=1073 canonical=false accepted steps=80927 training=65957 count=217 probes=8 outputs=998 errors=0 selected=[4, 4, 5] peak=551
+2026-12-03T15:44:51.1414497Z R9B n=5 k=1073 canonical=true accepted steps=60690 training=45720 count=133 probes=8 outputs=998 errors=0 selected=[4, 4, 5] peak=551
+2026-12-03T15:44:51.2114611Z R9B n=5 k=1210 canonical=false accepted steps=457428 training=441460 count=1470 probes=8 outputs=998 errors=12 selected=[5, 3, 3, 4] peak=553
+2026-12-03T15:44:51.2566220Z R9B n=5 k=1210 canonical=true accepted steps=240840 training=224872 count=722 probes=8 outputs=998 errors=12 selected=[5, 3, 3, 4] peak=553
+2026-12-03T15:44:51.2632747Z R9B n=5 k=1347 canonical=false accepted steps=14703 training=1729 count=3 probes=8 outputs=998 errors=0 selected=[1] peak=547
+2026-12-03T15:44:51.2662537Z R9B n=5 k=1347 canonical=true accepted steps=14703 training=1729 count=3 probes=8 outputs=998 errors=0 selected=[1] peak=547
+2026-12-03T15:44:51.2743075Z R9B n=5 k=1484 canonical=false accepted steps=66790 training=51820 count=232 probes=8 outputs=998 errors=0 selected=[5, 1, 2] peak=551
+2026-12-03T15:44:51.2803673Z R9B n=5 k=1484 canonical=true accepted steps=49316 training=34346 count=146 probes=8 outputs=998 errors=0 selected=[5, 1, 2] peak=551
+2026-12-03T15:44:51.2850344Z R9B n=5 k=1621 canonical=false accepted steps=34839 training=19869 count=89 probes=8 outputs=998 errors=0 selected=[1, 1, 3] peak=551
+2026-12-03T15:44:51.2892072Z R9B n=5 k=1621 canonical=true accepted steps=29530 training=14560 count=61 probes=8 outputs=998 errors=0 selected=[1, 1, 3] peak=551
+2026-12-03T15:44:51.2948317Z R9B n=5 k=1758 canonical=false accepted steps=48444 training=33474 count=146 probes=8 outputs=998 errors=0 selected=[2, 5, 0] peak=551
+2026-12-03T15:44:51.2996630Z R9B n=5 k=1758 canonical=true accepted steps=37184 training=22214 count=91 probes=8 outputs=998 errors=0 selected=[2, 5, 0] peak=551
+2026-12-03T15:44:51.3082148Z R9B n=5 k=1895 canonical=false accepted steps=73012 training=58042 count=211 probes=8 outputs=998 errors=17 selected=[4, 3, 5] peak=551
+2026-12-03T15:44:51.3145071Z R9B n=5 k=1895 canonical=true accepted steps=52860 training=37890 count=127 probes=8 outputs=998 errors=17 selected=[4, 3, 5] peak=551
+2026-12-03T15:44:51.3199004Z R9B n=5 k=2032 canonical=false accepted steps=42169 training=27199 count=96 probes=8 outputs=998 errors=0 selected=[1, 2, 4] peak=551
+2026-12-03T15:44:51.3246732Z R9B n=5 k=2032 canonical=true accepted steps=34557 training=19587 count=65 probes=8 outputs=998 errors=0 selected=[1, 2, 4] peak=551
+2026-12-03T15:44:51.3298627Z R9B n=5 k=2169 canonical=false accepted steps=40174 training=25204 count=107 probes=8 outputs=998 errors=0 selected=[1, 4, 3] peak=551
+2026-12-03T15:44:51.3344064Z R9B n=5 k=2169 canonical=true accepted steps=33399 training=18429 count=73 probes=8 outputs=998 errors=0 selected=[1, 4, 3] peak=551
+2026-12-03T15:44:51.4983731Z R9B n=5 k=2306 canonical=false accepted steps=1075553 training=1058587 count=3862 probes=8 outputs=998 errors=0 selected=[1, 4, 4, 0, 2] peak=555
+2026-12-03T15:44:51.5887234Z R9B n=5 k=2306 canonical=true accepted steps=485101 training=468135 count=1635 probes=8 outputs=998 errors=0 selected=[1, 4, 4, 0, 2] peak=555
+2026-12-03T15:44:51.6045114Z R9B n=5 k=2443 canonical=false accepted steps=74569 training=59599 count=255 probes=8 outputs=998 errors=0 selected=[5, 5, 1] peak=551
+2026-12-03T15:44:51.6111457Z R9B n=5 k=2443 canonical=true accepted steps=55689 training=40719 count=163 probes=8 outputs=998 errors=0 selected=[5, 5, 1] peak=551
+2026-12-03T15:44:51.6609959Z R9B n=5 k=2580 canonical=false accepted steps=324838 training=308870 count=1184 probes=8 outputs=998 errors=0 selected=[4, 1, 4, 0] peak=553
+2026-12-03T15:44:51.6929214Z R9B n=5 k=2580 canonical=true accepted steps=168811 training=152843 count=562 probes=8 outputs=998 errors=0 selected=[4, 1, 4, 0] peak=553
+2026-12-03T15:44:51.6993121Z R9B n=5 k=2717 canonical=false accepted steps=30276 training=15306 count=61 probes=8 outputs=998 errors=0 selected=[0, 2, 5] peak=551
+2026-12-03T15:44:51.7033969Z R9B n=5 k=2717 canonical=true accepted steps=26568 training=11598 count=43 probes=8 outputs=998 errors=0 selected=[0, 2, 5] peak=551
+2026-12-03T15:44:51.7316157Z R9B n=5 k=2854 canonical=false accepted steps=179705 training=163737 count=528 probes=8 outputs=998 errors=28 selected=[1, 1, 2, 4] peak=553
+2026-12-03T15:44:51.7452885Z R9B n=5 k=2854 canonical=true accepted steps=113921 training=97953 count=283 probes=8 outputs=998 errors=28 selected=[1, 1, 2, 4] peak=553
+2026-12-03T15:44:51.8882859Z R9B n=5 k=2991 canonical=false accepted steps=954655 training=937689 count=3467 probes=8 outputs=998 errors=0 selected=[1, 2, 5, 0, 3] peak=555
+2026-12-03T15:44:51.9679110Z R9B n=5 k=2991 canonical=true accepted steps=426988 training=410022 count=1461 probes=8 outputs=998 errors=0 selected=[1, 2, 5, 0, 3] peak=555
+2026-12-03T15:44:52.1707989Z R9B n=5 k=3128 canonical=false accepted steps=1320164 training=1303198 count=4684 probes=8 outputs=998 errors=0 selected=[2, 2, 2, 5, 2] peak=555
+2026-12-03T15:44:52.2740013Z R9B n=5 k=3128 canonical=true accepted steps=549798 training=532832 count=1833 probes=8 outputs=998 errors=0 selected=[2, 2, 2, 5, 2] peak=555
+2026-12-03T15:44:52.2869718Z R9B n=5 k=3265 canonical=false accepted steps=30632 training=15662 count=69 probes=8 outputs=998 errors=0 selected=[0, 4, 1] peak=551
+2026-12-03T15:44:52.2910502Z R9B n=5 k=3265 canonical=true accepted steps=26660 training=11690 count=48 probes=8 outputs=998 errors=0 selected=[0, 4, 1] peak=551
+2026-12-03T15:44:52.2973719Z R9B n=5 k=3402 canonical=false accepted steps=57505 training=42535 count=191 probes=8 outputs=998 errors=0 selected=[4, 0, 3] peak=551
+2026-12-03T15:44:52.3026099Z R9B n=5 k=3402 canonical=true accepted steps=41818 training=26848 count=114 probes=8 outputs=998 errors=0 selected=[4, 0, 3] peak=551
+2026-12-03T15:44:52.6907083Z R9B n=0 k=0 canonical=false rejected steps=2657782 training=2657782 count=9331 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:52.8930145Z R9B n=0 k=0 canonical=true rejected steps=1113306 training=1113306 count=3739 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:53.3460414Z R9B n=0 k=1 canonical=false search_budget steps=3000000 training=3000000 count=9259 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:53.5877391Z R9B n=0 k=1 canonical=true rejected steps=1285325 training=1285325 count=3739 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:53.9871703Z R9B n=0 k=2 canonical=false rejected steps=2591424 training=2591424 count=9331 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:54.1818419Z R9B n=0 k=2 canonical=true rejected steps=1080603 training=1080603 count=3739 probes=0 outputs=0 errors=0 selected=[] peak=510
+2026-12-03T15:44:54.5814995Z R9B n=0 k=3 canonical=false rejected steps=2621469 training=2621469 count=9331 probes=5 outputs=0 errors=0 selected=[] peak=530
+2026-12-03T15:44:54.7770413Z R9B n=0 k=3 canonical=true rejected steps=1070458 training=1070458 count=3739 probes=5 outputs=0 errors=0 selected=[] peak=530
+2026-12-03T15:44:54.7925343Z R9B AGG [correct,wrong,rejected,budget,steps,training,candidates,peak,probes] [[57, 3, 3, 1, 20260552, 19367342, 69132, 555, 485], [57, 3, 4, 0, 9643644, 8750434, 30002, 555, 485]]
+2026-12-03T15:44:54.7927735Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.82s
