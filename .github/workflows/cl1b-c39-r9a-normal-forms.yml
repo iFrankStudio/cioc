@@ -1,0 +1,19 @@
+name: CL1B C39 R9a streaming normal forms
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-c39-r9a-normal-forms.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r9a_native_streaming_normal_forms.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - working-directory: cl0
+        run: cargo test --locked --release -p cl0-world --test cl1b_c39_r9a_native_streaming_normal_forms -- --nocapture
