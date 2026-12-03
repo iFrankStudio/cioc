@@ -1,0 +1,3 @@
+# R25j native paid density gate results
+
+NATIVE_CI_OBSERVED. Source 54f90bbbaf70e60de1eab78eb7389d98038346a3; run47009161423 job143922209403 completed 2026-12-03 01:09:51 UTC; 2304 worlds,193536 correct receipts,15.85s release. R24 net2215476 strict388 peak417; R25f gate2928498 strict378 peak615; density sham2654212 strict378 peak630; density gate2735972 strict378 peak630. Gate attempts1308 vs1624, blocks756; domain mismatch36 vs48. Net gain81760 against paid sham but -192526 relative to existing R25f gate. Native matches subset. Global run47009161493 failed. Historical observer failures remain unresolved. B3/B4 NOT_MET.
