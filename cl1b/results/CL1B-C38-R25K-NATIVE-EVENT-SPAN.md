@@ -1,0 +1,3 @@
+# R25k native event balance span results
+
+NATIVE_CI_OBSERVED. Source 01c0157a1a2e01bc04f9bf4febf67fa9044aa53a; run47014050229 job143938934472 completed 2026-12-03 01:45:00 UTC. 2304 worlds,193536 verified receipts,14.01s release. R24 net2215476 strict388 peak417; R25f gate2928498 strict378 peak615; span sham2904250 strict378 peak623; span2911512 strict378 peak623. Span1568 fits/92 blocks vs sham1542/154; both domain mismatch48. Native aggregate agrees with preflight. No aggregate advantage versus R25f (-16986). Global workflow47014050363 was in progress when checked, historical observer failures unresolved. Stop balance-proxy expansion. B3/B4 NOT_MET.
