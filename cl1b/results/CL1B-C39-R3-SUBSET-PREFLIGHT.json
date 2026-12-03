@@ -1,0 +1,4290 @@
+{
+  "agg": {
+    "0": {
+      "fixed": {
+        "n": 4,
+        "accepted": 1,
+        "rejected": 3,
+        "budget": 0,
+        "fullyCorrect": 0,
+        "wrong": 1,
+        "outputs": 64,
+        "correct": 52,
+        "steps": 100510,
+        "training": 98142,
+        "production": 2368,
+        "peak": 393,
+        "expansions": 0,
+        "candidates": 649,
+        "clones": 0
+      },
+      "interpret": {
+        "n": 4,
+        "accepted": 1,
+        "rejected": 2,
+        "budget": 1,
+        "fullyCorrect": 0,
+        "wrong": 1,
+        "outputs": 64,
+        "correct": 52,
+        "steps": 5489538,
+        "training": 5487170,
+        "production": 2368,
+        "peak": 418,
+        "expansions": 6,
+        "candidates": 27590,
+        "clones": 0
+      },
+      "construct": {
+        "n": 4,
+        "accepted": 1,
+        "rejected": 2,
+        "budget": 1,
+        "fullyCorrect": 0,
+        "wrong": 1,
+        "outputs": 64,
+        "correct": 52,
+        "steps": 5488354,
+        "training": 5487202,
+        "production": 1152,
+        "peak": 474,
+        "expansions": 6,
+        "candidates": 27590,
+        "clones": 3
+      }
+    },
+    "3": {
+      "fixed": {
+        "n": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 12,
+        "wrong": 0,
+        "outputs": 768,
+        "correct": 768,
+        "steps": 169514,
+        "training": 131242,
+        "production": 38272,
+        "peak": 396,
+        "expansions": 0,
+        "candidates": 769,
+        "clones": 0
+      },
+      "interpret": {
+        "n": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 12,
+        "wrong": 0,
+        "outputs": 768,
+        "correct": 768,
+        "steps": 169514,
+        "training": 131242,
+        "production": 38272,
+        "peak": 421,
+        "expansions": 0,
+        "candidates": 769,
+        "clones": 0
+      },
+      "construct": {
+        "n": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 12,
+        "wrong": 0,
+        "outputs": 768,
+        "correct": 768,
+        "steps": 145450,
+        "training": 131626,
+        "production": 13824,
+        "peak": 477,
+        "expansions": 0,
+        "candidates": 769,
+        "clones": 36
+      }
+    },
+    "4": {
+      "fixed": {
+        "n": 24,
+        "accepted": 4,
+        "rejected": 20,
+        "budget": 0,
+        "fullyCorrect": 4,
+        "wrong": 0,
+        "outputs": 256,
+        "correct": 256,
+        "steps": 747042,
+        "training": 732322,
+        "production": 14720,
+        "peak": 396,
+        "expansions": 0,
+        "candidates": 4715,
+        "clones": 0
+      },
+      "interpret": {
+        "n": 24,
+        "accepted": 24,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 24,
+        "wrong": 0,
+        "outputs": 1536,
+        "correct": 1536,
+        "steps": 1862324,
+        "training": 1770420,
+        "production": 91904,
+        "peak": 422,
+        "expansions": 20,
+        "candidates": 10778,
+        "clones": 0
+      },
+      "construct": {
+        "n": 24,
+        "accepted": 24,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 24,
+        "wrong": 0,
+        "outputs": 1536,
+        "correct": 1536,
+        "steps": 1800376,
+        "training": 1771448,
+        "production": 28928,
+        "peak": 479,
+        "expansions": 20,
+        "candidates": 10778,
+        "clones": 92
+      }
+    },
+    "5": {
+      "fixed": {
+        "n": 24,
+        "accepted": 16,
+        "rejected": 8,
+        "budget": 0,
+        "fullyCorrect": 15,
+        "wrong": 1,
+        "outputs": 1024,
+        "correct": 1021,
+        "steps": 538184,
+        "training": 485704,
+        "production": 52480,
+        "peak": 396,
+        "expansions": 0,
+        "candidates": 3013,
+        "clones": 0
+      },
+      "interpret": {
+        "n": 24,
+        "accepted": 24,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 20,
+        "wrong": 4,
+        "outputs": 1536,
+        "correct": 1526,
+        "steps": 3083242,
+        "training": 2995690,
+        "production": 87552,
+        "peak": 423,
+        "expansions": 12,
+        "candidates": 17025,
+        "clones": 0
+      },
+      "construct": {
+        "n": 24,
+        "accepted": 24,
+        "rejected": 0,
+        "budget": 0,
+        "fullyCorrect": 20,
+        "wrong": 4,
+        "outputs": 1536,
+        "correct": 1526,
+        "steps": 3025010,
+        "training": 2996594,
+        "production": 28416,
+        "peak": 481,
+        "expansions": 12,
+        "candidates": 17025,
+        "clones": 84
+      }
+    }
+  },
+  "rows": [
+    {
+      "n": 3,
+      "k": 19,
+      "fixed": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "interpret": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "construct": {
+        "steps": 3618,
+        "training": 2466,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      }
+    },
+    {
+      "n": 3,
+      "k": 156,
+      "fixed": {
+        "steps": 24940,
+        "training": 21804,
+        "production": 3136,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 147
+      },
+      "interpret": {
+        "steps": 24940,
+        "training": 21804,
+        "production": 3136,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 147
+      },
+      "construct": {
+        "steps": 22988,
+        "training": 21836,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 147
+      }
+    },
+    {
+      "n": 3,
+      "k": 77,
+      "fixed": {
+        "steps": 7288,
+        "training": 4024,
+        "production": 3264,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      },
+      "interpret": {
+        "steps": 7288,
+        "training": 4024,
+        "production": 3264,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      },
+      "construct": {
+        "steps": 5208,
+        "training": 4056,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      }
+    },
+    {
+      "n": 3,
+      "k": 214,
+      "fixed": {
+        "steps": 33876,
+        "training": 30356,
+        "production": 3520,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      },
+      "interpret": {
+        "steps": 33876,
+        "training": 30356,
+        "production": 3520,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      },
+      "construct": {
+        "steps": 31540,
+        "training": 30388,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      }
+    },
+    {
+      "n": 3,
+      "k": 135,
+      "fixed": {
+        "steps": 25008,
+        "training": 21360,
+        "production": 3648,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          3,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 136
+      },
+      "interpret": {
+        "steps": 25008,
+        "training": 21360,
+        "production": 3648,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          3,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 136
+      },
+      "construct": {
+        "steps": 22544,
+        "training": 21392,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          3,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 136
+      }
+    },
+    {
+      "n": 3,
+      "k": 56,
+      "fixed": {
+        "steps": 4734,
+        "training": 2110,
+        "production": 2624,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      },
+      "interpret": {
+        "steps": 4734,
+        "training": 2110,
+        "production": 2624,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      },
+      "construct": {
+        "steps": 3294,
+        "training": 2142,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      }
+    },
+    {
+      "n": 3,
+      "k": 193,
+      "fixed": {
+        "steps": 30414,
+        "training": 27022,
+        "production": 3392,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      },
+      "interpret": {
+        "steps": 30414,
+        "training": 27022,
+        "production": 3392,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      },
+      "construct": {
+        "steps": 28206,
+        "training": 27054,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      }
+    },
+    {
+      "n": 3,
+      "k": 114,
+      "fixed": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "interpret": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "construct": {
+        "steps": 3618,
+        "training": 2466,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      }
+    },
+    {
+      "n": 3,
+      "k": 35,
+      "fixed": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "interpret": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "construct": {
+        "steps": 8376,
+        "training": 7224,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      }
+    },
+    {
+      "n": 3,
+      "k": 172,
+      "fixed": {
+        "steps": 10428,
+        "training": 6908,
+        "production": 3520,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      },
+      "interpret": {
+        "steps": 10428,
+        "training": 6908,
+        "production": 3520,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      },
+      "construct": {
+        "steps": 8092,
+        "training": 6940,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      }
+    },
+    {
+      "n": 3,
+      "k": 93,
+      "fixed": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "interpret": {
+        "steps": 5314,
+        "training": 2434,
+        "production": 2880,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      },
+      "construct": {
+        "steps": 3618,
+        "training": 2466,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 10
+      }
+    },
+    {
+      "n": 3,
+      "k": 14,
+      "fixed": {
+        "steps": 6044,
+        "training": 3164,
+        "production": 2880,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 15
+      },
+      "interpret": {
+        "steps": 6044,
+        "training": 3164,
+        "production": 2880,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 15
+      },
+      "construct": {
+        "steps": 4348,
+        "training": 3196,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 15
+      }
+    },
+    {
+      "n": 4,
+      "k": 83,
+      "fixed": {
+        "steps": 37884,
+        "training": 37884,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 52409,
+        "training": 48505,
+        "production": 3904,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 270
+      },
+      "construct": {
+        "steps": 49766,
+        "training": 48550,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 270
+      }
+    },
+    {
+      "n": 4,
+      "k": 220,
+      "fixed": {
+        "steps": 35280,
+        "training": 35280,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 41827,
+        "training": 38307,
+        "production": 3520,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 227
+      },
+      "construct": {
+        "steps": 39568,
+        "training": 38352,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 227
+      }
+    },
+    {
+      "n": 4,
+      "k": 357,
+      "fixed": {
+        "steps": 34328,
+        "training": 34328,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 103049,
+        "training": 98633,
+        "production": 4416,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          3,
+          5,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 574
+      },
+      "construct": {
+        "steps": 99894,
+        "training": 98678,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          3,
+          5,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 574
+      }
+    },
+    {
+      "n": 4,
+      "k": 494,
+      "fixed": {
+        "steps": 34630,
+        "training": 34630,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 96531,
+        "training": 92499,
+        "production": 4032,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          4,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 531
+      },
+      "construct": {
+        "steps": 93760,
+        "training": 92544,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          4,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 531
+      }
+    },
+    {
+      "n": 4,
+      "k": 631,
+      "fixed": {
+        "steps": 31186,
+        "training": 31186,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 138513,
+        "training": 134225,
+        "production": 4288,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 838
+      },
+      "construct": {
+        "steps": 135486,
+        "training": 134270,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 838
+      }
+    },
+    {
+      "n": 4,
+      "k": 768,
+      "fixed": {
+        "steps": 29790,
+        "training": 29790,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 35959,
+        "training": 32567,
+        "production": 3392,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 226
+      },
+      "construct": {
+        "steps": 33828,
+        "training": 32612,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 226
+      }
+    },
+    {
+      "n": 4,
+      "k": 905,
+      "fixed": {
+        "steps": 9394,
+        "training": 5874,
+        "production": 3520,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 30
+      },
+      "interpret": {
+        "steps": 9394,
+        "training": 5874,
+        "production": 3520,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 30
+      },
+      "construct": {
+        "steps": 7058,
+        "training": 5906,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 30
+      }
+    },
+    {
+      "n": 4,
+      "k": 1042,
+      "fixed": {
+        "steps": 33876,
+        "training": 30356,
+        "production": 3520,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      },
+      "interpret": {
+        "steps": 33876,
+        "training": 30356,
+        "production": 3520,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      },
+      "construct": {
+        "steps": 31540,
+        "training": 30388,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 155
+      }
+    },
+    {
+      "n": 4,
+      "k": 1179,
+      "fixed": {
+        "steps": 31966,
+        "training": 31966,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 240301,
+        "training": 235629,
+        "production": 4672,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          2,
+          4,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1396
+      },
+      "construct": {
+        "steps": 236890,
+        "training": 235674,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          2,
+          4,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1396
+      }
+    },
+    {
+      "n": 4,
+      "k": 20,
+      "fixed": {
+        "steps": 29616,
+        "training": 29616,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 34203,
+        "training": 31195,
+        "production": 3008,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 218
+      },
+      "construct": {
+        "steps": 32456,
+        "training": 31240,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 218
+      }
+    },
+    {
+      "n": 4,
+      "k": 157,
+      "fixed": {
+        "steps": 29926,
+        "training": 29926,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 57987,
+        "training": 54211,
+        "production": 3776,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 369
+      },
+      "construct": {
+        "steps": 55472,
+        "training": 54256,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 369
+      }
+    },
+    {
+      "n": 4,
+      "k": 294,
+      "fixed": {
+        "steps": 30402,
+        "training": 30402,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 41717,
+        "training": 38325,
+        "production": 3392,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 261
+      },
+      "construct": {
+        "steps": 39586,
+        "training": 38370,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 261
+      }
+    },
+    {
+      "n": 4,
+      "k": 431,
+      "fixed": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "interpret": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "construct": {
+        "steps": 8376,
+        "training": 7224,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      }
+    },
+    {
+      "n": 4,
+      "k": 568,
+      "fixed": {
+        "steps": 39080,
+        "training": 39080,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 57351,
+        "training": 53319,
+        "production": 4032,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          4,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 281
+      },
+      "construct": {
+        "steps": 54580,
+        "training": 53364,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          4,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 281
+      }
+    },
+    {
+      "n": 4,
+      "k": 705,
+      "fixed": {
+        "steps": 30912,
+        "training": 30912,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 91525,
+        "training": 87365,
+        "production": 4160,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          3,
+          3,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 562
+      },
+      "construct": {
+        "steps": 88626,
+        "training": 87410,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          3,
+          3,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 562
+      }
+    },
+    {
+      "n": 4,
+      "k": 842,
+      "fixed": {
+        "steps": 30480,
+        "training": 30480,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 174183,
+        "training": 169767,
+        "production": 4416,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          3,
+          5,
+          2,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1059
+      },
+      "construct": {
+        "steps": 171028,
+        "training": 169812,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          3,
+          5,
+          2,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1059
+      }
+    },
+    {
+      "n": 4,
+      "k": 979,
+      "fixed": {
+        "steps": 30276,
+        "training": 30276,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 184301,
+        "training": 180269,
+        "production": 4032,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1126
+      },
+      "construct": {
+        "steps": 181530,
+        "training": 180314,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          1,
+          3
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1126
+      }
+    },
+    {
+      "n": 4,
+      "k": 1116,
+      "fixed": {
+        "steps": 32598,
+        "training": 32598,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 47835,
+        "training": 44187,
+        "production": 3648,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          5,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 283
+      },
+      "construct": {
+        "steps": 45448,
+        "training": 44232,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          5,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 283
+      }
+    },
+    {
+      "n": 4,
+      "k": 1253,
+      "fixed": {
+        "steps": 40766,
+        "training": 36734,
+        "production": 4032,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      },
+      "interpret": {
+        "steps": 40766,
+        "training": 36734,
+        "production": 4032,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      },
+      "construct": {
+        "steps": 37918,
+        "training": 36766,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      }
+    },
+    {
+      "n": 4,
+      "k": 94,
+      "fixed": {
+        "steps": 35280,
+        "training": 35280,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 41827,
+        "training": 38307,
+        "production": 3520,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 227
+      },
+      "construct": {
+        "steps": 39568,
+        "training": 38352,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 227
+      }
+    },
+    {
+      "n": 4,
+      "k": 231,
+      "fixed": {
+        "steps": 32944,
+        "training": 32944,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 38569,
+        "training": 35433,
+        "production": 3136,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 224
+      },
+      "construct": {
+        "steps": 36694,
+        "training": 35478,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 224
+      }
+    },
+    {
+      "n": 4,
+      "k": 368,
+      "fixed": {
+        "steps": 31812,
+        "training": 31812,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 95279,
+        "training": 91375,
+        "production": 3904,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 585
+      },
+      "construct": {
+        "steps": 92636,
+        "training": 91420,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          1,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 585
+      }
+    },
+    {
+      "n": 4,
+      "k": 505,
+      "fixed": {
+        "steps": 31044,
+        "training": 31044,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 43455,
+        "training": 39935,
+        "production": 3520,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          2,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 267
+      },
+      "construct": {
+        "steps": 41196,
+        "training": 39980,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          2,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 267
+      }
+    },
+    {
+      "n": 4,
+      "k": 642,
+      "fixed": {
+        "steps": 32732,
+        "training": 32732,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 150627,
+        "training": 146211,
+        "production": 4416,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          5,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 859
+      },
+      "construct": {
+        "steps": 147472,
+        "training": 146256,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          5,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 859
+      }
+    },
+    {
+      "n": 5,
+      "k": 251,
+      "fixed": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "interpret": {
+        "steps": 10840,
+        "training": 7192,
+        "production": 3648,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      },
+      "construct": {
+        "steps": 8376,
+        "training": 7224,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 36
+      }
+    },
+    {
+      "n": 5,
+      "k": 388,
+      "fixed": {
+        "steps": 10428,
+        "training": 6908,
+        "production": 3520,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      },
+      "interpret": {
+        "steps": 10428,
+        "training": 6908,
+        "production": 3520,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      },
+      "construct": {
+        "steps": 8092,
+        "training": 6940,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          5,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 35
+      }
+    },
+    {
+      "n": 5,
+      "k": 525,
+      "fixed": {
+        "steps": 3860,
+        "training": 1364,
+        "production": 2496,
+        "peak": 394,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 2
+      },
+      "interpret": {
+        "steps": 3860,
+        "training": 1364,
+        "production": 2496,
+        "peak": 419,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 2
+      },
+      "construct": {
+        "steps": 2548,
+        "training": 1396,
+        "production": 1152,
+        "peak": 475,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 2
+      }
+    },
+    {
+      "n": 5,
+      "k": 662,
+      "fixed": {
+        "steps": 4144,
+        "training": 1520,
+        "production": 2624,
+        "peak": 394,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 3
+      },
+      "interpret": {
+        "steps": 4144,
+        "training": 1520,
+        "production": 2624,
+        "peak": 419,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 3
+      },
+      "construct": {
+        "steps": 2704,
+        "training": 1552,
+        "production": 1152,
+        "peak": 475,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 3
+      }
+    },
+    {
+      "n": 5,
+      "k": 799,
+      "fixed": {
+        "steps": 29784,
+        "training": 29784,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 386110,
+        "training": 381630,
+        "production": 4480,
+        "peak": 423,
+        "clones": 0,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          3,
+          4,
+          1,
+          1
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 2312
+      },
+      "construct": {
+        "steps": 382963,
+        "training": 381683,
+        "production": 1280,
+        "peak": 481,
+        "clones": 5,
+        "patches": 11,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          3,
+          4,
+          1,
+          1
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 2312
+      }
+    },
+    {
+      "n": 5,
+      "k": 936,
+      "fixed": {
+        "steps": 30406,
+        "training": 30406,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 407806,
+        "training": 403710,
+        "production": 4096,
+        "peak": 423,
+        "clones": 0,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          0,
+          0,
+          2
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 2379
+      },
+      "construct": {
+        "steps": 405043,
+        "training": 403763,
+        "production": 1280,
+        "peak": 481,
+        "clones": 5,
+        "patches": 11,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          0,
+          0,
+          2
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 2379
+      }
+    },
+    {
+      "n": 5,
+      "k": 1073,
+      "fixed": {
+        "steps": 40766,
+        "training": 36734,
+        "production": 4032,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      },
+      "interpret": {
+        "steps": 40766,
+        "training": 36734,
+        "production": 4032,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      },
+      "construct": {
+        "steps": 37918,
+        "training": 36766,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          4,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 174
+      }
+    },
+    {
+      "n": 5,
+      "k": 1210,
+      "fixed": {
+        "steps": 37624,
+        "training": 37624,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 289733,
+        "training": 284933,
+        "production": 4800,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 63,
+        "outputs": 64,
+        "selected": [
+          5,
+          3,
+          3,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1427
+      },
+      "construct": {
+        "steps": 286194,
+        "training": 284978,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 63,
+        "outputs": 64,
+        "selected": [
+          5,
+          3,
+          3,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1427
+      }
+    },
+    {
+      "n": 5,
+      "k": 1347,
+      "fixed": {
+        "steps": 4734,
+        "training": 2110,
+        "production": 2624,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      },
+      "interpret": {
+        "steps": 4734,
+        "training": 2110,
+        "production": 2624,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      },
+      "construct": {
+        "steps": 3294,
+        "training": 2142,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          1,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 8
+      }
+    },
+    {
+      "n": 5,
+      "k": 1484,
+      "fixed": {
+        "steps": 30414,
+        "training": 27022,
+        "production": 3392,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      },
+      "interpret": {
+        "steps": 30414,
+        "training": 27022,
+        "production": 3392,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      },
+      "construct": {
+        "steps": 28206,
+        "training": 27054,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          1,
+          2
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 189
+      }
+    },
+    {
+      "n": 5,
+      "k": 1621,
+      "fixed": {
+        "steps": 10120,
+        "training": 7112,
+        "production": 3008,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 46
+      },
+      "interpret": {
+        "steps": 10120,
+        "training": 7112,
+        "production": 3008,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 46
+      },
+      "construct": {
+        "steps": 8296,
+        "training": 7144,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          1,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 46
+      }
+    },
+    {
+      "n": 5,
+      "k": 1758,
+      "fixed": {
+        "steps": 18716,
+        "training": 15452,
+        "production": 3264,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 103
+      },
+      "interpret": {
+        "steps": 18716,
+        "training": 15452,
+        "production": 3264,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 103
+      },
+      "construct": {
+        "steps": 16636,
+        "training": 15484,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          2,
+          5,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 103
+      }
+    },
+    {
+      "n": 5,
+      "k": 1895,
+      "fixed": {
+        "steps": 35124,
+        "training": 31220,
+        "production": 3904,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          4,
+          3,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 168
+      },
+      "interpret": {
+        "steps": 35124,
+        "training": 31220,
+        "production": 3904,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          4,
+          3,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 168
+      },
+      "construct": {
+        "steps": 32404,
+        "training": 31252,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          4,
+          3,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 168
+      }
+    },
+    {
+      "n": 5,
+      "k": 2032,
+      "fixed": {
+        "steps": 14108,
+        "training": 10844,
+        "production": 3264,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 53
+      },
+      "interpret": {
+        "steps": 14108,
+        "training": 10844,
+        "production": 3264,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 53
+      },
+      "construct": {
+        "steps": 12028,
+        "training": 10876,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          4
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 53
+      }
+    },
+    {
+      "n": 5,
+      "k": 2169,
+      "fixed": {
+        "steps": 13278,
+        "training": 9886,
+        "production": 3392,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 64
+      },
+      "interpret": {
+        "steps": 13278,
+        "training": 9886,
+        "production": 3392,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 64
+      },
+      "construct": {
+        "steps": 11070,
+        "training": 9918,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 64
+      }
+    },
+    {
+      "n": 5,
+      "k": 2306,
+      "fixed": {
+        "steps": 30912,
+        "training": 30912,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 691499,
+        "training": 686763,
+        "production": 4736,
+        "peak": 423,
+        "clones": 0,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          4,
+          0,
+          2
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 3819
+      },
+      "construct": {
+        "steps": 688096,
+        "training": 686816,
+        "production": 1280,
+        "peak": 481,
+        "clones": 5,
+        "patches": 11,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          4,
+          4,
+          0,
+          2
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 3819
+      }
+    },
+    {
+      "n": 5,
+      "k": 2443,
+      "fixed": {
+        "steps": 35778,
+        "training": 32002,
+        "production": 3776,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          5,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 212
+      },
+      "interpret": {
+        "steps": 35778,
+        "training": 32002,
+        "production": 3776,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          5,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 212
+      },
+      "construct": {
+        "steps": 33186,
+        "training": 32034,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          5,
+          5,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 212
+      }
+    },
+    {
+      "n": 5,
+      "k": 2580,
+      "fixed": {
+        "steps": 31046,
+        "training": 31046,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 195425,
+        "training": 191393,
+        "production": 4032,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1141
+      },
+      "construct": {
+        "steps": 192654,
+        "training": 191438,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          1,
+          4,
+          0
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 1141
+      }
+    },
+    {
+      "n": 5,
+      "k": 2717,
+      "fixed": {
+        "steps": 7288,
+        "training": 4024,
+        "production": 3264,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      },
+      "interpret": {
+        "steps": 7288,
+        "training": 4024,
+        "production": 3264,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      },
+      "construct": {
+        "steps": 5208,
+        "training": 4056,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          2,
+          5
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 18
+      }
+    },
+    {
+      "n": 5,
+      "k": 2854,
+      "fixed": {
+        "steps": 44790,
+        "training": 44790,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 105921,
+        "training": 102017,
+        "production": 3904,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          1,
+          1,
+          2,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 485
+      },
+      "construct": {
+        "steps": 103278,
+        "training": 102062,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          1,
+          1,
+          2,
+          4
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 485
+      }
+    },
+    {
+      "n": 5,
+      "k": 2991,
+      "fixed": {
+        "steps": 31066,
+        "training": 31066,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 609791,
+        "training": 605055,
+        "production": 4736,
+        "peak": 423,
+        "clones": 0,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          5,
+          0,
+          3
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 3424
+      },
+      "construct": {
+        "steps": 606388,
+        "training": 605108,
+        "production": 1280,
+        "peak": 481,
+        "clones": 5,
+        "patches": 11,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          1,
+          2,
+          5,
+          0,
+          3
+        ],
+        "expansions": 2,
+        "status": "accepted",
+        "candidates": 3424
+      }
+    },
+    {
+      "n": 5,
+      "k": 3128,
+      "fixed": {
+        "steps": 31044,
+        "training": 31044,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 125445,
+        "training": 121157,
+        "production": 4288,
+        "peak": 422,
+        "clones": 0,
+        "patches": 3,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          2,
+          2,
+          5,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 753
+      },
+      "construct": {
+        "steps": 122418,
+        "training": 121202,
+        "production": 1216,
+        "peak": 479,
+        "clones": 4,
+        "patches": 8,
+        "correct": 61,
+        "outputs": 64,
+        "selected": [
+          2,
+          2,
+          5,
+          2
+        ],
+        "expansions": 1,
+        "status": "accepted",
+        "candidates": 753
+      }
+    },
+    {
+      "n": 5,
+      "k": 3265,
+      "fixed": {
+        "steps": 7500,
+        "training": 4492,
+        "production": 3008,
+        "peak": 395,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 26
+      },
+      "interpret": {
+        "steps": 7500,
+        "training": 4492,
+        "production": 3008,
+        "peak": 420,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 26
+      },
+      "construct": {
+        "steps": 5676,
+        "training": 4524,
+        "production": 1152,
+        "peak": 476,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          0,
+          4,
+          1
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 26
+      }
+    },
+    {
+      "n": 5,
+      "k": 3402,
+      "fixed": {
+        "steps": 24414,
+        "training": 21150,
+        "production": 3264,
+        "peak": 396,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 148
+      },
+      "interpret": {
+        "steps": 24414,
+        "training": 21150,
+        "production": 3264,
+        "peak": 421,
+        "clones": 0,
+        "patches": 1,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 148
+      },
+      "construct": {
+        "steps": 22334,
+        "training": 21182,
+        "production": 1152,
+        "peak": 477,
+        "clones": 3,
+        "patches": 5,
+        "correct": 64,
+        "outputs": 64,
+        "selected": [
+          4,
+          0,
+          3
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 148
+      }
+    },
+    {
+      "n": 0,
+      "k": 0,
+      "fixed": {
+        "steps": 30914,
+        "training": 30914,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 1769893,
+        "training": 1769893,
+        "production": 0,
+        "peak": 418,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "rejected",
+        "candidates": 9288
+      },
+      "construct": {
+        "steps": 1769893,
+        "training": 1769893,
+        "production": 0,
+        "peak": 471,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "rejected",
+        "candidates": 9288
+      }
+    },
+    {
+      "n": 0,
+      "k": 1,
+      "fixed": {
+        "steps": 36166,
+        "training": 36166,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 2000000,
+        "training": 2000000,
+        "production": 0,
+        "peak": 417,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "budget",
+        "candidates": 9013
+      },
+      "construct": {
+        "steps": 2000000,
+        "training": 2000000,
+        "production": 0,
+        "peak": 470,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "budget",
+        "candidates": 9013
+      }
+    },
+    {
+      "n": 0,
+      "k": 2,
+      "fixed": {
+        "steps": 29850,
+        "training": 29850,
+        "production": 0,
+        "peak": 391,
+        "clones": 0,
+        "patches": 0,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 0,
+        "status": "rejected",
+        "candidates": 216
+      },
+      "interpret": {
+        "steps": 1716065,
+        "training": 1716065,
+        "production": 0,
+        "peak": 418,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "rejected",
+        "candidates": 9288
+      },
+      "construct": {
+        "steps": 1716065,
+        "training": 1716065,
+        "production": 0,
+        "peak": 471,
+        "clones": 0,
+        "patches": 4,
+        "correct": 0,
+        "outputs": 0,
+        "selected": [],
+        "expansions": 2,
+        "status": "rejected",
+        "candidates": 9288
+      }
+    },
+    {
+      "n": 0,
+      "k": 3,
+      "fixed": {
+        "steps": 3580,
+        "training": 1212,
+        "production": 2368,
+        "peak": 393,
+        "clones": 0,
+        "patches": 1,
+        "correct": 52,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 1
+      },
+      "interpret": {
+        "steps": 3580,
+        "training": 1212,
+        "production": 2368,
+        "peak": 418,
+        "clones": 0,
+        "patches": 1,
+        "correct": 52,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 1
+      },
+      "construct": {
+        "steps": 2396,
+        "training": 1244,
+        "production": 1152,
+        "peak": 474,
+        "clones": 3,
+        "patches": 5,
+        "correct": 52,
+        "outputs": 64,
+        "selected": [
+          0,
+          0,
+          0
+        ],
+        "expansions": 0,
+        "status": "accepted",
+        "candidates": 1
+      }
+    }
+  ],
+  "train": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      -1
+    ],
+    [
+      -2,
+      1,
+      3
+    ],
+    [
+      3,
+      -2,
+      1
+    ],
+    [
+      -1,
+      -3,
+      -2
+    ],
+    [
+      2,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      -3
+    ],
+    [
+      4,
+      1,
+      -2
+    ],
+    [
+      -4,
+      2,
+      1
+    ],
+    [
+      1,
+      -1,
+      0
+    ],
+    [
+      0,
+      -2,
+      2
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      5,
+      -4,
+      2
+    ],
+    [
+      -3,
+      -1,
+      4
+    ],
+    [
+      3,
+      3,
+      3
+    ],
+    [
+      -2,
+      -2,
+      -2
+    ],
+    [
+      -3,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      -2
+    ],
+    [
+      -4,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      -3,
+      0,
+      -4
+    ],
+    [
+      1,
+      1,
+      -4
+    ],
+    [
+      7,
+      -5,
+      3
+    ],
+    [
+      -6,
+      4,
+      -7
+    ]
+  ],
+  "test": [
+    [
+      -9,
+      -7,
+      5
+    ],
+    [
+      -7,
+      1,
+      -1
+    ],
+    [
+      -5,
+      9,
+      -7
+    ],
+    [
+      -1,
+      -5,
+      7
+    ],
+    [
+      1,
+      3,
+      1
+    ],
+    [
+      5,
+      -9,
+      -3
+    ],
+    [
+      7,
+      -1,
+      -7
+    ],
+    [
+      9,
+      5,
+      7
+    ],
+    [
+      -7,
+      -7,
+      1
+    ],
+    [
+      -5,
+      1,
+      -5
+    ],
+    [
+      -3,
+      7,
+      9
+    ],
+    [
+      1,
+      -5,
+      3
+    ],
+    [
+      3,
+      3,
+      -3
+    ],
+    [
+      7,
+      -9,
+      -7
+    ],
+    [
+      9,
+      -3,
+      9
+    ],
+    [
+      -9,
+      5,
+      3
+    ],
+    [
+      -5,
+      -7,
+      -3
+    ],
+    [
+      -3,
+      1,
+      -9
+    ],
+    [
+      -1,
+      7,
+      5
+    ],
+    [
+      3,
+      -5,
+      -1
+    ],
+    [
+      5,
+      3,
+      -5
+    ],
+    [
+      9,
+      -9,
+      -9
+    ],
+    [
+      -9,
+      -3,
+      5
+    ],
+    [
+      -7,
+      5,
+      -1
+    ],
+    [
+      -3,
+      -7,
+      -7
+    ],
+    [
+      -1,
+      -1,
+      7
+    ],
+    [
+      1,
+      7,
+      1
+    ],
+    [
+      5,
+      -5,
+      -3
+    ],
+    [
+      7,
+      3,
+      -7
+    ],
+    [
+      9,
+      9,
+      7
+    ],
+    [
+      -7,
+      -3,
+      1
+    ],
+    [
+      -5,
+      5,
+      -5
+    ],
+    [
+      -1,
+      -9,
+      9
+    ],
+    [
+      1,
+      -1,
+      3
+    ],
+    [
+      3,
+      7,
+      -1
+    ],
+    [
+      7,
+      -5,
+      -7
+    ],
+    [
+      9,
+      1,
+      9
+    ],
+    [
+      -9,
+      9,
+      3
+    ],
+    [
+      -5,
+      -3,
+      -3
+    ],
+    [
+      -3,
+      5,
+      -9
+    ],
+    [
+      1,
+      -9,
+      5
+    ],
+    [
+      3,
+      -1,
+      -1
+    ],
+    [
+      5,
+      7,
+      -5
+    ],
+    [
+      9,
+      -5,
+      -9
+    ],
+    [
+      -9,
+      1,
+      5
+    ],
+    [
+      -7,
+      9,
+      -1
+    ],
+    [
+      -3,
+      -3,
+      -7
+    ],
+    [
+      -1,
+      3,
+      7
+    ],
+    [
+      3,
+      -9,
+      1
+    ],
+    [
+      5,
+      -1,
+      -3
+    ],
+    [
+      7,
+      7,
+      -7
+    ],
+    [
+      -9,
+      -7,
+      7
+    ],
+    [
+      -7,
+      1,
+      1
+    ],
+    [
+      -5,
+      9,
+      -5
+    ],
+    [
+      -1,
+      -5,
+      9
+    ],
+    [
+      1,
+      3,
+      3
+    ],
+    [
+      5,
+      -9,
+      -1
+    ],
+    [
+      7,
+      -1,
+      -5
+    ],
+    [
+      9,
+      5,
+      9
+    ],
+    [
+      -7,
+      -7,
+      3
+    ],
+    [
+      -5,
+      1,
+      -3
+    ],
+    [
+      -3,
+      9,
+      -9
+    ],
+    [
+      1,
+      -5,
+      5
+    ],
+    [
+      3,
+      3,
+      -1
+    ]
+  ]
+}
