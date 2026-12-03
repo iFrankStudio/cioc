@@ -2135,7 +2135,7 @@ fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s
 #[derive(Debug)]
 struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,trap:bool,data_peak:usize,diagnostics:u64,rebuilds:u64,bad:u64,distinct:usize,query_service:u64,verify_service:u64,own_steps:u64,skips:u64,permits:u64,blocks:u64,reused:u64,failed:u64,domain_bad:u64,arithmetic:u64,arithmetic_reject:u64,recovery_opportunities:u64,recovery_blocks:u64,density_opportunities:u64,density_blocks:u64,span_opportunities:u64,span_blocks:u64,span_disagree:u64,budget_opportunities:u64,budget_blocks:u64,budget_deficit:u64,cache_hits:u64,cache_misses:u64,cache_deletes:u64,broad_writes:u64,retained_hits:u64,retained_correct:u64,stale_hits:u64,scope_patches:u64,scope_writes:u64,scope_narrow:u64,rollback_events:u64,recovered_refresh:u64,rollback_world:u64,reopen_events:u64,retrials:u64,rerollback:u64,memory_events:u64,memory_expands:u64,memory_constrained:u64,attributions:u64,attribution_match:u64,attribution_mismatch:u64,attribution_blocked:u64,attribution_steps:u64}
 fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i64,horizon:usize,schedule:&str)->Row{
-    let mut w=World::with_strict_capacity(128,512,704);
+    let mut w=World::with_strict_capacity(128,544,704);
     let p0=producer(mode,price,width);
     w.load(Process::new(1,p0.clone(),initial)).unwrap();
     w.load(Process::new(2,buyer(b,reward),B)).unwrap();
