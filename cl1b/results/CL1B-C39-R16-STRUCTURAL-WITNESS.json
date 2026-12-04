@@ -1,0 +1,231 @@
+{
+  "targets": 1100,
+  "testCount": 6113,
+  "catalogCount": 708,
+  "aggregate": {
+    "prior": {
+      "fixed": {
+        "correct": 875,
+        "wrong": 99,
+        "reject": 22,
+        "budget": 0,
+        "work": 4177985,
+        "proxy": 0,
+        "selection": {
+          "primitive": 0,
+          "inspect": 0,
+          "eligibility": 0,
+          "comparisons": 0,
+          "segments": 0,
+          "columns": 0
+        },
+        "scans": 446953,
+        "probes": 7801,
+        "disc": 0,
+        "pairs": 0
+      },
+      "brute16": {
+        "correct": 924,
+        "wrong": 50,
+        "reject": 22,
+        "budget": 0,
+        "work": 21280069,
+        "proxy": 8221733,
+        "selection": {
+          "primitive": 6259093,
+          "inspect": 0,
+          "eligibility": 955227,
+          "comparisons": 901129,
+          "segments": 0,
+          "columns": 106284
+        },
+        "scans": 1995181,
+        "probes": 7801,
+        "disc": 414,
+        "pairs": 6974
+      },
+      "struct16": {
+        "correct": 924,
+        "wrong": 50,
+        "reject": 22,
+        "budget": 0,
+        "work": 21280069,
+        "proxy": 3491823,
+        "selection": {
+          "primitive": 1743380,
+          "inspect": 322414,
+          "eligibility": 281500,
+          "comparisons": 753078,
+          "segments": 285167,
+          "columns": 106284
+        },
+        "scans": 1995181,
+        "probes": 7801,
+        "disc": 414,
+        "pairs": 6974
+      },
+      "brute81": {
+        "correct": 953,
+        "wrong": 21,
+        "reject": 22,
+        "budget": 0,
+        "work": 22068888,
+        "proxy": 37183539,
+        "selection": {
+          "primitive": 28286852,
+          "inspect": 0,
+          "eligibility": 4284272,
+          "comparisons": 4136146,
+          "segments": 0,
+          "columns": 476269
+        },
+        "scans": 2049127,
+        "probes": 7801,
+        "disc": 573,
+        "pairs": 6369
+      },
+      "struct81": {
+        "correct": 953,
+        "wrong": 21,
+        "reject": 22,
+        "budget": 0,
+        "work": 22068888,
+        "proxy": 15368564,
+        "selection": {
+          "primitive": 7689003,
+          "inspect": 1432504,
+          "eligibility": 1149914,
+          "comparisons": 3355202,
+          "segments": 1265672,
+          "columns": 476269
+        },
+        "scans": 2049127,
+        "probes": 7801,
+        "disc": 573,
+        "pairs": 6369
+      }
+    },
+    "fresh": {
+      "fixed": {
+        "correct": 85,
+        "wrong": 11,
+        "reject": 8,
+        "budget": 0,
+        "work": 695505,
+        "proxy": 0,
+        "selection": {
+          "primitive": 0,
+          "inspect": 0,
+          "eligibility": 0,
+          "comparisons": 0,
+          "segments": 0,
+          "columns": 0
+        },
+        "scans": 73481,
+        "probes": 768,
+        "disc": 0,
+        "pairs": 0
+      },
+      "brute16": {
+        "correct": 91,
+        "wrong": 5,
+        "reject": 8,
+        "budget": 0,
+        "work": 2337064,
+        "proxy": 848639,
+        "selection": {
+          "primitive": 648794,
+          "inspect": 0,
+          "eligibility": 97264,
+          "comparisons": 91765,
+          "segments": 0,
+          "columns": 10816
+        },
+        "scans": 224179,
+        "probes": 768,
+        "disc": 34,
+        "pairs": 703
+      },
+      "struct16": {
+        "correct": 91,
+        "wrong": 5,
+        "reject": 8,
+        "budget": 0,
+        "work": 2337064,
+        "proxy": 364076,
+        "selection": {
+          "primitive": 183420,
+          "inspect": 32762,
+          "eligibility": 29451,
+          "comparisons": 77848,
+          "segments": 29779,
+          "columns": 10816
+        },
+        "scans": 224179,
+        "probes": 768,
+        "disc": 34,
+        "pairs": 703
+      },
+      "brute81": {
+        "correct": 94,
+        "wrong": 2,
+        "reject": 8,
+        "budget": 0,
+        "work": 2366118,
+        "proxy": 4031475,
+        "selection": {
+          "primitive": 3077957,
+          "inspect": 0,
+          "eligibility": 459162,
+          "comparisons": 443323,
+          "segments": 0,
+          "columns": 51033
+        },
+        "scans": 226518,
+        "probes": 768,
+        "disc": 42,
+        "pairs": 668
+      },
+      "struct81": {
+        "correct": 94,
+        "wrong": 2,
+        "reject": 8,
+        "budget": 0,
+        "work": 2366118,
+        "proxy": 1681083,
+        "selection": {
+          "primitive": 847466,
+          "inspect": 154816,
+          "eligibility": 126349,
+          "comparisons": 363741,
+          "segments": 137678,
+          "columns": 51033
+        },
+        "scans": 226518,
+        "probes": 768,
+        "disc": 42,
+        "pairs": 668
+      }
+    }
+  },
+  "auditSummary": {
+    "pairs": 384,
+    "found": 286,
+    "brute": {
+      "primitive": 606334,
+      "inspect": 0,
+      "eligibility": 72850,
+      "comparisons": 65070,
+      "segments": 0,
+      "columns": 8309
+    },
+    "structure": {
+      "primitive": 160360,
+      "inspect": 30684,
+      "eligibility": 16024,
+      "comparisons": 53515,
+      "segments": 20091,
+      "columns": 8309
+    }
+  }
+}
