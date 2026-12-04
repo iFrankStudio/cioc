@@ -1,0 +1,8 @@
+# C39-R22b native evidence
+
+Source 5b36d6981bd951da2cadf3f7c1f396fc98f6f3fc; dedicated [run 47357677488](https://github.com/iFrankStudio/cioc/actions/runs/47357677488), job 145126462839 SUCCESS. 12 same-PID worlds, 96 task epochs; exact per-epoch metrics, candidate enumeration, observation sequences, consistency, finite-domain grammar-conditional uniqueness checked. One-slot reuse saves 52.7% adjacent repetition and 5.8% cyclic stream; latter no hits, benefit from failed replay labels. Novel stream slight overhead. Alias stream 70.3% saving but same two outer-domain false accepts and two unresolved in all arms. Sham replays and fully scans; no fresh target or general reliability claim. No disk recovery, no autonomous memory management, no integration with staged supply. B3/B4 NOT_MET; broad CI unresolved.
+
+```
+2026-12-04T14:48:08.6769558Z R22B AGG [steps,correct,wrong,unresolved,provisional,labels,hits,scans,peak,stores] [[[22507105, 8, 0, 0, 0, 42, 0, 29912, 2356, 0], [10636685, 8, 0, 0, 0, 42, 4, 14956, 2393, 4], [18163288, 8, 0, 0, 0, 42, 4, 29912, 2393, 8]], [[22229864, 8, 0, 0, 0, 39, 0, 29912, 2356, 0], [20942211, 8, 0, 0, 0, 39, 0, 29912, 2393, 8], [20942211, 8, 0, 0, 0, 39, 0, 29912, 2393, 8]], [[12445133, 8, 0, 0, 0, 1, 0, 29912, 2324, 0], [12448531, 8, 0, 0, 0, 1, 0, 29912, 2337, 8], [12448531, 8, 0, 0, 0, 1, 0, 29912, 2337, 8]], [[20468101, 4, 2, 2, 0, 40, 0, 29912, 2340, 0], [6084129, 4, 2, 2, 0, 40, 5, 11217, 2365, 1], [14793064, 4, 2, 2, 0, 40, 5, 29912, 2365, 6]]]
+2026-12-04T14:48:08.6771734Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.40s
+```
