@@ -1,0 +1,9 @@
+# C39-R21k native evidence
+
+Source 0bb9669c3d4fc5fd3d8ef1f9e6ae13b186b63201; dedicated [run 47353234563](https://github.com/iFrankStudio/cioc/actions/runs/47353234563), job 145110883377 SUCCESS. 168 worlds, per-case preflight metrics checked by native test. New raw identities: 24 length4/5 targets; four historical repair controls separately. At 1.2M credits fixed/risk/full correct6/6/0, wrong1/0/0, censored17/18/24. At 3M credits correct22/22/21, wrong2/0/0, censored0/2/3. At 3M risk repairs one previously wrong case, censors another and one previously correct case. No wrong accepts is not full correctness: unresolved audits must not count as successful. Risk extension costs more than fixed and less than full. Search versus audit censor identified from acceptance gate; no recovery after credit exhaustion tested. Novel raw identities do not guarantee semantic novelty. Three-instruction quota changed before outcomes due to insufficient unused IDs. Rule remains researcher-designed; next paid reserve-aware safe points and ambient supply integration. B3/B4 NOT_MET; broad CI unresolved.
+
+```
+2026-12-04T14:22:58.4350945Z R21K AGG budget=1200000 raw metrics [[31151041, 2126, 9, 0, 19, 61520, 203, 8, 1, 152204, 61518, 151857, 341050], [31490144, 2126, 6, 0, 22, 61880, 203, 6, 0, 153483, 61878, 153133, 343205], [33600000, 2125, 0, 0, 28, 66742, 203, 0, 0, 166282, 66739, 165929, 372358]]
+2026-12-04T14:23:20.9255285Z R21K AGG budget=3000000 raw metrics [[36470115, 2126, 28, 0, 0, 71011, 224, 24, 4, 176132, 71011, 175769, 398038], [45448647, 2139, 25, 0, 3, 81811, 224, 25, 0, 211944, 81811, 211566, 462834], [55056296, 2138, 24, 0, 4, 100915, 224, 24, 0, 263237, 100915, 262857, 577458]]
+2026-12-04T14:23:20.9259800Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.55s
+```
