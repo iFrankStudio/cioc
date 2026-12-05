@@ -12,12 +12,17 @@ const files={
   f1c:fs.readFileSync(rustName('cl1b_b56_f1c_pilot_ordered_trial.rs')),
   b53:fs.readFileSync(rustName('cl1b_b53_native_response_correlation.rs')),
   kernel:fs.readFileSync(new URL('../../cl0/crates/world/src/lib.rs',import.meta.url)),
+  kernel_edges:fs.readFileSync(new URL('../../cl0/crates/world/src/opcode/encode_and_edges.rs',import.meta.url)),
+  kernel_instructions:fs.readFileSync(new URL('../../cl0/crates/world/src/runtime/instructions.rs',import.meta.url)),
   manifest:fs.readFileSync(new URL('../studies/B56-F1d1c-founder-branch-template-closure-and-equivalent-correlator-preregistration.md',import.meta.url))
 };
 const hashes=Object.fromEntries(Object.entries(files).map(([k,v])=>
   [k,crypto.createHash('sha256').update(v).digest('hex')]));
 const b51c=files.b51c.toString('utf8'),f1c=files.f1c.toString('utf8');
 const b53=files.b53.toString('utf8'),kernel=files.kernel.toString('utf8');
+const edges=files.kernel_edges.toString('utf8'),instructions=files.kernel_instructions.toString('utf8');
+assert.ok(kernel.includes('include!("opcode/encode_and_edges.rs");')&&
+ kernel.includes('include!("runtime/instructions.rs");'),'Audited implementation modules are not wired into the kernel');
 const f1cMaker=f1c.split('fn build_two()->Vec<Op>{')[1]?.split('fn build_static(fourth:bool)')[0];
 const b51cMaker=b51c.split('pub(crate) fn founder()->Vec<Op>{')[1]?.split('\n    ]')[0];
 if(!f1cMaker||!b51cMaker||!f1cMaker.includes('code.resize(162,Op::Halt)'))
@@ -48,16 +53,16 @@ assert.ok(b51cMaker.includes('Op::Sub{dst:3,lhs:1,rhs:3,next:61}'),
 
 // Kernel proof: no overlooked mutation operation reachable from the original
 // B51c+F1c founder can edit a Branch.test or any Branch outgoing edges.
-const nextMut=kernel.split('fn next_mut(&mut self)')[1]?.split('fn ')[0];
+const nextMut=edges.split('fn next_mut(&mut self)')[1]?.split('fn ')[0];
 assert.ok(nextMut?.includes('Op::Branch { .. } | Op::Halt => None'),
  'Kernel may now permit Branch edge patching');
-assert.ok(kernel.includes('let new_node = p.code.nodes[index].clone();')&&
- kernel.includes('p.code.nodes.push(new_node);'),
+assert.ok(instructions.includes('let new_node = p.code.nodes[index].clone();')&&
+ instructions.includes('p.code.nodes.push(new_node);'),
  'CloneNode no longer copies whole source opcode exactly');
-const kConst=kernel.split('Op::PatchConst { node, value, next } => {')[1]?.split('Op::Delete { address, next } =>')[0];
+const kConst=instructions.split('Op::PatchConst { node, value, next } => {')[1]?.split('Op::Delete { address, next } =>')[0];
 assert.ok(kConst?.includes('if let Op::Const { value: literal, .. }'),
  'PatchConst may now rewrite non-Const fields');
-const kNext=kernel.split('Op::PatchNext { node, target, next } => {')[1]?.split('Op::ReadNext { dst, node, next } =>')[0];
+const kNext=instructions.split('Op::PatchNext { node, target, next } => {')[1]?.split('Op::ReadNext { dst, node, next } =>')[0];
 assert.ok(kNext?.includes('.next_mut()')&&kNext.includes('node has no patchable edge'),
  'PatchNext may now rewrite Branch edges');
 const mutationTokens=['GraphReplace','GraphSetNext','GraphCopyNode','GraphEncode',
@@ -177,7 +182,7 @@ const report={
  evidence_class:'EXACT_SOURCE_OPCODE_CLOSURE_AND_EXISTING_NATIVE_HISTORY',
  exact_source_sha:process.env.GITHUB_SHA||upstream.source_sha,
  frozen_manifest_sha256:hashes.manifest,
- source_hashes_sha256:{b51c:hashes.b51c,f1c:hashes.f1c,b53:hashes.b53,kernel:hashes.kernel},
+ source_hashes_sha256:{b51c:hashes.b51c,f1c:hashes.f1c,b53:hashes.b53,kernel:hashes.kernel,kernel_edges:hashes.kernel_edges,kernel_instructions:hashes.kernel_instructions},
  original_F1c_branch_nodes:branches,
  original_F1c_distinct_branch_registers:allOriginalBranchTests,
  original_F1c_branch_count:branches.length,

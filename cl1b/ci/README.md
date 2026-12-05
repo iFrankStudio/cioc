@@ -7,3 +7,7 @@ The historical focused campaign retains its 104 Rust integration targets and 63 
 A change confined to dedicated sources/workflows runs the lightweight ownership audit rather than the historical focused campaign. Dedicated workflows remain responsible for actual evidence on main pushes or manual dispatch; a routing-only success, including on a pull request, does not certify native behavior. Kernel, build, focused CI, and routing-manifest changes retain the historical full-suite trigger. Dedicated kernel-wide coverage is a separate concern; this change does not claim a full 214-target execution.
 
 To add a dedicated campaign: register its integration target and owner in the TSV, ensure its workflow triggers on the target and all imported fixture paths, and preserve its original execution and evidence protocol.
+
+## Focused execution modules
+
+`run-focused.sh` runs from `cl0/` and retains the original selection, failure accumulator and log order. It sources `focused-run-native.sh`, `focused-replay-g3q.sh`, and `focused-replay-policy.sh` in the same Bash process so the selected targets and failure count remain shared. `run-observers.sh` reads `focused-observers.txt` in original order and still requires all 63 observations. Evidence publication remains inline in the write-permission job, including its original isolated-branch behavior.

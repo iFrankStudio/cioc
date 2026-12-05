@@ -10,6 +10,7 @@ import {isDeepStrictEqual} from 'node:util';
 const src=fs.readFileSync(new URL(
  '../../cl0/crates/world/tests/cl1b_b56_f1d1d_paid_graph_encode_preflight.rs',import.meta.url),'utf8');
 const kernel=fs.readFileSync(new URL('../../cl0/crates/world/src/lib.rs',import.meta.url),'utf8');
+const graph=fs.readFileSync(new URL('../../cl0/crates/world/src/runtime/graph.rs',import.meta.url),'utf8');
 const manifest=fs.readFileSync(new URL(
  '../studies/B56-F1d1d-paid-graph-encode-novel-branch-structural-feasibility-manifest-v1.md',import.meta.url));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -17,8 +18,9 @@ const contract=src.split('const DESCRIPTORS:[[i64;5];7]=[')[1]?.split('];')[0];
 if(!contract||!src.includes('let mut c=vec![Op::GraphNew{dst:0,next:1}];')||
  !src.includes('c[17]=Op::Halt')||
  !src.includes('desc[0][2]=arm.bit()')||
- !kernel.includes('let candidate = Op::decode_instruction(words)?;')||
- !/self\.processes\s*\.insert\(child_id, Process::new\(child_id, object.nodes, requested\)\)/.test(kernel))
+ !kernel.includes('include!("runtime/graph.rs");')||
+ !graph.includes('let candidate = Op::decode_instruction(words)?;')||
+ !/self\.processes\s*\.insert\(child_id, Process::new\(child_id, object.nodes, requested\)\)/.test(graph))
  throw Error('F1d1d source/kernel graph encoder or identity semantics changed');
 const rows=[...contract.matchAll(/\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/g)]
  .map(m=>m.slice(1).map(Number));
@@ -217,6 +219,8 @@ console.log(JSON.stringify({
  study:'B56-F1d1d',source_sha:meta[3],
  frozen_manifest_sha256:hash(manifest),
  rust_source_sha256:hash(Buffer.from(src)),
+ kernel_entry_sha256:hash(Buffer.from(kernel)),
+ kernel_graph_sha256:hash(Buffer.from(graph)),
  real_native_worlds_reexecuted:outcomes.length,
  real_paid_CIL_instructions_reexecuted:nativeSteps,
  real_actor_paid_GraphEncode_events_reexecuted:chargedGraphEncodes,
