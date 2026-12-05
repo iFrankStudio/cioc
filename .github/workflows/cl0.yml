@@ -14,6 +14,19 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Keep existing kernel assertions visible even when unrelated historical
+  # Rust files fail workspace formatting. Formatting remains a hard check
+  # in the original rust job; this job cannot turn that failure green.
+  world-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Existing world kernel unit tests
+        working-directory: cl0
+        run: cargo test --locked -p cl0-world --lib
+
   rust:
     runs-on: ubuntu-latest
     defaults:

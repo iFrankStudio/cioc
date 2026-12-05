@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'cl0/crates/world/src/**'
+      - 'cl0/crates/world/Cargo.toml'
+      - 'cl0/Cargo.toml'
+      - 'cl0/Cargo.lock'
       - '.github/workflows/cl1b-c39-r22c-multislot-memory.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r22c_native_multislot_memory.rs'
       - 'cl0/crates/world/tests/c39_multislot/**'
