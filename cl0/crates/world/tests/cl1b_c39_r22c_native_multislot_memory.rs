@@ -3760,6 +3760,17 @@ fn c39_r23e_shifted_demand_learning_gate(){
 // escrow; other actors could consume pooled inventory. No kernel change,
 // autonomous pricing or general survival claim. No new heldout targets.
 // B3/B4 NOT_MET, broad CI red.
+// R23f original native failure: run 47496789832, source 3383f30,
+// polling arm completed 16/16; sleeping arm failed at wake assertion
+// (customer already had 15994452 credits). Training observer cleared
+// status and advanced PID before the seller executed its pending wake
+// branch. The stale training publication therefore woke the next buyer
+// before its own task completed; its later publication attempted a second
+// wake. Drain paid acknowledgement to pc496 with zero customer PID;
+// assert publication and exactly one wake in each customer epoch.
+// Both arms pay identical training drain costs. No failed evidence erased.
+// Recovery is only tested in the cooperative staged protocol, not yet
+// protected from competing draws.
 #[test]
 fn c39_r23f_paid_buyer_quiescence(){
  let cold=r23e_cold_costs();
@@ -3825,12 +3836,15 @@ fn c39_r23f_paid_buyer_quiescence(){
    assert_eq!(w.total_compute_inventory().unwrap()+pending,initial-total);
    let start=total;let prev_buyer=buyer_steps;let prev_sales=sales;let prev_wakes=wakes;let prev_deposits=deposits;let prev_draws=draws;let mut queries=Vec::new();let(mut status,mut decision)=(None,None);let mut hits=0_u64;let mut errors=0_u64;
    loop{
+    // Drain the training acknowledgement through the native wake branch
+    // with PID=0 before admitting the next customer's PID.
+    if training&&status.is_some()&&w.process(1).unwrap().pc==496{break;}
     assert!(total-start<32_000_000);assert!(w.process(1).unwrap().credits>0);let before=w.process(1).unwrap().credits;let pool_pre=w.available_compute_pool();let customer_pre=if training{None}else{w.process(id).map(|p|p.credits)};
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory().unwrap()+pending,initial-total);
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
      seller_steps+=1;if ev.pc==1803{hits+=1;}
-     if ev.pc==2188{assert!(!training&&sleeping);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
+     if ev.pc==2188{assert!(!training&&sleeping);assert!(status.is_some(),"wake must follow this epoch's publication");assert_eq!(wakes-prev_wakes,0);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
     }else{
      assert!(!training);assert_eq!(ev.process,id);buyer_steps+=1;
      if ev.pc==183{assert!(sleeping);assert_eq!(w.process(id).unwrap().credits,0);assert_eq!(w.available_compute_pool()-pool_pre,buyer_initial-4);deposits+=1;}
@@ -3842,7 +3856,7 @@ fn c39_r23f_paid_buyer_quiescence(){
      if ev.process==1&&*k==65{assert!(status.is_none());status=Some(*v);assert!(*v==1||*v==4);if *v==1{
       let selected:Vec<_>=(0..w.cell(99).unwrap()).map(|j|w.cell(100+j).unwrap()).collect();assert!(TRAIN.iter().chain(queries.iter()).all(|x|eval(&selected,*x)==target(p,*x)));
       for a in -15..=15{for x in -15..=15{for y in -15..=15{errors+=u64::from(eval(&selected,[a,x,y])!=target(p,[a,x,y]));}}}assert_eq!(errors,0);}
-      if training{assert_eq!(status,Some(1));set(&mut w,65,0);break;}
+      if training{assert_eq!(status,Some(1));set(&mut w,65,0);}
      }
      if !training&&ev.process==id&&*k==353{assert!(status.is_some()&&decision.is_none());decision=Some(*v);assert_eq!(*v,if status==Some(1){1}else{0});}
     }
