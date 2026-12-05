@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cl1b-c38-r25d-production.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r25d_native_production.rs'
+      - 'cl0/crates/world/tests/c38_r25d_production/**'
   workflow_dispatch:
 permissions:
   contents: read
