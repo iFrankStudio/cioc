@@ -8,91 +8,49 @@ on:
     paths:
       - 'cl0/crates/world/src/**'
       - 'cl0/crates/world/tests/cl1b_*.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_actor_gate_c4.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_actor_gate_c5.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_selfstate_mirror_c6.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_executed_readback_c7.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_attested_future_alias_c8.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_true_parent_checkpoint_c9.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_state_rollback_c10.rs'
-      - '!cl0/crates/world/tests/cl1b_c11_paid_service_meter.rs'
-      - '!cl0/crates/world/tests/cl1b_c12_paid_rollback_event_meter.rs'
-      - '!cl0/crates/world/tests/cl1b_c13_paid_counter_causal_gate.rs'
-      - '!cl0/crates/world/tests/cl1b_c14_success_source_restoration.rs'
-      - '!cl0/crates/world/tests/cl1b_c14b_paid_writer_verified_success.rs'
-      - '!cl0/crates/world/tests/cl1b_c14c_provenance_on_success_restore.rs'
-      - '!cl0/crates/world/tests/cl1b_c15_paid_authenticated_source_reentry.rs'
-      - '!cl0/crates/world/tests/cl1b_c16_single_use_paid_success_certificate.rs'
-      - '!cl0/crates/world/tests/cl1b_c17_paid_postedit_feedback_veto.rs'
-      - '!cl0/crates/world/tests/cl1b_c18_paid_cached_source_diff_gate.rs'
-      - '!cl0/crates/world/tests/cl1b_c18b_known_c17_exposure_calibration.rs'
-      - '!cl0/crates/world/tests/cl1b_c19a_paid_live_source_calibration.rs'
-      - '!cl0/crates/world/tests/cl1b_c19b_paid_live_source_heldout.rs'
-      - '!cl0/crates/world/tests/cl1b_c20_paid_ticket_spend_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c21_paid_ticket_spend_new_heldout.rs'
-      - '!cl0/crates/world/tests/cl1b_c22_paid_self_edit_heldout_roi.rs'
-      - '!cl0/crates/world/tests/cl1b_c23_paid_stage_maturity_gate_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c24_paid_service_attempt_gate_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c24b_unchanged_f8_paid_counter_replication_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c25_paid_self_quarantine_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c25b_unchanged_self_quarantine_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c26_private_compute_meter_original_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c27_paid_resource_remeasure_rollback_native.rs'
       - 'cl0/crates/world/Cargo.toml'
       - 'cl0/Cargo.toml'
       - 'cl0/Cargo.lock'
       - 'cl1b/analysis/**'
-      - '.github/workflows/cl1b-focused.yml'
+      - 'cl1b/ci/**'
+      - '.github/workflows/cl1b-*.yml'
   pull_request:
     paths:
       - 'cl0/crates/world/src/**'
       - 'cl0/crates/world/tests/cl1b_*.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_actor_gate_c4.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_actor_gate_c5.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_selfstate_mirror_c6.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_executed_readback_c7.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_attested_future_alias_c8.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_true_parent_checkpoint_c9.rs'
-      - '!cl0/crates/world/tests/cl1b_g2_state_rollback_c10.rs'
-      - '!cl0/crates/world/tests/cl1b_c11_paid_service_meter.rs'
-      - '!cl0/crates/world/tests/cl1b_c12_paid_rollback_event_meter.rs'
-      - '!cl0/crates/world/tests/cl1b_c13_paid_counter_causal_gate.rs'
-      - '!cl0/crates/world/tests/cl1b_c14_success_source_restoration.rs'
-      - '!cl0/crates/world/tests/cl1b_c14b_paid_writer_verified_success.rs'
-      - '!cl0/crates/world/tests/cl1b_c14c_provenance_on_success_restore.rs'
-      - '!cl0/crates/world/tests/cl1b_c15_paid_authenticated_source_reentry.rs'
-      - '!cl0/crates/world/tests/cl1b_c16_single_use_paid_success_certificate.rs'
-      - '!cl0/crates/world/tests/cl1b_c17_paid_postedit_feedback_veto.rs'
-      - '!cl0/crates/world/tests/cl1b_c18_paid_cached_source_diff_gate.rs'
-      - '!cl0/crates/world/tests/cl1b_c18b_known_c17_exposure_calibration.rs'
-      - '!cl0/crates/world/tests/cl1b_c19a_paid_live_source_calibration.rs'
-      - '!cl0/crates/world/tests/cl1b_c19b_paid_live_source_heldout.rs'
-      - '!cl0/crates/world/tests/cl1b_c20_paid_ticket_spend_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c21_paid_ticket_spend_new_heldout.rs'
-      - '!cl0/crates/world/tests/cl1b_c22_paid_self_edit_heldout_roi.rs'
-      - '!cl0/crates/world/tests/cl1b_c23_paid_stage_maturity_gate_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c24_paid_service_attempt_gate_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c24b_unchanged_f8_paid_counter_replication_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c25_paid_self_quarantine_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c25b_unchanged_self_quarantine_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c26_private_compute_meter_original_native.rs'
-      - '!cl0/crates/world/tests/cl1b_c27_paid_resource_remeasure_rollback_native.rs'
       - 'cl0/crates/world/Cargo.toml'
       - 'cl0/Cargo.toml'
       - 'cl0/Cargo.lock'
       - 'cl1b/analysis/**'
-      - '.github/workflows/cl1b-focused.yml'
+      - 'cl1b/ci/**'
+      - '.github/workflows/cl1b-*.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: cl1b-focused-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  audit-native-routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_focused: ${{ steps.routing.outputs.run_focused }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit native target ownership and route changed sources
+        id: routing
+        env:
+          DIFF_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 cl1b/ci/native-routing.py
+
   native-cl1b:
+    needs: audit-native-routing
+    if: ${{ needs.audit-native-routing.outputs.run_focused == 'true' }}
+    concurrency:
+      group: cl1b-focused-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -122,198 +80,12 @@ jobs:
             echo "rustc=$(rustc --version)"
             echo "cargo=$(cargo --version)"
           } > cl1b-ci-evidence/provenance.txt
-          targets=(
-            cl1b_b00_single_actor_self_edit
-            cl1b_b01_functional_continuity
-            cl1b_b02_native_repair_calibration
-            cl1b_b03a_computed_self_variant
-            cl1b_b03b_trial_feedback
-            cl1b_b04_native_checkpoint_rollback
-            cl1b_b05_reciprocal_monitors
-            cl1b_b07_checkpoint_agreement
-            cl1b_b08_indistinguishable_histories
-            cl1b_b09_trial_evidence
-            cl1b_b10_freshness
-            cl1b_b11_serial_candidate_search
-            cl1b_b12_marker_function_divergence
-            cl1b_b13_native_mutation_differential
-            cl1b_b14_search_policy_mutation
-            cl1b_b15_policy_generalization
-            cl1b_b16_functional_challenge
-            cl1b_b17_native_challenge_mutation
-            cl1b_b18_finite_compute_bound
-            cl1b_b19_neutral_compute_flux
-            cl1b_b20_resource_feedback_barrier
-            cl1b_b21_cooperative_compute_relay
-            cl1b_b22_native_relay_assembly
-            cl1b_b23_assembly_cost_vs_solo
-            cl1b_b24_online_request_edit
-            cl1b_b25_neutral_compute_competition
-            cl1b_b26_native_variant_lineage
-            cl1b_b27_multigeneration_self_copy
-            cl1b_b28_cumulative_genome_mutation
-            cl1b_b29_mutation_rule_siblings
-            cl1b_b31_pool_sensing
-            cl1b_b32_prune_metabolic_loop
-            cl1b_b33_sensor_freshness
-            cl1b_b34_nonblocking_resource_feedback
-            cl1b_b35_multitrial_retention
-            cl1b_b36_neutral_direct_pool_execution
-            cl1b_b37_direct_pool_contention
-            cl1b_b38_functional_readback
-            cl1b_b39_temporal_task_evidence
-            cl1b_b40_postwrite_recheck
-            cl1b_b41_candidate_feedback_retention
-            cl1b_b42_self_assembled_probe
-            cl1b_b43_feedback_provenance
-            cl1b_b44_causal_history_alias
-            cl1b_b45_paid_last_writer
-            cl1b_b46_same_writer_race
-            cl1b_b47_retention_phase
-            cl1b_b49_dynamic_replay
-            cl1b_b50_feedback_vs_forced_clone
-            cl1b_b51b_native_candidate_composition
-            cl1b_b51c_paid_search_retention
-            cl1b_b51d_midlife_regime_shift
-            cl1b_b52_native_paid_revalidation
-            cl1b_b53_native_response_correlation
-            cl1b_b54_native_interleaving
-            cl1b_b55a_paid_monitor_choice_preflight
-            cl1b_b55b_online_monitor_rate_pilot
-            cl1b_b56_f0_paid_monitor_assembly
-            cl1b_b56_f1_founder_feedback_cut
-            cl1b_b56_f1b_two_native_monitor_routes
-            cl1b_b56_f1c_pilot_ordered_trial
-            cl1b_b56_f1d0_monitor_path_calibration
-            cl1b_b56_f1d1d_paid_graph_encode_preflight
-            cl1b_b56_f1d1f_same_pid_virtual_bytecode
-            cl1b_b56_f1d1g_same_pid_multi_bytecode
-            cl1b_b56_f1d1h_paid_candidate_retention
-            cl1b_b56_f1d1i_conditioned_mutation_rollback
-            cl1b_b56_f1d1j_paid_mutation_rule_memory
-            cl1b_b56_f1d1k_g1_two_level_meta_rule
-            cl1b_b56_f1d1k_g2s_noncommuting_meta_rule
-            cl1b_b56_f1d1k_g3p_paid_duplicate_repair
-            cl1b_b56_f1d1k_g3q_c0_paid_coverage_certificate
-            cl1b_b56_f1d1k_g3q_c1_p0_paid_bank_deployment
-            cl1b_b56_f1d1k_g3q_c1_p1_l1_rule_arithmetic
-            cl1b_b56_f1d1k_g3q_c1_p1_l2_m0_three_meta_word_executor
-            cl1b_b56_f1d1k_g3q_c1_p1_l2_m1_certified_bank_reexecution
-            cl1b_b56_f1d1k_g3q_c1_p1_l2_m2_self_terminal_rule_cycle
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_f0_feedback_relearning
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_f1_matched_retention_ablation
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_f2_feedback_truth_alias
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i0_certified_feedback_integrated
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i1_native_self_repair
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i2_data_repair_failfast
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i3_exhaustive64_isolation
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i4_observed_repair_choice
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i5_optimal_onebyte_repair
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i6n_two_paid_repairs
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i6s_two_paid_repairs_real_task
-            cl1b_b56_f1d1k_g3q_c1_p1_l3_i6u_task_policy_shift
-            cl1b_policy_p0_task_feedback_paid_code_edit
-            cl1b_policy_p1_paid_executable_search_stride
-            cl1b_policy_p2_relative_delta_original_native
-            cl1b_policy_p3_eight_stage_native
-            cl1b_policy_p4f0_event_triggered_native
-            cl1b_policy_p4f1_recoverable_native
-            cl1b_policy_p4f3_online_native
-            cl1b_policy_p4f4_event_gate_native
-            cl1b_policy_p4f5_edit_budget_native
-            cl1b_policy_p4f6_refill_native
-            cl1b_refill_selective_write_control_native
-            cl1b_refill_causal_r1_native
-            cl1b_refill_gate_g1_native
-            cl1b_refill_rule_g2_native
-            cl1b_g2_pc28_native_c1
-          )
-          # Dedicated C4-C27 original-native targets are verified by source-pinned
-          # scoped workflows, not the historical 104-target/63-observer matrix.
-          # Keep a separately and strictly audited manifest; do not silently
-          # accept arbitrary unregistered test sources.
-          standalone_targets=(
-            cl1b_g2_actor_gate_c4
-            cl1b_g2_actor_gate_c5
-            cl1b_g2_selfstate_mirror_c6
-            cl1b_g2_executed_readback_c7
-            cl1b_g2_attested_future_alias_c8
-            cl1b_g2_true_parent_checkpoint_c9
-            cl1b_g2_state_rollback_c10
-            cl1b_c11_paid_service_meter
-            cl1b_c12_paid_rollback_event_meter
-            cl1b_c13_paid_counter_causal_gate
-            cl1b_c14_success_source_restoration
-            cl1b_c14b_paid_writer_verified_success
-            cl1b_c14c_provenance_on_success_restore
-            cl1b_c15_paid_authenticated_source_reentry
-            cl1b_c16_single_use_paid_success_certificate
-            cl1b_c17_paid_postedit_feedback_veto
-            cl1b_c18_paid_cached_source_diff_gate
-            cl1b_c18b_known_c17_exposure_calibration
-            cl1b_c19a_paid_live_source_calibration
-            cl1b_c19b_paid_live_source_heldout
-            cl1b_c20_paid_ticket_spend_native
-            cl1b_c21_paid_ticket_spend_new_heldout
-            cl1b_c22_paid_self_edit_heldout_roi
-            cl1b_c23_paid_stage_maturity_gate_native
-            cl1b_c24_paid_service_attempt_gate_native
-            cl1b_c24b_unchanged_f8_paid_counter_replication_native
-            cl1b_c25_paid_self_quarantine_native
-            cl1b_c25b_unchanged_self_quarantine_native
-            cl1b_c26_private_compute_meter_original_native
-            cl1b_c27_paid_resource_remeasure_rollback_native
-          )
-          # B56-F1d0: 32 original VM monitor price calibration worlds, 16
-          # feedback masks per policy, source-parsed dynamic 1:1 replay.
-          # Do NOT interpret as within-PID invention or full F1d success.
-          # B56-F1b completed 80k-instruction mechanical/negative pilot audit.
-          # B56-F1c exact-source FULL 61-native +48-observer history regression
-          # after native route telemetry correction (do not replace raw failures).
-          # B56-F1b is a fixed-order TWO paid service monitor assembly pilot,
-          # NOT the complete full-F1 causal selector (no order balance/edit-only ablation).
-                    # Fail closed on any silent native integration test omission,
-          # including full workflows where a new file was not in the manifest.
-          # This is a file/manifest audit, not additional runtime testing.
-          declared_count="${#targets[@]}"
-          actual_count=0
-          standalone_actual_count=0
-          for source in crates/world/tests/cl1b_*.rs; do
-            [ -f "${source}" ] || continue
-            basename="${source##*/}"
-            actual_target="${basename%.rs}"
-            standalone=0
-            for scoped in "${standalone_targets[@]}"; do
-              if [ "${scoped}" = "${actual_target}" ]; then
-                standalone=1
-                break
-              fi
-            done
-            if [ "${standalone}" -eq 1 ]; then
-              standalone_actual_count=$((standalone_actual_count+1))
-              continue
-            fi
-            actual_count=$((actual_count + 1))
-            registered=0
-            for expected in "${targets[@]}"; do
-              if [ "${expected}" = "${actual_target}" ]; then
-                registered=1
-                break
-              fi
-            done
-            if [ "${registered}" -ne 1 ]; then
-              echo "Unregistered native integration source: ${source}" >&2
-              exit 1
-            fi
-          done
-          if [ "${actual_count}" -ne "${declared_count}" ]; then
-            echo "Native manifest mismatch: declared=${declared_count} actual=${actual_count}" >&2
-            exit 1
-          fi
-          if [ "${standalone_actual_count}" -ne "${#standalone_targets[@]}" ]; then
-            echo "Dedicated CL-1B native manifest mismatch: declared=${#standalone_targets[@]} actual=${standalone_actual_count}" >&2
-            exit 1
-          fi
+          # Ownership was audited by the routing job at this exact SHA.
+          mapfile -t targets < ../cl1b/ci/focused-native-targets.txt
+          mapfile -t standalone_targets < ../cl1b/ci/legacy-dedicated-native-targets.txt
+          while IFS=$'\t' read -r target workflow; do
+            standalone_targets+=("${target}")
+          done < ../cl1b/ci/dedicated-native-targets.tsv
           # The B49 observer needs the native trace generated in the same CI job.
           # Select its native producer on every scoped run, instead of
           # weakening the fail-closed observer by skipping a missing artifact.
@@ -341,7 +113,7 @@ jobs:
           if [ "${full}" -eq 0 ]; then
             for changed_path in "${changed[@]}"; do
               case "${changed_path}" in
-                cl0/crates/world/src/*|cl0/crates/world/Cargo.toml|cl0/Cargo.toml|cl0/Cargo.lock|.github/workflows/cl1b-focused.yml)
+                cl0/crates/world/src/*|cl0/crates/world/Cargo.toml|cl0/Cargo.toml|cl0/Cargo.lock|cl1b/ci/*|.github/workflows/cl1b-focused.yml)
                   full=1 ;;
                 cl1b/analysis/cl1b_refill_causal_r1_independent_native_replay.py)
                   wanted[cl1b_refill_causal_r1_native]=1 ;;
@@ -386,6 +158,17 @@ jobs:
                   fi
                   name="${changed_path##*/}"
                   native_target="${name%.rs}"
+                  dedicated=0
+                  for scoped in "${standalone_targets[@]}"; do
+                    if [ "${scoped}" = "${native_target}" ]; then
+                      dedicated=1
+                      break
+                    fi
+                  done
+                  if [ "${dedicated}" -eq 1 ]; then
+                    echo "Dedicated native target: ${native_target}; separate campaign owns evidence"
+                    continue
+                  fi
                   registered=0
                   for declared in "${targets[@]}"; do
                     if [ "${declared}" = "${native_target}" ]; then
@@ -1200,7 +983,7 @@ jobs:
   # so project researchers can inspect native results through GitHub read access.
   # This branch is never a CL-1B workflow trigger and cannot cause CI loops.
   publish-native-evidence:
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.native-cl1b.result != 'skipped' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: [native-cl1b]
     runs-on: ubuntu-latest
     timeout-minutes: 5

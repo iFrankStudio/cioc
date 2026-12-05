@@ -1,0 +1,9 @@
+# CL-1B native CI ownership
+
+The historical focused campaign retains its 104 Rust integration targets and 63 independent observers. The 30 previously registered standalone targets keep their existing workflows. The additional 80 C28–C39 targets have explicit dedicated workflow ownership in `dedicated-native-targets.tsv` (77 workflows).
+
+`native-routing.py` checks that every active top-level CL-1B Rust integration target belongs to exactly one manifest, and that each newly registered dedicated workflow declares both the exact push path and native test command. A new unregistered source, missing source, or broken owner declaration fails the routing audit. Existing historical observer checks are not suppressed.
+
+A change confined to dedicated sources/workflows runs the lightweight ownership audit rather than the historical focused campaign. Dedicated workflows remain responsible for actual evidence on main pushes or manual dispatch; a routing-only success, including on a pull request, does not certify native behavior. Kernel, build, focused CI, and routing-manifest changes retain the historical full-suite trigger. Dedicated kernel-wide coverage is a separate concern; this change does not claim a full 214-target execution.
+
+To add a dedicated campaign: register its integration target and owner in the TSV, ensure its workflow triggers on the target and all imported fixture paths, and preserve its original execution and evidence protocol.
