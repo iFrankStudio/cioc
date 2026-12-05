@@ -4975,7 +4975,7 @@ fn c39_r24d_bounded_cold_start_search(){
 // researcher-authored heuristic; same known demand orders, not blind.
 // Both arms enlarge total capacity to 3584 for code+24 data cells.
 // Existing wake protocol and fallback accounting unchanged. B3/B4 NOT_MET.
-fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>]){
+fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
  let cold=r23e_cold_costs();
  let tasks=[vec![1,4,2,5,1],vec![5,0,0,4,4],vec![0,0,0,3,4],vec![2,5,3,4,3]];
  let challenge=[[12,1,-4],[-11,2,7],[13,-4,-10]];
@@ -4983,7 +4983,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>]){
  let sleeping=true;
  for seller_initial in [6_000_000_u64]{
  for (stream,demand) in streams.iter().enumerate(){
- for policy in [3_i64,5]{
+ for &policy in policies{
   let mut code=actor();
   for pc in [809,812,1617,1653,1908]{code[pc]=Op::Write{address:3,value:0,next:2181};}
   code.extend([Op::Const{dst:3,value:65,next:2182},Op::Read{dst:0,address:3,next:2183},Op::Branch{test:0,nonzero:2182,zero:496}]);
@@ -5353,6 +5353,18 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>]){
    Op::Write{address:3,value:0,next:1906},
   ]);
   assert_eq!(code.len(),2505);
+  if policies.contains(&6){
+   // R24g only: policy6 retains failure signature and cost but
+   // refuses matched failures indefinitely. Both R24g arms use
+   // identical extra decision nodes, no host verdict.
+   code[2388]=Op::Branch{test:2,nonzero:2505,zero:2389};
+   code.extend([
+    Op::Const{dst:1,value:6,next:2506},
+    Op::Sub{dst:2,lhs:0,rhs:1,next:2507},
+    Op::Branch{test:2,nonzero:2402,zero:1906},
+   ]);
+   assert_eq!(code.len(),2508);
+  }
   let mut w=World::with_strict_capacity(768,2560,3584).with_reclaim_halted_processes();
   let buyer_initial=16_000_000_u64;let customers=demand.len() as u64;
   let initial=seller_initial+customers*buyer_initial;let mut pending=customers*buyer_initial;
@@ -5409,7 +5421,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>]){
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
      seller_steps+=1;if ev.pc==1803{hits+=1;}if ev.pc==2193&&w.process(1).unwrap().pc==2403{crossed=true;}
-     if ev.pc==2396&&w.process(1).unwrap().pc==1906{assert_eq!(policy,5);memory_skips+=1;}
+     if (ev.pc==2396||ev.pc==2507)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6);memory_skips+=1;}
      if ev.pc==2401{assert_eq!(policy,5);retries+=1;}
      if ev.pc==2408{assert!(crossed);records+=1;}
      if ev.pc==2188{assert!(!training&&sleeping);assert!(status.is_some(),"wake must follow this epoch's publication");assert_eq!(wakes-prev_wakes,0);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
@@ -5474,7 +5486,7 @@ fn c39_r24e_failure_memory_retry_gate(){
  r24e_failure_memory_lives("R24E",&[
   vec![0,0,0,0,0,0,0,0,1,1,1,1,2,3,2,3],
   vec![1,0,0,0,0,0,0,0,0,1,1,1,2,3,2,3],
- ]);
+ ],&[3,5]);
 }
 
 // C39-R24f: same frozen R24e CIL on longer matched-multiset demand.
@@ -5510,5 +5522,36 @@ fn c39_r24f_failure_memory_long_horizon(){
    assert_eq!(demand.iter().filter(|&&x|x==target).count(),count);
   }
  }
- r24e_failure_memory_lives("R24F",&streams);
+ r24e_failure_memory_lives("R24F",&streams,&[3,5]);
+}
+
+
+// C39-R24g: opportunity cost of developing difficult capabilities.
+// R24f native 47515518018 source 2189ed5: 25 tests passed.
+// On grouped/spaced streams, failure-memory escalation acquired hard
+// after 3 failures, sold 37/40 vs fixed cap 32/40. System adjusted
+// savings 78832013/78832052 vs 36642817/36642856, but producer
+// net +6934463/+6934502 vs +10534247/+10534286. On adverse
+// stream memory sold 32/40 with +24534517 vs 0/40 and -5970770.
+// R24g replaces the inefficient repeated-attempt baseline with a
+// one-record indefinite refusal policy after first failed investment.
+// Both policies use identical initial source and capacity (2508 nodes).
+// Identical 40-request prefix (28 easy,8 hard,2 each other tasks);
+// append 24 requests, either easy or hard. Prefix causal comparison
+// reveals producer opportunity cost; tail tests whether expensive
+// capability becomes profitable when demand persists. All prices
+// fixed 1M, no future demand information. Policy6 is not optimal:
+// negative record replacement can erase refusal; no frontier resumption.
+// Full-adjusted system cost imputes independent completion of refusals.
+// Constructed horizon based on known costs, not a held-out evaluation.
+// No claim of autonomous ROI learning or B3/B4 attainment.
+#[test]
+fn c39_r24g_capability_investment_amortization(){
+ let mut prefix=vec![0;28];prefix.extend([1;8]);prefix.extend([2,3,2,3]);
+ let mut transient=prefix.clone();transient.extend([0;24]);
+ let mut persistent=prefix;persistent.extend([1;24]);
+ let streams=[transient,persistent];
+ assert_eq!(streams[0].len(),64);assert_eq!(streams[1].len(),64);
+ assert_eq!(&streams[0][..40],&streams[1][..40]);
+ r24e_failure_memory_lives("R24G",&streams,&[5,6]);
 }
