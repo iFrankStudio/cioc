@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r22b-recognition-memory.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r22b_native_recognition_memory.rs'
+      - 'cl0/crates/world/tests/c39_recognition/**'
   workflow_dispatch:
 permissions:
   contents: read
