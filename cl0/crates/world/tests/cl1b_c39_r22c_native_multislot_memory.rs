@@ -4976,10 +4976,12 @@ fn c39_r24d_bounded_cold_start_search(){
 // Both arms enlarge total capacity to 3584 for code+24 data cells.
 // Existing wake protocol and fallback accounting unchanged. B3/B4 NOT_MET.
 fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
+ r24_paid_demand_lives(tag,streams,policies,1_000_000);
+}
+fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_reward:i64){
  let cold=r23e_cold_costs();
  let tasks=[vec![1,4,2,5,1],vec![5,0,0,4,4],vec![0,0,0,3,4],vec![2,5,3,4,3]];
  let challenge=[[12,1,-4],[-11,2,7],[13,-4,-10]];
- let reward=1_000_000_i64;
  let sleeping=true;
  for seller_initial in [6_000_000_u64]{
  for (stream,demand) in streams.iter().enumerate(){
@@ -5415,6 +5417,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
   'life:
   for epoch in 0..customers{
    let training=false;let index=demand[epoch as usize];let p=&tasks[index];
+   let reward=if index==1{hard_reward}else{1_000_000_i64};
    for(j,v)in TRAIN.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(p,v)].into_iter().enumerate(){set(&mut w,2000+4*j as i64+k as i64,x)}}
    for(j,v)in challenge.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(p,v)].into_iter().enumerate(){set(&mut w,2400+4*j as i64+k as i64,x)}}
    let id=epoch+2; // first customer ID=2, monotonic across reclamation
@@ -5449,7 +5452,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
      assert_eq!(sales,prev_sales,"censored before payment in these frozen cases");
      attempted+=1;stranded+=1;fallback+=cold[index];reference+=cold[index];
      buyer_cost+=buyer_steps-prev_buyer-(wakes-prev_wakes);
-     println!("{tag} CENSORED stream={stream} initial={seller_initial} policy={policy} epoch={epoch} exhausted={exhausted} status={status:?} credits={} pending={pending}",w.process(1).unwrap().credits);
+     println!("{tag} CENSORED hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} epoch={epoch} exhausted={exhausted} status={status:?} credits={} pending={pending}",w.process(1).unwrap().credits);
      break 'life;
     }
     let before=w.process(1).unwrap().credits;let pool_pre=w.available_compute_pool();let customer_pre=if training{None}else{w.process(id).map(|p|p.credits)};
@@ -5494,7 +5497,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
     buyer_cost+=cost;reference+=cold[index];
     let equivalent_cost=cost+if sold{0}else{cold[index]};
     if equivalent_cost<cold[index]{positive_customers+=1;}
-    println!("{tag} SALE stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} failed_signature_requests={} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",w.cell(350).unwrap_or(0),cold[index],w.process(1).unwrap().credits);
+    println!("{tag} SALE hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} failed_signature_requests={} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",w.cell(350).unwrap_or(0),cold[index],w.process(1).unwrap().credits);
    }
   }
   assert_eq!(sunk,0);assert_eq!(sales+refusals+stranded,attempted);assert_eq!(correct_sales,sales);assert_eq!(total,seller_steps+buyer_steps);
@@ -5509,8 +5512,8 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
   // The stranded deposit is an inventory lock, not burned compute.
   // Do not treat the counterfactual fallback as actual completed work.
   let full_fallback=fallback+unarrived_reference;
-  println!("{tag} FULL stream={stream} initial={seller_initial} policy={policy} unserved={unserved} full_reference={full_reference} full_fallback={full_fallback} full_adjusted_world_saving={} pool={} ",full_reference as i64-total as i64-full_fallback as i64,w.available_compute_pool());
-  println!("{tag} LIFE stream={stream} initial={seller_initial} policy={policy} attempted={attempted} stranded={stranded} hard_failures={hard_failures} hard_sales={hard_sales} hard_recovered={hard_recovered} reserve_yields={reserve_yields} memory_skips={memory_skips} retries={retries} records={records} reserve_activations={reserve_activations} exhausted={exhausted} pending={pending} wakes={wakes} deposits={deposits} draws={draws} cold={cold:?} sales={sales} correct_sales={correct_sales} reuse_sales={reuse_sales} learned_sales={learned_sales} refusals={refusals} sunk={sunk} seller_steps={seller_steps} buyer_steps={buyer_steps} transfers={transfers} seller_net={} buyer_cost={buyer_cost} buyer_reference={reference} fallback_cost={fallback} adjusted_buyer_saving={} positive_customers={positive_customers} world_spent={total} adjusted_world_saving={}",transfers as i64-seller_steps as i64-wakes as i64,reference as i64-buyer_cost as i64-fallback as i64,reference as i64-total as i64-fallback as i64);
+  println!("{tag} FULL hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} unserved={unserved} full_reference={full_reference} full_fallback={full_fallback} full_adjusted_world_saving={} pool={} ",full_reference as i64-total as i64-full_fallback as i64,w.available_compute_pool());
+  println!("{tag} LIFE hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} attempted={attempted} stranded={stranded} hard_failures={hard_failures} hard_sales={hard_sales} hard_recovered={hard_recovered} reserve_yields={reserve_yields} memory_skips={memory_skips} retries={retries} records={records} reserve_activations={reserve_activations} exhausted={exhausted} pending={pending} wakes={wakes} deposits={deposits} draws={draws} cold={cold:?} sales={sales} correct_sales={correct_sales} reuse_sales={reuse_sales} learned_sales={learned_sales} refusals={refusals} sunk={sunk} seller_steps={seller_steps} buyer_steps={buyer_steps} transfers={transfers} seller_net={} buyer_cost={buyer_cost} buyer_reference={reference} fallback_cost={fallback} adjusted_buyer_saving={} positive_customers={positive_customers} world_spent={total} adjusted_world_saving={}",transfers as i64-seller_steps as i64-wakes as i64,reference as i64-buyer_cost as i64-fallback as i64,reference as i64-total as i64-fallback as i64);
  }
  }
  }
@@ -5628,4 +5631,35 @@ fn c39_r24h_demand_conditioned_investment(){
   }
  }
  r24e_failure_memory_lives("R24H",&streams,&[5,6,7]);
+}
+
+
+// C39-R24i: willingness-to-pay sensitivity, no new seller policy.
+// R24h native 47516348050 source 4a0c3ad: 27 tests pass. At transient
+// demand policy7 matched refusal (-35 credits); persistent seller
+// nets p5 +30795638,p6 +24486668,p7 +23807110. Early and alternating
+// policy7 same service outcomes as p5, slightly more expensive.
+// Thus fixed count threshold not a general improvement.
+// R24i preserves p5/p6 native code, same 64-request streams as R24g.
+// Hard-task customer reward is 1M/3M/5M, others remain 1M. The
+// external scripted buyer terms define each treatment; no difficulty
+// flag or price schedule is passed to seller. Native buyer still pays
+// only after verification. Both seller policies use same offers and
+// budget; premium stays below observed independent hard solving cost.
+// This establishes economic sensitivity, not endogenous price setting,
+// autonomous bargaining or prediction. Each world retains accounting of
+// all customer payments, resource expenditure and unmet demand.
+// No claimed generalization (known workloads), B3/B4 NOT_MET.
+#[test]
+fn c39_r24i_capability_reward_sensitivity(){
+ let mut prefix=vec![0;28];prefix.extend([1;8]);prefix.extend([2,3,2,3]);
+ let mut transient=prefix.clone();transient.extend([0;24]);
+ let mut persistent=prefix;persistent.extend([1;24]);
+ let streams=[transient,persistent];
+ assert_eq!(&streams[0][..40],&streams[1][..40]);
+ // R24g already covers 1M in both streams. Do not rerun duplicate
+ // treatment here; use 3M/5M and historical 1M reference.
+ for hard_reward in [3_000_000,5_000_000]{
+  r24_paid_demand_lives("R24I",&streams,&[5,6],hard_reward);
+ }
 }
