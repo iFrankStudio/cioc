@@ -5365,11 +5365,47 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
    ]);
    assert_eq!(code.len(),2508);
   }
+  if policies.contains(&7){
+   // Count matches to the current failed signature, not all arrivals.
+   // Both controls incur the same bookkeeping; only policy7 uses it.
+   assert_eq!(code.len(),2508);
+   code[2236]=Op::Write{address:3,value:0,next:2508};
+   code[2384]=Op::Const{dst:3,value:350,next:2511};
+   code[2408]=Op::Write{address:3,value:0,next:2520};
+   code[2507]=Op::Branch{test:2,nonzero:2526,zero:1906};
+   code.extend([
+    Op::Const{dst:1,value:0,next:2509},
+    Op::Const{dst:3,value:351,next:2510},
+    Op::Write{address:3,value:1,next:2215},
+    Op::Read{dst:0,address:3,next:2512},
+    Op::Const{dst:1,value:1,next:2513},
+    Op::Add{dst:0,lhs:0,rhs:1,next:2514},
+    Op::Write{address:3,value:0,next:2515},
+    Op::Const{dst:3,value:351,next:2516},
+    Op::Write{address:3,value:1,next:2517},
+    Op::Const{dst:3,value:347,next:2385},
+    Op::Const{dst:0,value:0,next:2402}, // padding
+    Op::Const{dst:0,value:0,next:2402}, // padding
+    Op::Const{dst:3,value:351,next:2521},
+    Op::Read{dst:0,address:3,next:2522},
+    Op::Branch{test:0,nonzero:2409,zero:2523},
+    Op::Const{dst:0,value:1,next:2524},
+    Op::Const{dst:3,value:350,next:2525},
+    Op::Write{address:3,value:0,next:2409},
+    Op::Const{dst:3,value:350,next:2527},
+    Op::Read{dst:0,address:3,next:2528},
+    Op::Const{dst:1,value:9,next:2529},
+    Op::LessThan{dst:2,lhs:0,rhs:1,next:2530},
+    Op::Branch{test:2,nonzero:1906,zero:2389},
+   ]);
+   assert_eq!(code.len(),2531);
+  }
   let mut w=World::with_strict_capacity(768,2560,3584).with_reclaim_halted_processes();
   let buyer_initial=16_000_000_u64;let customers=demand.len() as u64;
   let initial=seller_initial+customers*buyer_initial;let mut pending=customers*buyer_initial;
   w.load(Process::new(1,code,seller_initial)).unwrap();
   for(k,v)in [(53,3),(316,1),(317,0),(318,2000),(323,5),(328,2),(65,0),(344,0),(345,if policy==1{1_000_000}else{0}),(346,0),(347,policy),(348,0),(349,0)]{set(&mut w,k,v);}
+  if policies.contains(&7){set(&mut w,350,0);set(&mut w,351,0);}
   for(j,v)in TABLE.iter().copied().enumerate(){set(&mut w,500+j as i64,v)}
   for(j,[x,y])in COLS.iter().copied().enumerate(){let b=1000+11*j as i64;set(&mut w,b,x);set(&mut w,b+1,y);for k in 0..9{set(&mut w,b+2+k,i64::from(!TRAIN.contains(&[k-4,x,y])));}}
   let(mut total,mut seller_steps,mut buyer_steps,mut transfers,mut sales)=(0_u64,0_u64,0_u64,0_u64,0_u64);
@@ -5421,8 +5457,8 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
      seller_steps+=1;if ev.pc==1803{hits+=1;}if ev.pc==2193&&w.process(1).unwrap().pc==2403{crossed=true;}
-     if (ev.pc==2396||ev.pc==2507)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6);memory_skips+=1;}
-     if ev.pc==2401{assert_eq!(policy,5);retries+=1;}
+     if (ev.pc==2396||ev.pc==2507||ev.pc==2530)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6||policy==7);memory_skips+=1;}
+     if ev.pc==2401{assert!(policy==5||policy==7);retries+=1;}
      if ev.pc==2408{assert!(crossed);records+=1;}
      if ev.pc==2188{assert!(!training&&sleeping);assert!(status.is_some(),"wake must follow this epoch's publication");assert_eq!(wakes-prev_wakes,0);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
     }else{
@@ -5458,7 +5494,7 @@ fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64]){
     buyer_cost+=cost;reference+=cold[index];
     let equivalent_cost=cost+if sold{0}else{cold[index]};
     if equivalent_cost<cold[index]{positive_customers+=1;}
-    println!("{tag} SALE stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",cold[index],w.process(1).unwrap().credits);
+    println!("{tag} SALE stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} failed_signature_requests={} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",w.cell(350).unwrap_or(0),cold[index],w.process(1).unwrap().credits);
    }
   }
   assert_eq!(sunk,0);assert_eq!(sales+refusals+stranded,attempted);assert_eq!(correct_sales,sales);assert_eq!(total,seller_steps+buyer_steps);
@@ -5554,4 +5590,42 @@ fn c39_r24g_capability_investment_amortization(){
  assert_eq!(streams[0].len(),64);assert_eq!(streams[1].len(),64);
  assert_eq!(&streams[0][..40],&streams[1][..40]);
  r24e_failure_memory_lives("R24G",&streams,&[5,6]);
+}
+
+
+// C39-R24h: demand-conditioned learning investment.
+// R24g native 47516049998 source 4f2d054: 26 tests pass. Transient
+// retry/refusal seller nets +30792359/+48388923, persistent
+// +30795863/+24487083. Same 40-request prefix; future tail unknown.
+// R24h adds a paid counter keyed to the existing one-record exact
+// 24-label failed signature. Start count at 1 on first failure,
+// increment on matched cold requests (including rejected ones),
+// preserve through failed retries, reset on replacement. Policy7
+// delays retry until 9 observed requests and then uses identical
+// balance/spend gate. Policy5 and6 are same-source controls.
+// Threshold chosen after R24g (known 8-request prefix): diagnostic
+// construction, NOT learned or blind. Add two matched-multiset
+// 64-request sequences with hard demand interspersed early/late;
+// preserve original transient/persistent controls. No future labels
+// or demand totals given to actor, no new resource endowment.
+// Counting realized demand is not forecasting remaining demand.
+// Full-adjusted world saving imputes independent solve, not executed.
+// B3/B4 NOT_MET, generic CI red.
+#[test]
+fn c39_r24h_demand_conditioned_investment(){
+ let mut prefix=vec![0;28];prefix.extend([1;8]);prefix.extend([2,3,2,3]);
+ let mut transient=prefix.clone();transient.extend([0;24]);
+ let mut persistent=prefix;persistent.extend([1;24]);
+ let mut early=vec![0;12];early.extend([1;16]);early.extend([0;16]);early.extend([1;16]);early.extend([2,3,2,3]);
+ let mut alternating=Vec::new();
+ for _ in 0..28{alternating.extend([0,1]);}
+ alternating.extend([1;4]);alternating.extend([2,3,2,3]);
+ let streams=[transient,persistent,early,alternating];
+ for demand in &streams{assert_eq!(demand.len(),64);}
+ for demand in &streams[1..]{
+  for (target,count) in [28,32,2,2].into_iter().enumerate(){
+   assert_eq!(demand.iter().filter(|&&x|x==target).count(),count);
+  }
+ }
+ r24e_failure_memory_lives("R24H",&streams,&[5,6,7]);
 }
