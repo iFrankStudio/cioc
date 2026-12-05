@@ -5367,7 +5367,7 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
    ]);
    assert_eq!(code.len(),2508);
   }
-  if policies.contains(&7){
+  if policies.contains(&7)||policies.contains(&8){
    // Count matches to the current failed signature, not all arrivals.
    // Both controls incur the same bookkeeping; only policy7 uses it.
    assert_eq!(code.len(),2508);
@@ -5402,12 +5402,50 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
    ]);
    assert_eq!(code.len(),2531);
   }
+  let quoted=policies.contains(&8);
+  if quoted{
+   // Same bookkeeping and initial graph for every quoted arm.
+   // Sum announced offers matching the current failure record.
+   // Past offers are not receivables or predictions of future demand.
+   assert_eq!(code.len(),2531);
+   code[2517]=Op::Const{dst:3,value:354,next:2531};
+   code[2525]=Op::Write{address:3,value:0,next:2537};
+   code[2526]=Op::Const{dst:3,value:347,next:2541};
+   code.extend([
+    Op::Read{dst:0,address:3,next:2532},
+    Op::Const{dst:3,value:355,next:2533},
+    Op::Read{dst:1,address:3,next:2534},
+    Op::Add{dst:0,lhs:0,rhs:1,next:2535},
+    Op::Write{address:3,value:0,next:2536},
+    Op::Const{dst:3,value:347,next:2385},
+    Op::Const{dst:3,value:354,next:2538},
+    Op::Read{dst:0,address:3,next:2539},
+    Op::Const{dst:3,value:355,next:2540},
+    Op::Write{address:3,value:0,next:2409},
+    Op::Read{dst:0,address:3,next:2542},
+    Op::Const{dst:1,value:8,next:2543},
+    Op::Sub{dst:2,lhs:0,rhs:1,next:2544},
+    Op::Branch{test:2,nonzero:2554,zero:2545},
+    Op::Const{dst:3,value:349,next:2546},
+    Op::Read{dst:0,address:3,next:2547},
+    Op::Add{dst:0,lhs:0,rhs:0,next:2548},
+    Op::Add{dst:0,lhs:0,rhs:0,next:2549},
+    Op::Const{dst:3,value:355,next:2550},
+    Op::Read{dst:1,address:3,next:2551},
+    Op::LessThan{dst:2,lhs:1,rhs:0,next:2552},
+    Op::Branch{test:2,nonzero:1906,zero:2389},
+    Op::Const{dst:0,value:0,next:2402}, // padding
+    Op::Const{dst:3,value:350,next:2527},
+   ]);
+   assert_eq!(code.len(),2555);
+  }
   let mut w=World::with_strict_capacity(768,2560,3584).with_reclaim_halted_processes();
   let buyer_initial=16_000_000_u64;let customers=demand.len() as u64;
   let initial=seller_initial+customers*buyer_initial;let mut pending=customers*buyer_initial;
   w.load(Process::new(1,code,seller_initial)).unwrap();
   for(k,v)in [(53,3),(316,1),(317,0),(318,2000),(323,5),(328,2),(65,0),(344,0),(345,if policy==1{1_000_000}else{0}),(346,0),(347,policy),(348,0),(349,0)]{set(&mut w,k,v);}
   if policies.contains(&7){set(&mut w,350,0);set(&mut w,351,0);}
+  if quoted{set(&mut w,354,0);set(&mut w,355,0);}
   for(j,v)in TABLE.iter().copied().enumerate(){set(&mut w,500+j as i64,v)}
   for(j,[x,y])in COLS.iter().copied().enumerate(){let b=1000+11*j as i64;set(&mut w,b,x);set(&mut w,b+1,y);for k in 0..9{set(&mut w,b+2+k,i64::from(!TRAIN.contains(&[k-4,x,y])));}}
   let(mut total,mut seller_steps,mut buyer_steps,mut transfers,mut sales)=(0_u64,0_u64,0_u64,0_u64,0_u64);
@@ -5438,6 +5476,14 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
       Op::DrawCompute{amount:0,next:0},
      ]);
      customer.pc=180;
+     if quoted{
+      customer.code.nodes.extend([
+       Op::Const{dst:3,value:354,next:186},
+       Op::Const{dst:0,value:reward,next:187},
+       Op::Write{address:3,value:0,next:180},
+      ]);
+      customer.pc=185;
+     }
     }
     w.load(customer).unwrap();pending-=buyer_initial;
    }
@@ -5460,17 +5506,18 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
      seller_steps+=1;if ev.pc==1803{hits+=1;}if ev.pc==2193&&w.process(1).unwrap().pc==2403{crossed=true;}
-     if (ev.pc==2396||ev.pc==2507||ev.pc==2530)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6||policy==7);memory_skips+=1;}
-     if ev.pc==2401{assert!(policy==5||policy==7);retries+=1;}
+     if (ev.pc==2396||ev.pc==2507||ev.pc==2530||ev.pc==2552)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6||policy==7||policy==8);memory_skips+=1;}
+     if ev.pc==2401{assert!(policy==5||policy==7||policy==8);retries+=1;}
      if ev.pc==2408{assert!(crossed);records+=1;}
      if ev.pc==2188{assert!(!training&&sleeping);assert!(status.is_some(),"wake must follow this epoch's publication");assert_eq!(wakes-prev_wakes,0);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
     }else{
      assert!(!training);assert_eq!(ev.process,id);buyer_steps+=1;
-     if ev.pc==183{assert!(sleeping);assert_eq!(w.process(id).unwrap().credits,0);assert_eq!(w.available_compute_pool()-pool_pre,buyer_initial-4);deposits+=1;}
-     if ev.pc==184{assert!(sleeping);assert_eq!(customer_pre,Some(1));assert_eq!(pool_pre-w.available_compute_pool(),buyer_initial-4);draws+=1;}
+     if ev.pc==183{assert!(sleeping);assert_eq!(w.process(id).unwrap().credits,0);assert_eq!(w.available_compute_pool()-pool_pre,buyer_initial-if quoted{7}else{4});deposits+=1;}
+     if ev.pc==184{assert!(sleeping);assert_eq!(customer_pre,Some(1));assert_eq!(pool_pre-w.available_compute_pool(),buyer_initial-if quoted{7}else{4});draws+=1;}
      let gain=w.process(1).unwrap().credits-before;if gain>0{assert_eq!(gain,reward as u64);transfers+=gain;sales+=1;}
     }
     if let EventKind::CellWritten{key:k,value:v}=&ev.kind{
+     if quoted&&ev.process==id&&*k==354{assert_eq!(*v,reward);}
      if ev.process==1&&*k==345{epoch_floor=Some(*v);assert_eq!(*v==0,policy==0);}
      if ev.process==1&&*k==64{let v=*v;assert_eq!(v,2099+4*queries.len()as i64);let input=[w.cell(v-3).unwrap(),w.cell(v-2).unwrap(),w.cell(v-1).unwrap()];assert!(!TRAIN.contains(&input)&&!queries.contains(&input)&&queries.len()<16);set(&mut w,v,target(p,input));queries.push(input);}
      if ev.process==1&&*k==65{assert!(status.is_none());status=Some(*v);assert!(*v==1||*v==4);if *v==1{
@@ -5497,7 +5544,7 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
     buyer_cost+=cost;reference+=cold[index];
     let equivalent_cost=cost+if sold{0}else{cold[index]};
     if equivalent_cost<cold[index]{positive_customers+=1;}
-    println!("{tag} SALE hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} failed_signature_requests={} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",w.cell(350).unwrap_or(0),cold[index],w.process(1).unwrap().credits);
+    println!("{tag} SALE hard_reward={hard_reward} stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} failed_signature_requests={} announced_offer_sum={} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",w.cell(350).unwrap_or(0),w.cell(355).unwrap_or(0),cold[index],w.process(1).unwrap().credits);
    }
   }
   assert_eq!(sunk,0);assert_eq!(sales+refusals+stranded,attempted);assert_eq!(correct_sales,sales);assert_eq!(total,seller_steps+buyer_steps);
@@ -5661,5 +5708,38 @@ fn c39_r24i_capability_reward_sensitivity(){
  // treatment here; use 3M/5M and historical 1M reference.
  for hard_reward in [3_000_000,5_000_000]{
   r24_paid_demand_lives("R24I",&streams,&[5,6],hard_reward);
+ }
+}
+
+
+// C39-R24j: native offer-value exposure and price-aware retry admission.
+// R24i native 47518980674 source d9587be: 28 tests pass. In transient
+// demand, retry net +40.792M at 3M price and +50.792M at 5M vs refusal
+// +48.389M; crossover ~4.519M at identical outcomes (5 hard sales).
+// Persistent 3M/5M retry nets +88.796M/+146.796M vs +24.487M.
+// No change in system computation at each price; transfers redistribute.
+// R24j buyer pays 3 instructions to announce its reward before parking;
+// verified transfer still conditional on correct solution. Seller reads
+// current offer only; all arms pay identical announcement protocol.
+// Policy8 accumulates announced offer values matching the failed
+// training signature, resets on new failed signature, retains sum on
+// repeat failure. Retry only if sum >= 4*last measured failed spend
+// AND existing balance gate permits. Policy5/6/7 same-source controls.
+// Announced offers are not binding commitments; past lost offers cannot
+// be collected; threshold 4 is a diagnostic heuristic, not a learned
+// demand forecast, not proof of ROI. Prices trusted in this cooperative
+// environment; dishonest and volatile offers not tested. Initial
+// budget, task stream, grammar, and storage capacity unchanged.
+// Compare 1M/5M hard offers in same transient/persistent streams, all
+// easy offers 1M. No host-written quote or future horizon supplied.
+// B3/B4 NOT_MET; generic CI red.
+#[test]
+fn c39_r24j_native_announced_offer_gate(){
+ let mut prefix=vec![0;28];prefix.extend([1;8]);prefix.extend([2,3,2,3]);
+ let mut transient=prefix.clone();transient.extend([0;24]);
+ let mut persistent=prefix;persistent.extend([1;24]);
+ let streams=[transient,persistent];
+ for hard_reward in [1_000_000,5_000_000]{
+  r24_paid_demand_lives("R24J",&streams,&[5,6,7,8],hard_reward);
  }
 }
