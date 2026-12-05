@@ -1,5 +1,5 @@
 // Source-pinned R25g subset fork, no external packages.
-import {readFileSync} from "node:fs";
+import {readNativeFixtureSource} from "./read_native_fixture_source.mjs";
 const study=function study(src){
 const parse=s=>[...s.matchAll(/Op::(\w+)(?: \{ ([^}]+) \})?,(?: \/\/ \d+)?/g)].map(m=>({t:m[1],...Object.fromEntries((m[2]||"").split(", ").filter(Boolean).map(s=>{let[k,v]=s.split(": ");return[k,Number.isNaN(+v)?v:+v]}))}));
 const graph=parse(src.split('"experience_arbitrary_recovery_sham"=>vec![')[1].split("],")[0]),buyer=parse(src.split("fn buyer(intercept:i64,reward:i64)->Vec<Op>{")[1].split("fn set(")[0]);
@@ -49,7 +49,7 @@ function summarize(rs){const out={n:rs.length};for(const h of [1,4,8,16]){const 
 const agg=summarize(rows),byPrior=Object.fromEntries([false,true].map(v=>[String(v),summarize(rows.filter(r=>r.priorLoss===v))])),byLocal=Object.fromEntries([false,true].map(v=>[String(v),summarize(rows.filter(r=>r.localLoss===v))])),byOrdinal=Object.fromEntries([1,2].map(v=>[v,summarize(rows.filter(r=>r.ordinal===v))])),bySchedule=Object.fromEntries(schedules.map(v=>[v,summarize(rows.filter(r=>r.schedule===v))]));
 return{n,baseNet,agg,byPrior,byLocal,byOrdinal,bySchedule,rows};
 };
-const src=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_c38_r25g_native_recovery.rs",import.meta.url),"utf8");
+const src=readNativeFixtureSource(new URL("../../cl0/crates/world/tests/cl1b_c38_r25g_native_recovery.rs",import.meta.url));
 
 // Diagnostic feature evaluation; not a closed-loop gate, no guest receives labels.
 const rules={always:r=>true,local_loss:r=>r.localLoss,recovered:r=>!r.priorLoss,dense3:r=>r.span<=3,dense4:r=>r.span<=4,dense6:r=>r.span<=6,dense8:r=>r.span<=8,recent1:r=>r.gap<=1,recent2:r=>r.gap<=2,nonadjacent:r=>r.spacing!==1,dense4_or_nonadjacent:r=>r.span<=4||r.spacing!==1};

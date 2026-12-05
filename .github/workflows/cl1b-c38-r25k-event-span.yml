@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cl1b-c38-r25k-event-span.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r25k_native_event_span.rs'
+      - 'cl0/crates/world/tests/fixtures/c38_r25/**'
   workflow_dispatch:
 permissions:
   contents: read

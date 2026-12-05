@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cl1b-c38-r25j-density.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r25j_native_density.rs'
+      - 'cl0/crates/world/tests/fixtures/c38_r25/**'
   workflow_dispatch:
 permissions:
   contents: read
