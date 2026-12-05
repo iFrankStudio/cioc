@@ -4975,11 +4975,9 @@ fn c39_r24d_bounded_cold_start_search(){
 // researcher-authored heuristic; same known demand orders, not blind.
 // Both arms enlarge total capacity to 3584 for code+24 data cells.
 // Existing wake protocol and fallback accounting unchanged. B3/B4 NOT_MET.
-#[test]
-fn c39_r24e_failure_memory_retry_gate(){
+fn r24e_failure_memory_lives(tag:&str,streams:&[Vec<usize>]){
  let cold=r23e_cold_costs();
  let tasks=[vec![1,4,2,5,1],vec![5,0,0,4,4],vec![0,0,0,3,4],vec![2,5,3,4,3]];
- let streams=[[0_usize,0,0,0,0,0,0,0,1,1,1,1,2,3,2,3],[1_usize,0,0,0,0,0,0,0,0,1,1,1,2,3,2,3]];
  let challenge=[[12,1,-4],[-11,2,7],[13,-4,-10]];
  let reward=1_000_000_i64;
  let sleeping=true;
@@ -5356,7 +5354,7 @@ fn c39_r24e_failure_memory_retry_gate(){
   ]);
   assert_eq!(code.len(),2505);
   let mut w=World::with_strict_capacity(768,2560,3584).with_reclaim_halted_processes();
-  let buyer_initial=16_000_000_u64;let customers=16_u64;
+  let buyer_initial=16_000_000_u64;let customers=demand.len() as u64;
   let initial=seller_initial+customers*buyer_initial;let mut pending=customers*buyer_initial;
   w.load(Process::new(1,code,seller_initial)).unwrap();
   for(k,v)in [(53,3),(316,1),(317,0),(318,2000),(323,5),(328,2),(65,0),(344,0),(345,if policy==1{1_000_000}else{0}),(346,0),(347,policy),(348,0),(349,0)]{set(&mut w,k,v);}
@@ -5365,7 +5363,7 @@ fn c39_r24e_failure_memory_retry_gate(){
   let(mut total,mut seller_steps,mut buyer_steps,mut transfers,mut sales)=(0_u64,0_u64,0_u64,0_u64,0_u64);
   let(mut sunk,mut reference,mut buyer_cost,mut positive_customers,mut correct_sales)=(0_u64,0_u64,0_u64,0_u64,0_u64);
   let(mut refusals,mut fallback,mut reuse_sales,mut learned_sales)=(0_u64,0_u64,0_u64,0_u64);
-  let(mut wakes,mut deposits,mut draws)=(0_u64,0_u64,0_u64);let reserve_activations=0_u64;let mut reserve_yields=0_u64;let mut memory_skips=0_u64;let mut retries=0_u64;let mut records=0_u64;let mut exhausted=false;let mut attempted=0_u64;let mut stranded=0_u64;
+  let(mut wakes,mut deposits,mut draws)=(0_u64,0_u64,0_u64);let reserve_activations=0_u64;let mut hard_failures=0_u64;let mut hard_sales=0_u64;let mut hard_recovered=false;let mut reserve_yields=0_u64;let mut memory_skips=0_u64;let mut retries=0_u64;let mut records=0_u64;let mut exhausted=false;let mut attempted=0_u64;let mut stranded=0_u64;
   'life:
   for epoch in 0..customers{
    let training=false;let index=demand[epoch as usize];let p=&tasks[index];
@@ -5403,7 +5401,7 @@ fn c39_r24e_failure_memory_retry_gate(){
      assert_eq!(sales,prev_sales,"censored before payment in these frozen cases");
      attempted+=1;stranded+=1;fallback+=cold[index];reference+=cold[index];
      buyer_cost+=buyer_steps-prev_buyer-(wakes-prev_wakes);
-     println!("R24E CENSORED stream={stream} initial={seller_initial} policy={policy} epoch={epoch} exhausted={exhausted} status={status:?} credits={} pending={pending}",w.process(1).unwrap().credits);
+     println!("{tag} CENSORED stream={stream} initial={seller_initial} policy={policy} epoch={epoch} exhausted={exhausted} status={status:?} credits={} pending={pending}",w.process(1).unwrap().credits);
      break 'life;
     }
     let before=w.process(1).unwrap().credits;let pool_pre=w.available_compute_pool();let customer_pre=if training{None}else{w.process(id).map(|p|p.credits)};
@@ -5434,10 +5432,11 @@ fn c39_r24e_failure_memory_retry_gate(){
     if !training&&ev.process==id&&matches!(&ev.kind,EventKind::Halted){assert!(w.process(id).is_none());assert!(decision.is_some());assert_eq!(w.cell(65),Some(0));}
     if !training&&decision.is_some()&&w.process(id).is_none()&&w.process(1).unwrap().pc==496{break;}
    }
-   if training{sunk+=total-start;assert_eq!(hits,0);if status!=Some(1){println!("R24E TRAIN_REFUSED stream={stream} initial={seller_initial} policy={policy} epoch={epoch}");}}
+   if training{sunk+=total-start;assert_eq!(hits,0);if status!=Some(1){println!("{tag} TRAIN_REFUSED stream={stream} initial={seller_initial} policy={policy} epoch={epoch}");}}
    else{
     attempted+=1;if crossed{assert_eq!(status,Some(4));reserve_yields+=1;}
-    let sold=decision==Some(1);assert_eq!(sales-prev_sales,u64::from(sold));
+    let sold=decision==Some(1);
+    if index==1{if sold{hard_sales+=1;if hard_failures>0{hard_recovered=true;}}else{hard_failures+=1;}}assert_eq!(sales-prev_sales,u64::from(sold));
     let fee=if sold{reward as u64}else{0};
     if sold{assert_eq!(errors,0);correct_sales+=1;if hits>0{reuse_sales+=1;}else{learned_sales+=1;}}
     else{assert_eq!(status,Some(4));refusals+=1;fallback+=cold[index];}
@@ -5447,7 +5446,7 @@ fn c39_r24e_failure_memory_retry_gate(){
     buyer_cost+=cost;reference+=cold[index];
     let equivalent_cost=cost+if sold{0}else{cold[index]};
     if equivalent_cost<cold[index]{positive_customers+=1;}
-    println!("R24E SALE stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",cold[index],w.process(1).unwrap().credits);
+    println!("{tag} SALE stream={stream} initial={seller_initial} policy={policy} epoch={epoch} target={index} sold={sold} hits={hits} floor={epoch_floor:?} cold={} buyer_cost={cost} equivalent_cost={equivalent_cost} seller_remaining={} cumulative_world_cost={total}",cold[index],w.process(1).unwrap().credits);
    }
   }
   assert_eq!(sunk,0);assert_eq!(sales+refusals+stranded,attempted);assert_eq!(correct_sales,sales);assert_eq!(total,seller_steps+buyer_steps);
@@ -5462,9 +5461,54 @@ fn c39_r24e_failure_memory_retry_gate(){
   // The stranded deposit is an inventory lock, not burned compute.
   // Do not treat the counterfactual fallback as actual completed work.
   let full_fallback=fallback+unarrived_reference;
-  println!("R24E FULL stream={stream} initial={seller_initial} policy={policy} unserved={unserved} full_reference={full_reference} full_fallback={full_fallback} full_adjusted_world_saving={} pool={} ",full_reference as i64-total as i64-full_fallback as i64,w.available_compute_pool());
-  println!("R24E LIFE stream={stream} initial={seller_initial} policy={policy} attempted={attempted} stranded={stranded} reserve_yields={reserve_yields} memory_skips={memory_skips} retries={retries} records={records} reserve_activations={reserve_activations} exhausted={exhausted} pending={pending} wakes={wakes} deposits={deposits} draws={draws} cold={cold:?} sales={sales} correct_sales={correct_sales} reuse_sales={reuse_sales} learned_sales={learned_sales} refusals={refusals} sunk={sunk} seller_steps={seller_steps} buyer_steps={buyer_steps} transfers={transfers} seller_net={} buyer_cost={buyer_cost} buyer_reference={reference} fallback_cost={fallback} adjusted_buyer_saving={} positive_customers={positive_customers} world_spent={total} adjusted_world_saving={}",transfers as i64-seller_steps as i64-wakes as i64,reference as i64-buyer_cost as i64-fallback as i64,reference as i64-total as i64-fallback as i64);
+  println!("{tag} FULL stream={stream} initial={seller_initial} policy={policy} unserved={unserved} full_reference={full_reference} full_fallback={full_fallback} full_adjusted_world_saving={} pool={} ",full_reference as i64-total as i64-full_fallback as i64,w.available_compute_pool());
+  println!("{tag} LIFE stream={stream} initial={seller_initial} policy={policy} attempted={attempted} stranded={stranded} hard_failures={hard_failures} hard_sales={hard_sales} hard_recovered={hard_recovered} reserve_yields={reserve_yields} memory_skips={memory_skips} retries={retries} records={records} reserve_activations={reserve_activations} exhausted={exhausted} pending={pending} wakes={wakes} deposits={deposits} draws={draws} cold={cold:?} sales={sales} correct_sales={correct_sales} reuse_sales={reuse_sales} learned_sales={learned_sales} refusals={refusals} sunk={sunk} seller_steps={seller_steps} buyer_steps={buyer_steps} transfers={transfers} seller_net={} buyer_cost={buyer_cost} buyer_reference={reference} fallback_cost={fallback} adjusted_buyer_saving={} positive_customers={positive_customers} world_spent={total} adjusted_world_saving={}",transfers as i64-seller_steps as i64-wakes as i64,reference as i64-buyer_cost as i64-fallback as i64,reference as i64-total as i64-fallback as i64);
  }
  }
  }
+}
+
+
+#[test]
+fn c39_r24e_failure_memory_retry_gate(){
+ r24e_failure_memory_lives("R24E",&[
+  vec![0,0,0,0,0,0,0,0,1,1,1,1,2,3,2,3],
+  vec![1,0,0,0,0,0,0,0,0,1,1,1,2,3,2,3],
+ ]);
+}
+
+// C39-R24f: same frozen R24e CIL on longer matched-multiset demand.
+// R24e native 47514784902 source a7758b9: 24 tests pass. Policy3
+// 12/16, net -1345833/-1345794; policy5 12/16, +572954/+572993.
+// Both skipped two failures with memory and paid one larger retry;
+// no hard acquisition. Identical buyers and counterfactual fallback.
+// R24f evaluates whether the same policy eventually learns the
+// previously failed hard recipe when earned compute arrives between
+// retries. No change to CIL or initial budget; 40 requests per life.
+// Same multiset: 28 easy, 8 hard, 2 each remaining known recipes.
+// Three orders: easy accumulation then hard; interleaved financing;
+// adverse all-hard-first (no subsequent hard opportunity).
+// Same-code policy3 vs 5; exact inventory and work, all failures
+// retained. In addition to sales, log whether hard acquisition ever
+// succeeds AFTER a prior hard failure; no assertion of improvement.
+// Deliberately constructed diagnostic horizon from known task costs;
+// not a random or held-out workload, no autonomous demand generation.
+// Independent customer fallback remains counterfactual. B3/B4 NOT_MET.
+#[test]
+fn c39_r24f_failure_memory_long_horizon(){
+ let tail=[2_usize,3,2,3];
+ let mut grouped=vec![0;28];grouped.extend([1;8]);grouped.extend(tail);
+ let mut spaced=vec![1];
+ spaced.extend([0;8]);spaced.push(1);
+ spaced.extend([0;9]);spaced.push(1);
+ spaced.extend([0;11]);spaced.extend([1;5]);spaced.extend(tail);
+ let mut adverse=vec![1;8];adverse.extend([0;28]);adverse.extend(tail);
+ let streams=[grouped,spaced,adverse];
+ for demand in &streams{
+  assert_eq!(demand.len(),40);
+  for (target,count) in [28,8,2,2].into_iter().enumerate(){
+   assert_eq!(demand.iter().filter(|&&x|x==target).count(),count);
+  }
+ }
+ r24e_failure_memory_lives("R24F",&streams);
 }
