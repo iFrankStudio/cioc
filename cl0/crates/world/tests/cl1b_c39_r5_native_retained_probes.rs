@@ -2028,6 +2028,7 @@ struct Row {
     outputs: usize,
     errors: usize,
     clones: usize,
+    #[expect(dead_code, reason = "retained in frozen Debug evidence")]
     patches: usize,
 }
 fn trial(n: usize, k: usize, audit: usize, pool: &[[i64; 3]], test: &[[i64; 3]]) -> Row {
