@@ -1,1 +1,1 @@
-include!("../c38_r25d_production/buyer.rs");
+include!("../c38_frozen_shared/buyer_aa32987caf2a.rs");

@@ -6,6 +6,14 @@ on:
       - '.github/workflows/cl1b-c38-r25d-production.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r25d_native_production.rs'
       - 'cl0/crates/world/tests/c38_r25d_production/**'
+      - 'cl0/crates/world/tests/c38_frozen_shared/buyer_aa32987caf2a.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/direct_pc_0000_0038_4ca66a02.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/experience_arbitrary_off_pc_0000_0449_2851e5fa.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/experience_arbitrary_off_pc_0450_0483_acbaaaaa.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/experience_arbitrary_pc_0000_0449_05f22b80.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/experience_pc_0000_0280_7fe54075.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/memo_pc_0000_0086_bdb901ef.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/table_repair_pc_0000_0098_52af7960.rs'
   workflow_dispatch:
 permissions:
   contents: read

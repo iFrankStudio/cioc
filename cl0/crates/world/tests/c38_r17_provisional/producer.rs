@@ -3,32 +3,32 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     match mode{
     "direct"=>{
         let mut code=Vec::with_capacity(39);
-        code.extend(include!("direct_pc_0000_0038.rs"));
+        code.extend(include!("../c38_frozen_shared/direct_pc_0000_0038_4ca66a02.rs"));
         code
     },
     "table_repair"=>{
         let mut code=Vec::with_capacity(99);
-        code.extend(include!("table_repair_pc_0000_0098.rs"));
+        code.extend(include!("../c38_frozen_shared/table_repair_pc_0000_0098_6fb7372a.rs"));
         code
     },
     "memo"=>{
         let mut code=Vec::with_capacity(87);
-        code.extend(include!("memo_pc_0000_0086.rs"));
+        code.extend(include!("../c38_frozen_shared/memo_pc_0000_0086_bdb901ef.rs"));
         code
     },
     "cheap_cool"=>{
         let mut code=Vec::with_capacity(279);
-        code.extend(include!("cheap_cool_pc_0000_0278.rs"));
+        code.extend(include!("../c38_frozen_shared/cheap_cool_pc_0000_0278_8ebab168.rs"));
         code
     },
     "compact_fixed"=>{
         let mut code=Vec::with_capacity(303);
-        code.extend(include!("compact_fixed_pc_0000_0302.rs"));
+        code.extend(include!("../c38_frozen_shared/compact_fixed_pc_0000_0302_04fb23dc.rs"));
         code
     },
     "compact_evidence"=>{
         let mut code=Vec::with_capacity(323);
-        code.extend(include!("compact_evidence_pc_0000_0322.rs"));
+        code.extend(include!("../c38_frozen_shared/compact_evidence_pc_0000_0322_2a5f795b.rs"));
         code
     },
     "prov_one"=>{

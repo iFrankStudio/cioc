@@ -2,7 +2,7 @@
 fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{match mode{
 "experience"=>{
     let mut code=Vec::with_capacity(281);
-    code.extend(include!("../c38_r25d_production/experience_pc_0000_0280.rs"));
+    code.extend(include!("../c38_frozen_shared/experience_pc_0000_0280_7fe54075.rs"));
     code
 },
 "experience_arbitrary_gate"=>{

@@ -9,7 +9,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{match mode{
 "experience_arbitrary_scope_rollback"=>{
     let mut code=Vec::with_capacity(498);
     code.extend(include!("../c38_frozen_shared/experience_arbitrary_scope_memory_pc_0000_0449.rs"));
-    code.extend(include!("experience_arbitrary_scope_rollback_pc_0450_0497.rs"));
+    code.extend(include!("../c38_frozen_shared/experience_arbitrary_scope_rollback_pc_0450_0497_91f926d5.rs"));
     code
 },
 "experience_arbitrary_scope_memory_sham"=>{

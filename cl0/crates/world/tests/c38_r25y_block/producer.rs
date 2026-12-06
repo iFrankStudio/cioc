@@ -21,7 +21,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{match mode{
 "experience_arbitrary_stage_block"=>{
     let mut code=Vec::with_capacity(540);
     code.extend(include!("../c38_frozen_shared/experience_arbitrary_stage_overlap_pc_0000_0449.rs"));
-    code.extend(include!("experience_arbitrary_stage_block_pc_0450_0539.rs"));
+    code.extend(include!("../c38_frozen_shared/experience_arbitrary_stage_block_pc_0450_0539_c0c33ab4.rs"));
     code
 },
 _=>unreachable!()
