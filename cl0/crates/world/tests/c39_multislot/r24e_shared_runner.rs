@@ -544,7 +544,8 @@ fn r24_paid_demand_lives(tag:&str,streams:&[Vec<usize>],policies:&[i64],hard_rew
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory().unwrap()+pending,initial-total);
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
-     seller_steps+=1;if ev.pc==1803{hits+=1;}if ev.pc==2193&&w.process(1).unwrap().pc==2403{crossed=true;}
+     seller_steps+=1;if ev.pc==1803{hits+=1;}
+     if ev.pc==2193&&w.process(1).unwrap().pc==2403{crossed=true;}
      if (ev.pc==2396||ev.pc==2507||ev.pc==2530||ev.pc==2552)&&w.process(1).unwrap().pc==1906{assert!(policy==5||policy==6||policy==7||policy==8);memory_skips+=1;}
      if ev.pc==2401{assert!(policy==5||policy==7||policy==8);retries+=1;}
      if ev.pc==2408{assert!(crossed);records+=1;}

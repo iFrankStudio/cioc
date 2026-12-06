@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 18: targeted legacy lint fixes; collect all independent lint failures.
+# Round 19: all reported independent-if and assignment layout spans corrected.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

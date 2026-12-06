@@ -17,7 +17,10 @@ fn trial(p:&[i64],arm:usize,candidates:&[Vec<i64>])->Outcome{
  let mut probes=Vec::new();let mut audits=Vec::new();let mut status=0_i64;
  loop{
   assert!(steps<=TOTAL);let pr=w.process(1).unwrap();let pc=pr.pc;
-  if pc==1670{extensions+=1;}if pc==1618{refutations+=1;}if pc==1642&&w.cell(324)==Some(1){promotions+=1;}if pc==1636{both_fail+=1;}
+  if pc==1670{extensions+=1;}
+  if pc==1618{refutations+=1;}
+  if pc==1642&&w.cell(324)==Some(1){promotions+=1;}
+  if pc==1636{both_fail+=1;}
   if pc==1585{let a:Vec<_>=(0..w.cell(99).unwrap()).map(|j|w.cell(100+j).unwrap()).collect();let b:Vec<_>=(0..w.cell(109).unwrap()).map(|j|w.cell(110+j).unwrap()).collect();assert!(TRAIN.iter().chain(probes.iter()).chain(audits.iter()).all(|v|eval(&a,*v)==target(p,*v)&&eval(&b,*v)==target(p,*v)));}
   if pc==1517{certs+=1;let a:Vec<_>=(0..w.cell(99).unwrap()).map(|j|w.cell(100+j).unwrap()).collect();let b:Vec<_>=(0..w.cell(109).unwrap()).map(|j|w.cell(110+j).unwrap()).collect();for x in -9..=9{for y in -9..=9{for v in -9..=9{assert_eq!(eval(&a,[v,x,y]),eval(&b,[v,x,y]));}}}}
   if pc==932{let mut edge=match pr.code.nodes[pc]{Op::Const{next,..}=>next,_=>panic!("entry")};let len=w.cell(399).unwrap()as usize;for j in 0..len{assert_eq!(edge,935+6*j+w.cell(400+j as i64).unwrap()as usize);edge=match pr.code.nodes[edge]{Op::Add{next,..}|Op::Sub{next,..}|Op::LessThan{next,..}=>next,_=>panic!("slot")};}assert_eq!(edge,933);}
@@ -43,7 +46,8 @@ fn trial(p:&[i64],arm:usize,candidates:&[Vec<i64>])->Outcome{
  }
  let(mut errors,mut outer)=(None,None);let mut selected=Vec::new();
  if status==1{let len=w.cell(99).unwrap()as usize;selected=(0..len).map(|j|w.cell(100+j as i64).unwrap()).collect();assert!(TRAIN.iter().chain(probes.iter()).chain(audits.iter()).all(|v|eval(&selected,*v)==target(p,*v)));let(mut n,mut o)=(0_u64,0_u64);for a in -15_i64..=15{for x in -15_i64..=15{for y in -15_i64..=15{let e=u64::from(eval(&selected,[a,x,y])!=target(p,[a,x,y]));if a.abs().max(x.abs()).max(y.abs())>9{o+=e}else{n+=e}}}}errors=Some(n);outer=Some(o);}
- if status==-1{assert_eq!(emitted,3739);}if status==3{assert_eq!(w.cell(300),Some(0));}
+ if status==-1{assert_eq!(emitted,3739);}
+ if status==3{assert_eq!(w.cell(300),Some(0));}
  assert_eq!(w.process(1).unwrap().code.nodes.len(),1736);assert_eq!(w.total_compute_inventory(),Some(injected-steps));assert!(peak<=2304);
  Outcome{status,selected,probes,audits,emitted,errors,outer,steps,peak,pauses,audit_pauses,draws,injected,refutations,promotions,both_fail,certs,extensions}
 }

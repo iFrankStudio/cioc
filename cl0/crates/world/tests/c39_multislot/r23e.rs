@@ -45,14 +45,17 @@ fn r23e_cold_costs()->[u64;4]{
    for(j,v)in challenge.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(p,v)].into_iter().enumerate(){set(&mut w,2400+4*j as i64+k as i64,x)}}
    let start=total;let(mut status,mut decision)=(None,None);let mut queries=Vec::new();let mut selected=Vec::new();let mut errors=0_u64;let mut hits=0_u64;
    while total<initial&&total-start<32_000_000{
-    let pc=w.process(1).unwrap().pc;if pc==1803{hits+=1;}if pc<offset{solver_steps+=1;}else{verification_steps+=1;}
+    let pc=w.process(1).unwrap().pc;if pc==1803{hits+=1;}
+    if pc<offset{solver_steps+=1;}else{verification_steps+=1;}
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory(),Some(initial-total));
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if let EventKind::CellWritten{key:k,value:v}=ev.kind{
      if k==64{assert_eq!(v,2099+4*queries.len()as i64);let input=[w.cell(v-3).unwrap(),w.cell(v-2).unwrap(),w.cell(v-1).unwrap()];assert!(!TRAIN.contains(&input)&&!queries.contains(&input)&&queries.len()<16);set(&mut w,v,target(p,input));queries.push(input);}
      if k==65&&pc<offset{assert!(status.is_none());status=Some(v);if v==1{selected=(0..w.cell(99).unwrap()).map(|j|w.cell(100+j).unwrap()).collect();assert!(TRAIN.iter().chain(queries.iter()).all(|x|eval(&selected,*x)==target(p,*x)));for a in -15..=15{for x in -15..=15{for y in -15..=15{errors+=u64::from(eval(&selected,[a,x,y])!=target(p,[a,x,y]));}}}}}
      if k==353&&pc>=offset{assert!(status.is_some()&&decision.is_none());decision=Some(v);let expected=if status==Some(1){if challenge.iter().all(|x|eval(&selected,*x)==target(p,*x)){1}else{-1}}else{0};assert_eq!(v,expected);}
-     if k==65&&pc>=offset&&v==0{assert!(decision.is_some());completed+=1;if status==Some(1)&&errors==0&&decision==Some(1){correct+=1;}if decision==Some(-1){rejected+=1;}if decision==Some(1)&&errors>0{false_accepted+=1;}break;}
+     if k==65&&pc>=offset&&v==0{assert!(decision.is_some());completed+=1;if status==Some(1)&&errors==0&&decision==Some(1){correct+=1;}
+     if decision==Some(-1){rejected+=1;}
+     if decision==Some(1)&&errors>0{false_accepted+=1;}break;}
     }
    }
    println!("R23E COLD stream={si} epoch={epoch} status={status:?} decision={decision:?} errors={errors} hits={hits} spent={} remaining={} selected={selected:?}",total-start,initial-total);
