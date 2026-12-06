@@ -94,7 +94,9 @@ fn founder(arm: Arm) -> Vec<Op> {
 }
 #[derive(Debug)]
 struct ResultTrace {
+    #[allow(dead_code)] // Retain historical evidence metadata.
     arm: Arm,
+    #[allow(dead_code)] // Retain historical evidence metadata.
     packet: u64,
     paid: usize,
     outputs: usize,

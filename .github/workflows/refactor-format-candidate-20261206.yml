@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 17: confirmed acceptance-audit and historical report lint cleanup.
+# Round 18: targeted legacy lint fixes; collect all independent lint failures.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -87,7 +87,7 @@ jobs:
       - name: Strict lint
         if: matrix.gate == 'strict-clippy'
         working-directory: cl0
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --keep-going -- -D warnings
       - name: Full focused native and independent observer replay
         if: matrix.gate == 'focused-replay'
         working-directory: cl0
