@@ -8,11 +8,11 @@ import {CIL,founder} from './b51c_native_paid_search_replay.mjs';
 
 const source=fs.readFileSync(new URL('../../cl0/crates/world/tests/cl1b_b51d_midlife_regime_shift.rs',import.meta.url),'utf8');
 for(const token of [
-  'mod b51c;', 'b51c::founder()', 'const BUDGET:usize=1300',
-  'const WINDOW:usize=24', 'const WINDOWS:usize=3',
-  'with_native_executable_edit_trace()', 'phase==1',
-  'post_shift_feedback', 'feedback_reads_after_retain'
-])if(!source.includes(token))throw Error('B51d actual Rust protocol/source drift: '+token);
+  /\bmod\b\s*\bb51c\b\s*;/, /\bb51c\b\s*::\s*\bfounder\b\s*\(\s*\)/, /\bconst\b\s*\bBUDGET\b\s*:\s*\busize\b\s*=\s*\b1300\b/,
+  /\bconst\b\s*\bWINDOW\b\s*:\s*\busize\b\s*=\s*\b24\b/, /\bconst\b\s*\bWINDOWS\b\s*:\s*\busize\b\s*=\s*\b3\b/,
+  /\bwith_native_executable_edit_trace\b\s*\(\s*\)/, /\bphase\b\s*=\s*=\s*\b1\b/,
+  /\bpost_shift_feedback\b/, /\bfeedback_reads_after_retain\b/
+])if(!token.test(source))throw Error('B51d actual Rust protocol/source drift: '+token);
 if(founder.length!==72||founder[33].kind!=='Read'||founder[33].next!==33)
   throw Error('B51d imported source interpreter is NOT the preregistered B51c founder');
 

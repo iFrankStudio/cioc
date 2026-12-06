@@ -16,7 +16,7 @@ for(const needle of [
   'proc.pc=92;', 'pub(crate) fn founder()->Vec<Op>{'
 ]){
   const src=needle==='pub(crate) fn founder()->Vec<Op>{'?b52:b53;
-  if(!src.includes(needle))throw Error('B53 actual native founder/protocol drift: '+needle);
+  if(!new RegExp(needle.match(/[A-Za-z_]\w*|\d+|::|=>|\.\.|[^\s]/g).map(t=>/^\w+$/.test(t)?'\\b'+t+'\\b':t.replace(/[.*+?^${}()|[\]\\]/g,'\\if(!src.includes(needle))')).join('\\s*')).test(src))throw Error('B53 actual native founder/protocol drift: '+needle);
 }
 function appended(rust,expected){
   const block=rust.match(/\bcode\.extend\(\[([\s\S]*?)\]\);/)?.[1];

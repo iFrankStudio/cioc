@@ -32,8 +32,8 @@ const extra52=parse(b52section,/(?:\/\/\s*(\d+)\n)?Op::([A-Za-z]+)\s*\{([^}]+)\}
 if(extra52.length!==20)throw Error('B55a B52 Rust dynamic source length mismatch');
 const graph=[...b51c.map(op=>({...op})),...extra52.map(x=>x.op)];
 if(graph.length!==92)throw Error('B55a inherited founder not92');
-const added=parse(pre,/\bcode\[(\d+)\]=Op::([A-Za-z]+)\{([^}]+)\};/g);
-if(!pre.includes('code.resize(178,Op::Halt)')||added.length!==51)
+const added=parse(pre,/\bcode\[(\d+)\]\s*=\s*Op::([A-Za-z]+)\s*\{([^}]+)\}\s*;/g);
+if(!/code\.resize\(\s*178,\s*Op::Halt\s*\)/.test(pre)||added.length!==51)
   throw Error('B55a pilot Rust source topology drift, fail closed');
 while(graph.length<178)graph.push({kind:'Halt'});
 for(const row of added){
@@ -42,7 +42,7 @@ for(const row of added){
   graph[row.index]=row.op;
 }
 // Source-parse exactly the 2 modified and 31 newly activated CIL nodes.
-const onlineAdded=parse(online,/\bcode\[(\d+)\]=Op::([A-Za-z]+)\{([^}]+)\};/g);
+const onlineAdded=parse(online,/\bcode\[(\d+)\]\s*=\s*Op::([A-Za-z]+)\s*\{([^}]+)\}\s*;/g);
 if(!online.includes('b55a::founder()')||onlineAdded.length!==33)
   throw Error('B55b source 2+31 CIL native literal count mismatch');
 for(const {index,op} of onlineAdded){
