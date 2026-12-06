@@ -1,0 +1,117 @@
+[
+        Op::Const { dst: 1, value: 0, next: 1 }, // 0
+        Op::Const { dst: 0, value: 16, next: 2 }, // 1
+        Op::Write { address: 0, value: 1, next: 3 }, // 2
+        Op::Const { dst: 0, value: 10, next: 4 }, // 3
+        Op::Const { dst: 1, value: 1, next: 5 }, // 4
+        Op::Const { dst: 2, value: 2, next: 6 }, // 5
+        Op::Const { dst: 3, value: price, next: 7 }, // 6
+        Op::TransferCompute { recipient: 2, amount: 3, next: 8 }, // 7
+        Op::Write { address: 0, value: 1, next: 9 }, // 8
+        Op::Read { dst: 1, address: 0, next: 10 }, // 9
+        Op::Branch { test: 1, nonzero: 9, zero: 11 }, // 10
+        Op::Const { dst: 0, value: 11, next: 12 }, // 11
+        Op::Read { dst: 1, address: 0, next: 13 }, // 12
+        Op::Const { dst: 0, value: 15, next: 14 }, // 13
+        Op::Write { address: 0, value: 1, next: 15 }, // 14
+        Op::Const { dst: 1, value: 1, next: 16 }, // 15
+        Op::Const { dst: 0, value: 16, next: 17 }, // 16
+        Op::Write { address: 0, value: 1, next: 18 }, // 17
+        Op::Const { dst: 0, value: 10, next: 19 }, // 18
+        Op::Const { dst: 1, value: 1, next: 20 }, // 19
+        Op::Const { dst: 2, value: 2, next: 21 }, // 20
+        Op::Const { dst: 3, value: price, next: 22 }, // 21
+        Op::TransferCompute { recipient: 2, amount: 3, next: 23 }, // 22
+        Op::Write { address: 0, value: 1, next: 24 }, // 23
+        Op::Read { dst: 1, address: 0, next: 25 }, // 24
+        Op::Branch { test: 1, nonzero: 24, zero: 26 }, // 25
+        Op::Const { dst: 0, value: 11, next: 27 }, // 26
+        Op::Read { dst: 1, address: 0, next: 28 }, // 27
+        Op::Const { dst: 0, value: 15, next: 29 }, // 28
+        Op::Read { dst: 2, address: 0, next: 30 }, // 29
+        Op::Sub { dst: 1, lhs: 1, rhs: 2, next: 31 }, // 30
+        Op::Const { dst: 0, value: 17, next: 32 }, // 31
+        Op::Write { address: 0, value: 1, next: 33 }, // 32
+        Op::Const { dst: 0, value: 51, next: 34 }, // 33
+        Op::Read { dst: 2, address: 0, next: 35 }, // 34
+        Op::Const { dst: 0, value: 200, next: 36 }, // 35
+        Op::Add { dst: 0, lhs: 0, rhs: 2, next: 37 }, // 36
+        Op::Read { dst: 1, address: 0, next: 38 }, // 37
+        Op::Branch { test: 1, nonzero: 39, zero: 45 }, // 38
+        Op::Const { dst: 0, value: 51, next: 40 }, // 39
+        Op::Read { dst: 2, address: 0, next: 41 }, // 40
+        Op::Const { dst: 0, value: 100, next: 42 }, // 41
+        Op::Add { dst: 0, lhs: 0, rhs: 2, next: 43 }, // 42
+        Op::Read { dst: 1, address: 0, next: 44 }, // 43
+        Op::Const { dst: 3, value: 0, next: 70 }, // 44
+        Op::Const { dst: 0, value: 51, next: 46 }, // 45
+        Op::Read { dst: 2, address: 0, next: 47 }, // 46
+        Op::Const { dst: 0, value: 15, next: 48 }, // 47
+        Op::Read { dst: 1, address: 0, next: 49 }, // 48
+        Op::Const { dst: 0, value: 17, next: 50 }, // 49
+        Op::Read { dst: 3, address: 0, next: 51 }, // 50
+        Op::Add { dst: 1, lhs: 1, rhs: 3, next: 52 }, // 51
+        Op::Const { dst: 0, value: 1, next: 53 }, // 52
+        Op::Sub { dst: 2, lhs: 2, rhs: 0, next: 54 }, // 53
+        Op::Branch { test: 2, nonzero: 51, zero: 55 }, // 54
+        Op::Const { dst: 0, value: 51, next: 56 }, // 55
+        Op::Read { dst: 2, address: 0, next: 57 }, // 56
+        Op::Const { dst: 0, value: 100, next: 58 }, // 57
+        Op::Add { dst: 0, lhs: 0, rhs: 2, next: 59 }, // 58
+        Op::Write { address: 0, value: 1, next: 60 }, // 59
+        Op::Const { dst: 0, value: 12, next: 61 }, // 60
+        Op::Write { address: 0, value: 1, next: 62 }, // 61
+        Op::Const { dst: 0, value: 51, next: 63 }, // 62
+        Op::Read { dst: 2, address: 0, next: 64 }, // 63
+        Op::Const { dst: 0, value: 200, next: 65 }, // 64
+        Op::Add { dst: 0, lhs: 0, rhs: 2, next: 66 }, // 65
+        Op::Const { dst: 1, value: 1, next: 67 }, // 66
+        Op::Write { address: 0, value: 1, next: 68 }, // 67
+        Op::Const { dst: 0, value: 12, next: 69 }, // 68
+        Op::Read { dst: 1, address: 0, next: 70 }, // 69
+        Op::Const { dst: 0, value: 12, next: 71 }, // 70
+        Op::Write { address: 0, value: 1, next: 72 }, // 71
+        Op::Const { dst: 3, value: 0, next: 95 }, // 72
+        Op::Const { dst: 0, value: 51, next: 74 }, // 73
+        Op::Read { dst: 1, address: 0, next: 75 }, // 74
+        Op::Const { dst: 0, value: 16, next: 76 }, // 75
+        Op::Write { address: 0, value: 1, next: 77 }, // 76
+        Op::Const { dst: 0, value: 10, next: 78 }, // 77
+        Op::Const { dst: 1, value: 1, next: 79 }, // 78
+        Op::Const { dst: 2, value: 2, next: 80 }, // 79
+        Op::Const { dst: 3, value: price, next: 81 }, // 80
+        Op::TransferCompute { recipient: 2, amount: 3, next: 82 }, // 81
+        Op::Write { address: 0, value: 1, next: 83 }, // 82
+        Op::Read { dst: 1, address: 0, next: 84 }, // 83
+        Op::Branch { test: 1, nonzero: 83, zero: 85 }, // 84
+        Op::Const { dst: 0, value: 11, next: 86 }, // 85
+        Op::Read { dst: 1, address: 0, next: 87 }, // 86
+        Op::Const { dst: 0, value: 51, next: 88 }, // 87
+        Op::Read { dst: 2, address: 0, next: 89 }, // 88
+        Op::Const { dst: 0, value: 100, next: 90 }, // 89
+        Op::Add { dst: 0, lhs: 0, rhs: 2, next: 91 }, // 90
+        Op::Read { dst: 2, address: 0, next: 92 }, // 91
+        Op::Write { address: 0, value: 1, next: 93 }, // 92
+        Op::Const { dst: 0, value: 12, next: 94 }, // 93
+        Op::Write { address: 0, value: 1, next: 95 }, // 94
+        Op::Const { dst: 0, value: 51, next: 96 }, // 95
+        Op::Read { dst: 1, address: 0, next: 97 }, // 96
+        Op::Const { dst: 0, value: 16, next: 98 }, // 97
+        Op::Write { address: 0, value: 1, next: 99 }, // 98
+        Op::Const { dst: 0, value: 10, next: 100 }, // 99
+        Op::Const { dst: 1, value: 2, next: 101 }, // 100
+        Op::Write { address: 0, value: 1, next: 102 }, // 101
+        Op::Read { dst: 1, address: 0, next: 103 }, // 102
+        Op::Branch { test: 1, nonzero: 102, zero: 104 }, // 103
+        Op::Const { dst: 0, value: 11, next: 105 }, // 104
+        Op::Read { dst: 1, address: 0, next: 106 }, // 105
+        Op::Branch { test: 1, nonzero: 107, zero: 73 }, // 106
+        Op::Const { dst: 0, value: 12, next: 108 }, // 107
+        Op::Read { dst: 1, address: 0, next: 109 }, // 108
+        Op::Const { dst: 0, value: 13, next: 110 }, // 109
+        Op::Write { address: 0, value: 1, next: 111 }, // 110
+        Op::Const { dst: 1, value: 1, next: 112 }, // 111
+        Op::Const { dst: 0, value: 14, next: 113 }, // 112
+        Op::Write { address: 0, value: 1, next: 114 }, // 113
+        Op::Const { dst: 3, value: 0, next: 33 }, // 114
+]
