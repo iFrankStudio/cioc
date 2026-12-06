@@ -114,13 +114,12 @@ fn run(m: &Value, arm: &Value, output: &std::path::Path) -> Value {
             assert_eq!(w.cell(38), Some(0));
             refills.push(json!({"step":paid,"pc":pc}));
         }
-        if [45, 88, 102, 122, 82, 131, 136, 139, 155, 177, 178].contains(&pc) {
-            if matches!(&ev.kind, EventKind::Executed)
-                && ((source == "F6_parent" && pc != 178)
-                    || (source.starts_with("G1_") && pc != 177))
-            {
-                patches.push(json!({"step":paid,"pc":pc}));
-            }
+        if [45, 88, 102, 122, 82, 131, 136, 139, 155, 177, 178].contains(&pc)
+            && matches!(&ev.kind, EventKind::Executed)
+            && ((source == "F6_parent" && pc != 178)
+                || (source.starts_with("G1_") && pc != 177))
+        {
+            patches.push(json!({"step":paid,"pc":pc}));
         }
         serde_json::to_writer(
             &mut trace,

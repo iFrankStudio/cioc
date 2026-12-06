@@ -1308,12 +1308,10 @@ fn world(
                 phase_heldout_paid.push(paid);
             }
         }
-        if e.pc == HALT_PC {
-            if gate == 2 {
-                assert!(w.process(1).unwrap().stopped);
-                assert!(matches!(&e.kind, EventKind::Halted));
-                source_bad_halt = true;
-            }
+        if e.pc == HALT_PC && gate == 2 {
+            assert!(w.process(1).unwrap().stopped);
+            assert!(matches!(&e.kind, EventKind::Halted));
+            source_bad_halt = true;
         }
         emit(
             out,

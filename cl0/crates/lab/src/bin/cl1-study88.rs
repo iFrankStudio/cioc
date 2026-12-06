@@ -319,13 +319,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         let (low, high, eligible, prefork_paired_attempts) =
             first_live_trigger(initial_world(&genotype, 3)?, initial_world(&genotype, 8)?)?;
-        if eligible {
-            if low.process(1).ok_or("eligible actor missing")?.pc != 8
+        if eligible
+            && (low.process(1).ok_or("eligible actor missing")?.pc != 8
                 || high.process(1).ok_or("eligible actor missing")?.pc != 8
-                || prefork_paired_attempts > MAX_PRE_ATTEMPTS
-            {
-                return Err("invalid first live trigger".into());
-            }
+                || prefork_paired_attempts > MAX_PRE_ATTEMPTS)
+        {
+            return Err("invalid first live trigger".into());
         }
         if eligible {
             exposed_seeds += 1;

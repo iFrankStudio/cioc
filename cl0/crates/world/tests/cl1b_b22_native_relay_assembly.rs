@@ -6,6 +6,7 @@
 use cl0_world::{EventKind, Intervention, Op, Origin, Process, World};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(clippy::enum_variant_names)] // Keep registered historical arm names.
 enum Arm {
     BuildTransfer,
     BuildNoTransfer,

@@ -75,7 +75,7 @@ fn g3q_c1_p1_l2_m1_original_pid_paid_coverage_bank_redeployment_three_opcode_exe
         let mut active_writes: Vec<(i64, i64)> = Vec::new();
         let mut meta_fetches: Vec<(i64, i64)> = Vec::new();
         let mut checkpoints: Vec<i64> = Vec::new();
-        let mut output: Option<i64> = None;
+        let output: Option<i64>;
         let mut trace = BufWriter::new(
             File::create(folder.join(format!(
                 "b56_f1d1k_g3q_c1_p1_l2_m1_paid_prefix_{name}.jsonl"

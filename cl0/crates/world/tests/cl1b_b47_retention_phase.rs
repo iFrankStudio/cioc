@@ -350,7 +350,7 @@ fn b48_feedback_semantics_phase_cross_over_prospective_screen() {
                 for (a, r) in rows.iter().enumerate() {
                     assert_eq!(r.arm, ARMS48[a]);
                     assert_eq!(r.seed, seed);
-                    for h in 0..2 {
+                    for (h, row) in totals[block][ph][a].iter_mut().enumerate() {
                         let w = h + 1;
                         for (j, value) in [
                             r.raw_correct[w],
@@ -361,7 +361,7 @@ fn b48_feedback_semantics_phase_cross_over_prospective_screen() {
                         .into_iter()
                         .enumerate()
                         {
-                            totals[block][ph][a][h][j] += value;
+                            row[j] += value;
                         }
                     }
                 }
@@ -387,12 +387,12 @@ fn b48_feedback_semantics_phase_cross_over_prospective_screen() {
     eprintln!("B48_PAIRED {:?}", paired);
     // The test verifies event accounting and prints a falsifiable outcome;
     // no expected-positive conclusion is hardcoded into the assertion.
-    for block in 0..2 {
-        for phase in 0..2 {
-            for arm in 0..5 {
-                for h in 0..2 {
-                    assert!(totals[block][phase][arm][h][2] <= totals[block][phase][arm][h][0]);
-                    assert!(totals[block][phase][arm][h][3] <= totals[block][phase][arm][h][1]);
+    for block in &totals {
+        for phase in block {
+            for arm in phase {
+                for row in arm {
+                    assert!(row[2] <= row[0]);
+                    assert!(row[3] <= row[1]);
                 }
             }
         }
