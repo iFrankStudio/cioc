@@ -1,0 +1,46 @@
+name: CL-1B R24k frozen prefix accounting observer
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24k-prefix-observer.yml'
+      - 'cl1b/analysis/r24k_prefix_observer.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Instrument only the frozen test runner in disposable checkout
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          rustc --version
+          python3 cl1b/analysis/r24k_prefix_observer.py instrument
+          test "$(git diff --name-only)" = 'cl0/crates/world/tests/c39_multislot/r24k.rs'
+          git diff --check
+      - name: Replay four frozen lives without changing actor or world behavior
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24k-prefix"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24k-prefix/native.log"
+          grep -F 'test result: ok. 1 passed; 0 failed' "$RUNNER_TEMP/r24k-prefix/native.log"
+      - name: Independently reconcile all request rows and exact frozen metrics
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24k_prefix_observer.py audit "$RUNNER_TEMP/r24k-prefix/native.log" | tee "$RUNNER_TEMP/r24k-prefix/observer.json"
+          git diff > "$RUNNER_TEMP/r24k-prefix/observer.patch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24k-prefix-observer-${{ github.sha }}
+          path: ${{ runner.temp }}/r24k-prefix/
