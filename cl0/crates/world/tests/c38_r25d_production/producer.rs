@@ -13,7 +13,7 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
     },
     "cheap_cool"=>{
         let mut code=Vec::with_capacity(279);
-        code.extend(include!("cheap_cool_pc_0000_0278.rs"));
+        code.extend(include!("../c38_frozen_shared/cheap_cool_pc_0000_0278_b4294eae.rs"));
         code
     },
     "direct"=>{
@@ -40,12 +40,12 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
     },
     "experience_refresh"=>{
         let mut code=Vec::with_capacity(314);
-        code.extend(include!("experience_refresh_pc_0000_0313.rs"));
+        code.extend(include!("../c38_frozen_shared/experience_refresh_pc_0000_0313_2829a18b.rs"));
         code
     },
     "experience_off"=>{
         let mut code=Vec::with_capacity(281);
-        code.extend(include!("experience_off_pc_0000_0280.rs"));
+        code.extend(include!("../c38_frozen_shared/experience_off_pc_0000_0280_467f1e3e.rs"));
         code
     },
     _=>unreachable!()

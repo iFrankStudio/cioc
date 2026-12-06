@@ -6,6 +6,7 @@ on:
       - '.github/workflows/cl1b-c38-r13-affine-reidentification.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r13_native_affine_reidentification.rs'
       - 'cl0/crates/world/tests/c38_r13_affine_reidentification/**'
+      - 'cl0/crates/world/tests/c38_frozen_shared/layer_budget_pc_0000_0232_e2175766.rs'
       - 'cl0/crates/world/tests/c38_frozen_shared/refit_cheap_pc_0000_0181_fb9146d6.rs'
       - 'cl0/crates/world/tests/c38_frozen_shared/direct_pc_0000_0038_4ca66a02.rs'
       - 'cl0/crates/world/tests/c38_frozen_shared/memo_pc_0000_0086_bdb901ef.rs'

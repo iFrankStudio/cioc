@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r21l-interrupted-audit.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r21l_native_interrupted_audit.rs'
+      - 'cl0/crates/world/tests/c39_r21l_interrupted_audit/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0900_1349.rs'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/common.rs'
   workflow_dispatch:
 permissions:
   contents: read

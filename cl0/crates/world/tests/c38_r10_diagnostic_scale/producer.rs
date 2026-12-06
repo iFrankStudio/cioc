@@ -73,7 +73,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "diagnose_each"=>{
         let mut code=Vec::with_capacity(163);
-        code.extend(include!("diagnose_each_pc_0000_0162.rs"));
+        code.extend(include!("../c38_frozen_shared/diagnose_each_pc_0000_0162_484980ca.rs"));
         code
     },
     _=>unreachable!()

@@ -18,7 +18,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "layer_budget"=>{
         let mut code=Vec::with_capacity(233);
-        code.extend(include!("layer_budget_pc_0000_0232.rs"));
+        code.extend(include!("../c38_frozen_shared/layer_budget_pc_0000_0232_e2175766.rs"));
         code
     },
     "refit_trigger"=>{
