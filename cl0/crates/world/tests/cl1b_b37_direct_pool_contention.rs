@@ -53,8 +53,11 @@ fn classify(c: Composition) -> (Vec<(u64, Vec<Op>)>, Vec<u64>) {
 }
 #[derive(Debug)]
 struct Outcome {
+    #[allow(dead_code)] // Historical Debug evidence field.
     group: Composition,
+    #[allow(dead_code)] // Historical Debug evidence field.
     supply: Vec<u64>,
+    #[allow(dead_code)] // Historical Debug evidence field.
     direct: bool,
     steps: usize,
     productive: usize,

@@ -511,10 +511,14 @@ fn expected(mask: u32, n: i64, seed: i64, amount: i64) -> i64 {
 struct Row {
     steps: u64,
     peak: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     attempts: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     edits: usize,
     correct: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     changed: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     credit: u64,
 }
 fn trial(mode: &str, masks: &[u32], n: i64, cap: usize) -> Option<Row> {
@@ -676,7 +680,7 @@ fn c38_r5_persistent_specialization() {
         (
             "return",
             (0..16)
-                .map(|i| if i < 6 || i >= 10 { 5 } else { 10 })
+                .map(|i| if !(6..10).contains(&i) { 5 } else { 10 })
                 .collect(),
         ),
     ];

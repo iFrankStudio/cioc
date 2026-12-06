@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 16: targeted B52/B56 and C38 historical lint cleanup.
+# Round 17: confirmed acceptance-audit and historical report lint cleanup.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

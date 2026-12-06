@@ -17,6 +17,7 @@ enum Arm {
 
 #[derive(Debug)]
 struct Observation {
+    #[allow(dead_code)] // Historical Debug evidence field.
     arm: Arm,
     train: i64,
     holdout: i64,
@@ -27,6 +28,7 @@ struct Observation {
     external_spoofs: usize,
     diagnostic_writes: usize,
     train_correct: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     train_wrong: usize,
     holdout_correct: usize,
     holdout_wrong: usize,
@@ -244,8 +246,8 @@ fn b43_forged_output_before_native_read_causes_false_acceptance_and_failed_reten
             assert!(forged.holdout_wrong > 0);
             if train != -1 {
                 assert!(natural.holdout_correct > 0);
-                assert_eq!(
-                    forged.wrong_accept, true,
+                assert!(
+                    forged.wrong_accept,
                     "external data spoof creates a false confidence verdict in CIL"
                 );
             }

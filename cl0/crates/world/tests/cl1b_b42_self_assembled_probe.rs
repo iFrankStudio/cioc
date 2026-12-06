@@ -261,11 +261,14 @@ pub(crate) fn founder(arm: Arm) -> Vec<Op> {
 
 #[derive(Debug)]
 struct Outcome {
+    #[allow(dead_code)] // Historical Debug evidence field.
     arm: Arm,
     train: i64,
     holdout: i64,
     probe: Option<i64>,
+    #[allow(dead_code)] // Historical Debug evidence field.
     diagnostic_correct: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     diagnostic_wrong: usize,
     train_correct: usize,
     train_wrong: usize,
@@ -276,6 +279,7 @@ struct Outcome {
     restored: bool,
     code_nodes: usize,
     final_edge: usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
     cloned_writer_next: Option<usize>,
     clone_events: usize,
     route_edits: usize,
