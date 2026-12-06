@@ -1337,7 +1337,7 @@ fn one_world(
     assert!(w.process(2).is_none());
     assert_eq!(w.cell(31), Some(2));
     assert_eq!(paid_at_heldout.len(), 2);
-    assert!(meta_fetches.len() >= 4 && meta_fetches.len() % 2 == 0);
+    assert!(meta_fetches.len() >= 4 && meta_fetches.len().is_multiple_of(2));
     assert_eq!(meta_checkpoints.len(), meta_fetches.len());
     assert_eq!(meta_programs.len() * 2, meta_fetches.len());
     assert_eq!(task_fetches, real_services.len() * 2);

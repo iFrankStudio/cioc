@@ -394,8 +394,8 @@ fn native_step(out: &mut BufWriter<File>, w: &mut World, id: usize, paid: &mut u
     e.kind
 }
 fn task(seed_idx: usize, stage: usize) -> (i64, i64) {
-    let old = if seed_idx % 2 == 0 { (1, -2) } else { (-1, -3) };
-    let shifted = if seed_idx % 2 == 0 { (-1, 3) } else { (1, 2) };
+    let old = if seed_idx.is_multiple_of(2) { (1, -2) } else { (-1, -3) };
+    let shifted = if seed_idx.is_multiple_of(2) { (-1, 3) } else { (1, 2) };
     if stage == 1 {
         shifted
     } else {
@@ -537,7 +537,7 @@ fn run_case(out: &mut BufWriter<File>, id: usize, seed: i64, arm: Arm) -> Value 
                 || (after == 120 && matches!(arm, Arm::StaticEvery))
                 || (after == 110 && matches!(arm, Arm::StaticFourth)) =>
             {
-                assert!(training && train_count >= 2 && train_count % 2 == 0);
+                assert!(training && train_count >= 2 && train_count.is_multiple_of(2));
                 training = false;
                 initial_accept_step = Some(paid);
                 chosen = Some((w.cell(22).unwrap(), w.cell(21).unwrap()));

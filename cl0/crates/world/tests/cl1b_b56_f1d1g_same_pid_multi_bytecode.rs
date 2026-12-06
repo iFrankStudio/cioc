@@ -550,7 +550,7 @@ fn run_case(
         if e.pc == FETCH_OPCODE_PC {
             let virtual_pc = w.cell(50).unwrap();
             let key = 51 + virtual_pc;
-            assert!(virtual_pc >= 0 && virtual_pc <= 3);
+            assert!((0..=3).contains(&virtual_pc));
             let expected = w.cell(key).unwrap();
             assert!(matches!(e.kind,EventKind::CellRead{key:k,value:v}
                 if k==key&&v==expected));

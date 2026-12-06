@@ -199,7 +199,7 @@ fn trial(arm: Arm, id: usize, out: &mut BufWriter<File>) -> serde_json::Value {
                     _ => i64::from(good),
                 };
                 external(out, &mut w, id, 20, feedback, "post_output_feedback");
-                input = if writes % 2 == 0 { 5 } else { -3 };
+                input = if writes.is_multiple_of(2) { 5 } else { -3 };
                 external(out, &mut w, id, 7, input, "next_training_or_service_input");
             }
             EventKind::CellRead { key: 20, .. } => feedback_reads += 1,

@@ -814,7 +814,7 @@ fn c38_r6_compact_affine() {
         (
             "return",
             (0..16)
-                .map(|i| if i < 6 || i >= 10 { 5 } else { 10 })
+                .map(|i| if !(6..10).contains(&i) { 5 } else { 10 })
                 .collect(),
         ),
     ];

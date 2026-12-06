@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 21: preserve standalone historical evidence metadata and trial signatures.
+# Round 22: equivalent arithmetic checks; independently reproduce Study137 on frozen baseline.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -135,3 +135,27 @@ jobs:
           grep -F 'called `Option::unwrap()` on a `None` value' /tmp/c14-baseline.log
           grep -F 'test c14_original_274_native_paid_success_code_record_and_physical_restore ... FAILED' /tmp/c14-baseline.log
           echo 'Reproduced exact known negative on frozen baseline; not a positive C14 result.'
+
+  baseline-study137:
+    if: github.ref == 'refs/heads/cl1b-refactor-format-candidate-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed9e1599045a286e6c11e1848db967d753d52c42
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Reproduce Study137 original preregistered feasibility gate
+        working-directory: cl0
+        run: |
+          test "$(git rev-parse HEAD)" = ed9e1599045a286e6c11e1848db967d753d52c42
+          set +e
+          cargo test --locked -p cl0-world --test study137_phase_crossover_active_vs_dormant_neutral -- --nocapture > /tmp/study137-baseline.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/study137-baseline.log
+          test "$status" -eq 101
+          grep -F 'Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs' /tmp/study137-baseline.log
+          grep -F 'complete_4cell_matched_native_genotypes=[] all4_strict_negative=0 all4_strict_positive=0 all4_strict_zero=0 original_mixed_signs=0 eligible_dependent_source_phase_comparisons=22' /tmp/study137-baseline.log
+          echo 'Exact historical Study137 feasibility failure reproduced; not a positive result.'

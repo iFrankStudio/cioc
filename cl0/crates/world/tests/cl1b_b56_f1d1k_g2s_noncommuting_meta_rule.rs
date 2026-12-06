@@ -1434,7 +1434,7 @@ fn world(
         assert_eq!(w.cell(31), Some(2), "both hidden task phases must complete");
         assert_eq!(phase_results.len(), 2);
         assert_eq!(phase_heldout_paid.len(), 2);
-        assert!(meta_fetch.len() >= 6 && meta_fetch.len() % 3 == 0);
+        assert!(meta_fetch.len() >= 6 && meta_fetch.len().is_multiple_of(3));
         assert_eq!(meta_checkpoints, meta_fetch.len());
         assert_eq!(meta_programs.len() * 3, meta_fetch.len());
         assert_eq!(task_fetch_count, service_outputs.len() * 2);

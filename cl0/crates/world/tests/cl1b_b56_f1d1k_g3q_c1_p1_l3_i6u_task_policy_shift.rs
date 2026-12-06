@@ -111,7 +111,7 @@ fn run(
         let p = native.process(1).unwrap();
         if [150, 162, 168, 174, 178].contains(&ev.pc) {
             let test = match &founder[ev.pc] {
-                Op::Branch { test, .. } => *test as usize,
+                Op::Branch { test, .. } => *test,
                 other => panic!("native actor decision was not original paid Branch: {other:?}"),
             };
             let on = p.registers[test];
