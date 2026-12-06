@@ -11,3 +11,7 @@ To add a dedicated campaign: register its integration target and owner in the TS
 ## Focused execution modules
 
 `run-focused.sh` runs from `cl0/` and retains the original selection, failure accumulator and log order. It sources `focused-run-native.sh`, `focused-replay-g3q.sh`, and `focused-replay-policy.sh` in the same Bash process so the selected targets and failure count remain shared. `run-observers.sh` reads `focused-observers.txt` in original order and still requires all 63 observations. Evidence publication remains inline in the write-permission job, including its original isolated-branch behavior.
+
+## Frozen fixture dependency audit
+
+The lightweight routing job recursively follows literal Rust `include!` paths for modular C38 and C39-R21f/g/h/j/k/l dedicated targets. It rejects missing files, include cycles, paths outside the integration-test tree, direct cross-study imports, and missing exact or directory-recursive push triggers. Nested fixture changes trigger routing without requiring the historical focused campaign; each affected dedicated workflow remains responsible for actual native evidence. Monolithic and other historical experiments are outside this additional audit's scope.

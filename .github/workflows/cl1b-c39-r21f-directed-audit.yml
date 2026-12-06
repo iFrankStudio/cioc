@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r21f-directed-audit.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r21f_native_directed_audit.rs'
+      - 'cl0/crates/world/tests/c39_r21f_directed_audit/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0900_1349.rs'
   workflow_dispatch:
 permissions:
   contents: read

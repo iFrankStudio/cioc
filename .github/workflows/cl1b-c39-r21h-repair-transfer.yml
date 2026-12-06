@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r21h-repair-transfer.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r21h_native_repair_transfer.rs'
+      - 'cl0/crates/world/tests/c39_r21h_repair_transfer/**'
+      - 'cl0/crates/world/tests/c39_r21gh_shared/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0450_0899.rs'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0900_1349.rs'
   workflow_dispatch:
 permissions:
   contents: read

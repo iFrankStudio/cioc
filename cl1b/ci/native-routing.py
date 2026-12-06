@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 import re
 import subprocess
+from frozen_fixture_audit import audit_frozen_fixtures
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -48,6 +49,7 @@ def audit():
     focused = read_names("focused-native-targets.txt")
     legacy = read_names("legacy-dedicated-native-targets.txt")
     owners = read_owners()
+    audit_frozen_fixtures(ROOT, TESTS, owners)
     dedicated = legacy | set(owners)
     if focused & dedicated or legacy & set(owners):
         raise ValueError("Native target has overlapping ownership")

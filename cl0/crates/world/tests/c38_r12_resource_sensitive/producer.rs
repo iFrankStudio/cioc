@@ -23,7 +23,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "layer_majority"=>{
         let mut code=Vec::with_capacity(199);
-        code.extend(include!("layer_majority_pc_0000_0198.rs"));
+        code.extend(include!("../c38_frozen_shared/layer_majority_pc_0000_0198_9636cd65.rs"));
         code
     },
     "layer_fast"=>{
