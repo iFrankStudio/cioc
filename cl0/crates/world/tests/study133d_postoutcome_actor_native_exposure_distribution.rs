@@ -216,6 +216,7 @@ fn splitmix64(state: &mut u64) -> u64 {
 #[derive(Clone, Debug)]
 struct Born132 {
     parent: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     root: u64,
     depth: usize,
     code: Vec<Op>,
