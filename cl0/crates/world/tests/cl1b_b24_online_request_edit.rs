@@ -55,6 +55,7 @@ fn founder(initial: i64) -> Vec<Op> {
 
 #[derive(Debug)]
 struct Trial {
+    #[expect(dead_code, reason = "retained in frozen Debug evidence")]
     arm: Arm,
     schedule: Vec<u64>,
     service_writes: usize,
@@ -65,6 +66,7 @@ struct Trial {
     literal: i64,
     final_pool: u64,
     final_local: u64,
+    #[expect(dead_code, reason = "retained in frozen Debug evidence")]
     charged_attempts: usize,
 }
 
@@ -174,8 +176,8 @@ fn test_case(arm: Arm, schedule: &[u64]) -> Trial {
         w.total_compute_inventory(),
         Some(29 + schedule.iter().sum::<u64>() - attempts as u64)
     );
-    assert_eq!(w.process(2).is_none(), true);
-    assert_eq!(w.occupied_units() <= 128, true);
+    assert!(w.process(2).is_none());
+    assert!(w.occupied_units() <= 128);
     assert!(w.events().iter().all(|e| !matches!(
         e.kind,
         EventKind::Trapped(_) | EventKind::Halted | EventKind::GraphLaunched { .. }
