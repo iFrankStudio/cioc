@@ -116,8 +116,7 @@ fn run(m: &Value, arm: &Value, output: &std::path::Path) -> Value {
         }
         if [45, 88, 102, 122, 82, 131, 136, 139, 155, 177, 178].contains(&pc)
             && matches!(&ev.kind, EventKind::Executed)
-            && ((source == "F6_parent" && pc != 178)
-                || (source.starts_with("G1_") && pc != 177))
+            && ((source == "F6_parent" && pc != 178) || (source.starts_with("G1_") && pc != 177))
         {
             patches.push(json!({"step":paid,"pc":pc}));
         }

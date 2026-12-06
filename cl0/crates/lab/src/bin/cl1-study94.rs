@@ -267,10 +267,7 @@ fn directly_functional_writer_site(
 
 type LiveTrigger = (World, World, Option<(usize, usize, usize, i64)>, usize);
 
-fn first_live_trigger(
-    mut low: World,
-    mut high: World,
-) -> Result<LiveTrigger, Box<dyn Error>> {
+fn first_live_trigger(mut low: World, mut high: World) -> Result<LiveTrigger, Box<dyn Error>> {
     for attempted_pair in 0..MAX_PRE_ATTEMPTS {
         if attempted_pair > 0 && attempted_pair.is_multiple_of(QUOTA) {
             for world in [&mut low, &mut high] {
