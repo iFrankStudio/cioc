@@ -13,15 +13,15 @@ const frozenBuffer=load('../studies/B56-F1d1k-G1-frozen-exact-178-node-source-v1
 const protocolBuffer=load('../studies/B56-F1d1k-G1-exact-two-level-meta-bytecode-and-160-world-controls-preregistration.md');
 const spec=JSON.parse(frozenBuffer.toString('utf8'));
 const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-const slice=native.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone,Debug,PartialEq,Eq)]')[0];
+const slice=native.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone,\s*Debug,\s*PartialEq,\s*Eq\)\]/)[0];
 assert.ok(slice?.includes('vec!['),'Rust CIL source literal cannot be parsed');
-const matches=[...slice.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const matches=[...slice.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(matches.length,178,'wrong number of original paid CIL source nodes');
 const op=(name,fields={})=>name==='Halt'?'Halt':{[name]:fields};
 const code=matches.map((m,i)=>{
  assert.equal(Number(m[3]),i,'Rust founder PC comments no longer frozen');
  return op(m[1],Object.fromEntries(
-  [...(m[2]??'').matchAll(/(\w+):(-?\d+)/g)].map(x=>[x[1],Number(x[2])])
+  [...(m[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)].map(x=>[x[1],Number(x[2])])
  ));
 });
 assert.deepEqual(code,spec.code.map(({kind,...args})=>op(kind,args)),

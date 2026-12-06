@@ -14,14 +14,14 @@ const frozenBytes=load('../studies/B56-F1d1j-frozen-exact-177-node-source-v1.jso
 const frozen=JSON.parse(frozenBytes);
 const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const originalNative=fs.readFileSync('cl1b-ci-evidence/b56_f1d1j_native_paid_mutation_rule_memory.jsonl','utf8').trimEnd().split(/\r?\n/);
-const sourceSegment=native.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone,Debug,Eq,PartialEq)]')[0];
+const sourceSegment=native.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone,\s*Debug,\s*Eq,\s*PartialEq\)\]/)[0];
 assert.ok(sourceSegment?.includes('vec!['),'native Rust CIL graph literal missing');
-const rows=[...sourceSegment.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const rows=[...sourceSegment.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(rows.length,177,'unexpected original paid CIL source length');
 const op=(name,fields={})=>name==='Halt'?'Halt':{[name]:fields};
 const code=rows.map((m,i)=>{
  assert.equal(Number(m[3]),i,'source native PC numbering mismatch');
- const fields=Object.fromEntries([...(m[2]??'').matchAll(/(\w+):(-?\d+)/g)]
+ const fields=Object.fromEntries([...(m[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  return op(m[1],fields);
 });

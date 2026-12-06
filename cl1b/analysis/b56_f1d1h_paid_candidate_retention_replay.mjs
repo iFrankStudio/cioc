@@ -14,14 +14,14 @@ const frozen=load('../studies/B56-F1d1h-frozen-exact-CIL-source-v1.json');
 const prereg=load('../studies/B56-F1d1h-frozen-exact-source-and-36-world-controls-v1.md');
 const declared=JSON.parse(frozen.toString());
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
-const core=native.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone)]')[0];
+const core=native.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone\)\]/)[0];
 assert.ok(core?.includes('vec!['),'source extraction failed: native source drift');
-const rows=[...core.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const rows=[...core.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(rows.length,166,'frozen native CIL node count drift');
 const op=(name,fields={})=>name==='Halt'?'Halt':{[name]:fields};
 const code=rows.map((m,index)=>{
  assert.equal(Number(m[3]),index,'Rust literal PC labels drifted '+index);
- const attrs=Object.fromEntries([...(m[2]??'').matchAll(/(\w+):(-?\d+)/g)]
+ const attrs=Object.fromEntries([...(m[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
      .map(v=>[v[1],Number(v[2])]));
  return op(m[1],attrs);
 });

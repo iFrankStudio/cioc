@@ -13,14 +13,14 @@ const frozenBuf=load('../studies/B56-F1d1k-G2S-frozen-exact-177-node-source-v1.j
 const protocolBuf=load('../studies/B56-F1d1k-G2S-native-180-world-and-noncommuting-RESET-preregistration.md');
 const frozen=JSON.parse(frozenBuf);
 const SHA=b=>crypto.createHash('sha256').update(b).digest('hex');
-const snippet=rust.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone,Debug,Eq,PartialEq)]')[0];
+const snippet=rust.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone,\s*Debug,\s*Eq,\s*PartialEq\)\]/)[0];
 assert.ok(snippet?.includes('vec!['),'source-native founder literal not found');
-const m=[...snippet.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const m=[...snippet.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(m.length,177,'original CIL source 177-node freeze mismatch');
 const wrap=(name,data={})=>name==='Halt'?'Halt':{[name]:data};
 const code=m.map((row,i)=>{
  assert.equal(Number(row[3]),i,'actual native Rust source-PC comment divergence');
- const args=Object.fromEntries([...(row[2]??'').matchAll(/(\w+):(-?\d+)/g)]
+ const args=Object.fromEntries([...(row[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  return wrap(row[1],args);
 });

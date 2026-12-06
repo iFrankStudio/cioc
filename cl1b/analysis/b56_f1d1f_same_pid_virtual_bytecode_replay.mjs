@@ -10,14 +10,14 @@ import {isDeepStrictEqual} from 'node:util';
 const source=fs.readFileSync(new URL('../../cl0/crates/world/tests/cl1b_b56_f1d1f_same_pid_virtual_bytecode.rs',import.meta.url),'utf8');
 const manifest=fs.readFileSync(new URL('../studies/B56-F1d1f-paid-same-PID-data-bytecode-feedback-switch-manifest-v1.md',import.meta.url));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-const maker=source.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone)]')[0];
+const maker=source.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone\)\]/)[0];
 assert.ok(maker&&maker.includes('vec!['),'founder exact source extraction unavailable');
-const matches=[...maker.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/\s*(\d+)/g)];
+const matches=[...maker.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/\s*(\d+)/g)];
 assert.equal(matches.length,34,'frozen F1d1f source node count');
 function op(kind,attrs={}){return kind==='Halt'?'Halt':{[kind]:attrs}}
 const code=matches.map((m,i)=>{
  assert.equal(Number(m[3]),i,'Rust source comments / PCs not contiguous');
- const attrs=Object.fromEntries([...((m[2]||'').matchAll(/(\w+):(-?\d+)/g))]
+ const attrs=Object.fromEntries([...((m[2]||'').matchAll(/(\w+)\s*:\s*(-?\d+)/g))]
   .map(x=>[x[1],Number(x[2])]));
  return op(m[1],attrs);
 });

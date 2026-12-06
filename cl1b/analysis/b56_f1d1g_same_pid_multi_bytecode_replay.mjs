@@ -12,14 +12,14 @@ const nativeSource=fs.readFileSync(new URL(
 const manifest=fs.readFileSync(new URL(
  '../studies/B56-F1d1g-multi-op-bytecode-exact-layout-and-edit-suppression-v1.md',import.meta.url));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-const maker=nativeSource.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone)]')[0];
+const maker=nativeSource.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone\)\]/)[0];
 assert.ok(maker?.includes('vec!['),'original Rust CIL source changed unexpectedly');
-const sourceNodes=[...maker.matchAll(/Op::(\w+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const sourceNodes=[...maker.matchAll(/Op::(\w+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(sourceNodes.length,77,'expected original 77-node native script');
 const op=(kind,props={})=>kind==='Halt'?'Halt':{[kind]:props};
 const code=sourceNodes.map((m,i)=>{
  assert.equal(Number(m[3]),i,'source numbering drift: '+i);
- const args=Object.fromEntries([...(m[2]||'').matchAll(/(\w+):(-?\d+)/g)]
+ const args=Object.fromEntries([...(m[2]||'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  assert.ok(m[1]==='Halt'||Object.hasOwn(args,'next')||m[1]==='Branch',
   'malformed CIL source node '+i);
