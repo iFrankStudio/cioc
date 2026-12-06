@@ -624,8 +624,7 @@ fn rate_delta_parts(r: &Results137) -> Option<(i128, i128)> {
     let hc = r.k240_mutant_native_functional_children as i128;
     Some((hc * ap - ac * hp, hp * ap))
 }
-#[test]
-fn native_39_node_active_mutation_vs_true_dormant_neutral_whole_code_allele_controls() {
+fn run_original_phase_crossover(require_frozen_negative: bool) {
     let mut results = BTreeMap::new();
     let mut genotypes = BTreeSet::new();
     for seed in 8_000_000_u64..8_000_032 {
@@ -755,9 +754,30 @@ fn native_39_node_active_mutation_vs_true_dormant_neutral_whole_code_allele_cont
     }
     println!("Study137 ORIGINAL PHASE_CROSSOVER COMPLETE: independent_original_seed_labels=32 dependent_original_worlds=512 complete_4cell_matched_native_genotypes={four_cell_seed_labels:?} all4_strict_negative={} all4_strict_positive={} all4_strict_zero={} original_mixed_signs={} eligible_dependent_source_phase_comparisons={paired_source_phase_cells} [HUMAN_ASSIGNED_ACTIVE_NEUTRAL_NOT_CAUSAL_SELECTION]",
   sign_consistent[0],sign_consistent[1],sign_consistent[2],sign_consistent[3]);
+    if require_frozen_negative {
+        assert_eq!(results.len(), 512);
+        assert_eq!(paired_source_phase_cells, 22);
+        assert_eq!(sign_consistent, [0; 4]);
+        assert!(four_cell_seed_labels.is_empty());
+    }
     assert!(!four_cell_seed_labels.is_empty(),
     "Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs");
     println!("Study137 ORIGINAL COMPLETE: new_original_seed_labels=32 distinct_site_target_pairs={} original_native_source_phase_arm_ablation_worlds=512 all_active_and_true_dormant_neutral_age240_matched_both_sources_phase0_seed_labels={original_valid_seed_labels:?} eligible_active_vs_dormant_neutral_allele_K240_rate_comparisons={eligible_arms} active_MINUS_neutral_mutation_reproduction_rate_lower={} higher={} tied={} [SCRIPTED_NULL_NOT_SPONTANEOUS_SELECTION]",genotypes.len(),comparison_signs[0],comparison_signs[1],comparison_signs[2]);
     assert!(!original_valid_seed_labels.is_empty(),
   "frozen Study137 new-site genuine dormant-neutral versus active same-parent K240 functional sibling comparability gate FAILED");
+}
+
+// Historical positive feasibility gate remains directly runnable and failing.
+#[test]
+#[ignore = "Study137 historical feasibility rejection; see original run 43681944798"]
+fn native_39_node_active_mutation_vs_true_dormant_neutral_whole_code_allele_controls() {
+    run_original_phase_crossover(false);
+}
+
+// Reproduce all frozen worlds and exact negative metrics, then require the
+// original feasibility gate to fail. A different panic or success is failure.
+#[test]
+#[should_panic(expected = "Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs")]
+fn study137_historical_four_cell_feasibility_rejection() {
+    run_original_phase_crossover(true);
 }
