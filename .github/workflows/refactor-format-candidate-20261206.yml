@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 7: B45-B50 exact source token contracts.
+# Round 8: B51b/B51c common replay source extraction.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

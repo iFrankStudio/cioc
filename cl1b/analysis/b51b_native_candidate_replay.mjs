@@ -7,7 +7,7 @@ const source=new URL('../../cl0/crates/world/tests/cl1b_b51b_native_candidate_co
 const rust=fs.readFileSync(source,'utf8');
 const path='cl1b-ci-evidence/b51b_native_steps.jsonl';
 if(!fs.existsSync(path))throw Error('B51b missing native same-CI trace; fail closed');
-const raw=rust.match(/fn founder\(\)->Vec<Op>\{[\s\S]*?\bvec!\[([\s\S]*?)\n    \]/)?.[1];
+const raw=rust.match(/fn founder\(\)\s*->\s*Vec<Op>\s*\{[\s\S]*?\bvec!\[([\s\S]*?)\n    \]/)?.[1];
 if(!raw)throw Error('B51b cannot parse actual CIL Rust founder source');
 const parse=s=>[...s.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}|Op::Halt\b/g)].map(m=>{
   const op={kind:m[1]??'Halt'};
