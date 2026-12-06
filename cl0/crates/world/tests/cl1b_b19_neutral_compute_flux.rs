@@ -14,15 +14,35 @@ enum Arm {
 
 fn founder(draw: bool) -> Vec<Op> {
     vec![
-        Op::Const { dst: 0, value: 4, next: 1 },
+        Op::Const {
+            dst: 0,
+            value: 4,
+            next: 1,
+        },
         if draw {
             Op::DrawCompute { amount: 0, next: 2 }
         } else {
-            Op::Const { dst: 1, value: 0, next: 2 }
+            Op::Const {
+                dst: 1,
+                value: 0,
+                next: 2,
+            }
         },
-        Op::Const { dst: 2, value: 9, next: 3 },
-        Op::Const { dst: 3, value: 1, next: 4 },
-        Op::Write { address: 2, value: 3, next: 1 },
+        Op::Const {
+            dst: 2,
+            value: 9,
+            next: 3,
+        },
+        Op::Const {
+            dst: 3,
+            value: 1,
+            next: 4,
+        },
+        Op::Write {
+            address: 2,
+            value: 3,
+            next: 1,
+        },
     ]
 }
 
@@ -32,7 +52,9 @@ fn native_attempts_until_blocked(w: &mut World) -> usize {
     let mut n = 0_usize;
     loop {
         assert!(n < 100, "bounded packet must not supply unlimited attempts");
-        let before = w.total_compute_inventory().expect("bounded native inventory");
+        let before = w
+            .total_compute_inventory()
+            .expect("bounded native inventory");
         let events_before = w.events().len();
         if !w.step() {
             assert_eq!(before, w.total_compute_inventory().unwrap());
@@ -40,7 +62,9 @@ fn native_attempts_until_blocked(w: &mut World) -> usize {
             break;
         }
         n += 1;
-        let after = w.total_compute_inventory().expect("bounded native inventory");
+        let after = w
+            .total_compute_inventory()
+            .expect("bounded native inventory");
         assert_eq!(before - after, 1, "every native attempt costs one unit");
         assert_eq!(w.events().len(), events_before + 1);
         let event = w.events().last().unwrap();
@@ -76,8 +100,7 @@ fn b19_identity_neutral_pulses_support_cil_draw_but_never_mint_native_compute() 
         Arm::NoInflux,
     ] {
         let can_draw = !matches!(arm, Arm::NoDrawOpcode);
-        let mut world = World::with_strict_capacity(16, 64, 128)
-            .with_recoverable_draw_shortage();
+        let mut world = World::with_strict_capacity(16, 64, 128).with_recoverable_draw_shortage();
         if !matches!(arm, Arm::DrawNotPoolPaid) {
             world = world.with_pool_paid_draw();
         }
@@ -104,37 +127,56 @@ fn b19_identity_neutral_pulses_support_cil_draw_but_never_mint_native_compute() 
             post_packet_attempts += attempts;
             match arm {
                 Arm::RenewableAccess => {
-                    assert_eq!(attempts, 5, "each 5-credit environmental input funds five charged actions");
+                    assert_eq!(
+                        attempts, 5,
+                        "each 5-credit environmental input funds five charged actions"
+                    );
                     assert_eq!(world.process(1).unwrap().pc, 1);
                     assert_eq!(world.process(1).unwrap().credits, 0);
                     assert_eq!(world.available_compute_pool(), 0);
                 }
                 Arm::SubthresholdThenCrossing => {
                     assert_eq!(attempts, if index == 0 { 0 } else { 5 });
-                    assert_eq!(world.available_compute_pool(), if index == 0 { 4 } else { 0 });
+                    assert_eq!(
+                        world.available_compute_pool(),
+                        if index == 0 { 4 } else { 0 }
+                    );
                 }
                 Arm::NoDrawOpcode | Arm::DrawNotPoolPaid => {
-                    assert_eq!(attempts, 0, "{arm:?}: pool availability alone cannot pay arbitrary opcodes");
+                    assert_eq!(
+                        attempts, 0,
+                        "{arm:?}: pool availability alone cannot pay arbitrary opcodes"
+                    );
                 }
                 Arm::NoInflux => unreachable!(),
             }
         }
 
-        let writes = world.events().iter().filter(|event| {
-            event.origin == Origin::Internal(1)
-                && event.pc == 4
-                && matches!(event.kind, EventKind::CellWritten { key: 9, value: 1 })
-        }).count();
-        let pool_paid_draws = world.events().iter().filter(|event| {
-            event.origin == Origin::Internal(1)
-                && event.pc == 1
-                && event.pool_paid_attempt
-        }).count();
-        let deferred_draws = world.events().iter().filter(|event| {
-            event.origin == Origin::Internal(1)
-                && event.pc == 1
-                && matches!(event.kind, EventKind::DrawDeferred { .. })
-        }).count();
+        let writes = world
+            .events()
+            .iter()
+            .filter(|event| {
+                event.origin == Origin::Internal(1)
+                    && event.pc == 4
+                    && matches!(event.kind, EventKind::CellWritten { key: 9, value: 1 })
+            })
+            .count();
+        let pool_paid_draws = world
+            .events()
+            .iter()
+            .filter(|event| {
+                event.origin == Origin::Internal(1) && event.pc == 1 && event.pool_paid_attempt
+            })
+            .count();
+        let deferred_draws = world
+            .events()
+            .iter()
+            .filter(|event| {
+                event.origin == Origin::Internal(1)
+                    && event.pc == 1
+                    && matches!(event.kind, EventKind::DrawDeferred { .. })
+            })
+            .count();
 
         let (expected_writes, expected_draws, expected_attempts, expected_pool) = match arm {
             Arm::RenewableAccess => (6, 6, 30, 0),
@@ -153,7 +195,11 @@ fn b19_identity_neutral_pulses_support_cil_draw_but_never_mint_native_compute() 
         assert!(world.occupied_units() <= 128);
         assert!(deferred_draws >= usize::from(can_draw));
         assert_eq!(
-            world.events().iter().filter(|e| e.origin == Origin::External).count(),
+            world
+                .events()
+                .iter()
+                .filter(|e| e.origin == Origin::External)
+                .count(),
             1 + packets.len(),
             "one externally loaded founder, then only identity-neutral world-pool pulses"
         );

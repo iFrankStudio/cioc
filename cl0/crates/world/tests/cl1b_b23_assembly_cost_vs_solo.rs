@@ -16,18 +16,37 @@ enum Arm {
 
 fn solo(request: i64) -> Vec<Op> {
     vec![
-        Op::Const { dst: 0, value: request, next: 1 },
+        Op::Const {
+            dst: 0,
+            value: request,
+            next: 1,
+        },
         Op::DrawCompute { amount: 0, next: 2 },
-        Op::Const { dst: 2, value: 9, next: 3 },
-        Op::Const { dst: 3, value: 1, next: 4 },
-        Op::Write { address: 2, value: 3, next: 1 },
+        Op::Const {
+            dst: 2,
+            value: 9,
+            next: 3,
+        },
+        Op::Const {
+            dst: 3,
+            value: 1,
+            next: 4,
+        },
+        Op::Write {
+            address: 2,
+            value: 3,
+            next: 1,
+        },
     ]
 }
 
 fn blocked(w: &mut World) -> usize {
     let mut count = 0_usize;
     loop {
-        assert!(count < 100, "no world may execute indefinitely on a bounded packet");
+        assert!(
+            count < 100,
+            "no world may execute indefinitely on a bounded packet"
+        );
         let before = w.total_compute_inventory().unwrap();
         let events = w.events().len();
         if !w.step() {
@@ -38,17 +57,27 @@ fn blocked(w: &mut World) -> usize {
         count += 1;
         assert_eq!(w.total_compute_inventory(), Some(before - 1));
         assert_eq!(w.events().len(), events + 1);
-        assert!(matches!(w.events().last().unwrap().origin,
-            Origin::Internal(1) | Origin::Internal(2)));
+        assert!(matches!(
+            w.events().last().unwrap().origin,
+            Origin::Internal(1) | Origin::Internal(2)
+        ));
     }
     count
 }
 
 fn service_count(w: &World) -> usize {
-    w.events().iter().filter(|e| matches!(
-        (&e.origin, &e.kind),
-        (Origin::Internal(1), EventKind::CellWritten { key: 9, value: 1 })
-    )).count()
+    w.events()
+        .iter()
+        .filter(|e| {
+            matches!(
+                (&e.origin, &e.kind),
+                (
+                    Origin::Internal(1),
+                    EventKind::CellWritten { key: 9, value: 1 }
+                )
+            )
+        })
+        .count()
 }
 
 #[derive(Debug)]
@@ -81,7 +110,11 @@ fn observe(arm: Arm, schedule: [u64; 2]) -> Observation {
 
     let bootstrap_attempts = blocked(&mut w);
     assert_eq!(bootstrap_attempts, 29);
-    assert_eq!(service_count(&w), 0, "no credited service before energy influx");
+    assert_eq!(
+        service_count(&w),
+        0,
+        "no credited service before energy influx"
+    );
     assert_eq!(w.total_compute_inventory(), Some(0));
 
     let mut after_packet_attempts = [0_usize; 2];
@@ -90,30 +123,53 @@ fn observe(arm: Arm, schedule: [u64; 2]) -> Observation {
         let before = w.total_compute_inventory().unwrap();
         w.intervene(Intervention::SetComputePool {
             credits: previous_pool + packet,
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(w.total_compute_inventory(), Some(before + packet));
         assert_eq!(w.events().last().unwrap().origin, Origin::External);
         after_packet_attempts[i] = blocked(&mut w);
     }
 
-    let created_children = w.events().iter().filter(|e| matches!(
-        (&e.origin, &e.kind),
-        (Origin::Internal(1), EventKind::GraphLaunched {
-            parent_process: 1, child_process: 2, transferred_credits: 2,
-            moved_nodes: 5, ..
+    let created_children = w
+        .events()
+        .iter()
+        .filter(|e| {
+            matches!(
+                (&e.origin, &e.kind),
+                (
+                    Origin::Internal(1),
+                    EventKind::GraphLaunched {
+                        parent_process: 1,
+                        child_process: 2,
+                        transferred_credits: 2,
+                        moved_nodes: 5,
+                        ..
+                    }
+                )
+            )
         })
-    )).count();
+        .count();
     assert_eq!(created_children, usize::from(!matches!(arm, Arm::Solo(_))));
     assert_eq!(w.process(2).is_some(), created_children == 1);
-    assert_eq!(w.events().iter().filter(|e| e.origin == Origin::External).count(), 3);
-    assert_eq!(w.total_compute_inventory(), Some(
-        29 + schedule[0] + schedule[1]
-            - bootstrap_attempts as u64
-            - after_packet_attempts.iter().map(|v| *v as u64).sum::<u64>()
-    ));
-    assert!(w.events().iter().all(|e| !matches!(
-        e.kind, EventKind::Trapped(_) | EventKind::Halted
-    )));
+    assert_eq!(
+        w.events()
+            .iter()
+            .filter(|e| e.origin == Origin::External)
+            .count(),
+        3
+    );
+    assert_eq!(
+        w.total_compute_inventory(),
+        Some(
+            29 + schedule[0] + schedule[1]
+                - bootstrap_attempts as u64
+                - after_packet_attempts.iter().map(|v| *v as u64).sum::<u64>()
+        )
+    );
+    assert!(w
+        .events()
+        .iter()
+        .all(|e| !matches!(e.kind, EventKind::Trapped(_) | EventKind::Halted)));
     assert!(w.occupied_units() <= 128);
     for id in 1..=2 {
         if let Some(p) = w.process(id) {
@@ -151,16 +207,27 @@ fn b23_solo_resource_policy_is_a_nonadaptive_cost_efficiency_falsifier() {
         let solo_three = trials.iter().find(|t| t.arm == Arm::Solo(3)).unwrap();
 
         assert_eq!((built.founder_nodes, built.created_children), (35, 1));
-        assert_eq!((no_transfer.founder_nodes, no_transfer.created_children), (35, 1));
+        assert_eq!(
+            (no_transfer.founder_nodes, no_transfer.created_children),
+            (35, 1)
+        );
         assert_eq!(no_transfer.service_writes, 0);
-        assert!(trials.iter().filter(|t| matches!(t.arm, Arm::Solo(_))).all(|t|
-            t.founder_nodes == 5 && t.created_children == 0));
-        assert_eq!(built.service_writes, 1,
-            "preauthored relay should restore exactly one service under both finite schedules");
-        assert_eq!(solo_three.service_writes, 2,
-            "a researcher-authored cheaper policy produces two outputs on the same energy");
-        assert!(solo_three.service_writes > built.service_writes,
-            "native graph assembly is not automatically a better adaptive resource policy");
+        assert!(trials
+            .iter()
+            .filter(|t| matches!(t.arm, Arm::Solo(_)))
+            .all(|t| t.founder_nodes == 5 && t.created_children == 0));
+        assert_eq!(
+            built.service_writes, 1,
+            "preauthored relay should restore exactly one service under both finite schedules"
+        );
+        assert_eq!(
+            solo_three.service_writes, 2,
+            "a researcher-authored cheaper policy produces two outputs on the same energy"
+        );
+        assert!(
+            solo_three.service_writes > built.service_writes,
+            "native graph assembly is not automatically a better adaptive resource policy"
+        );
         for trial in &trials {
             assert!(trial.storage_units <= 128);
             eprintln!(

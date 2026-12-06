@@ -3,13 +3,24 @@ use cl0_world::{EventKind, Op, Origin, Process, World};
 
 fn initial(target: i64, disabled: bool) -> World {
     let nodes = vec![
-        Op::Const { dst: 1, value: 2, next: 1 },
-        Op::Const { dst: 0, value: target, next: 2 },
-        Op::PatchNext { node: 1, target: 0, next: 3 },
+        Op::Const {
+            dst: 1,
+            value: 2,
+            next: 1,
+        },
+        Op::Const {
+            dst: 0,
+            value: target,
+            next: 2,
+        },
+        Op::PatchNext {
+            node: 1,
+            target: 0,
+            next: 3,
+        },
         Op::Halt,
     ];
-    let mut w = World::with_strict_capacity(0, 8, 12)
-        .with_native_executable_edit_trace();
+    let mut w = World::with_strict_capacity(0, 8, 12).with_native_executable_edit_trace();
     if disabled {
         w = w.with_native_code_edits_disabled();
     }
@@ -28,7 +39,10 @@ fn native_patch_observation_is_actual_edge_change_and_preserves_matched_cost() {
     assert_eq!(disabled.process(1).unwrap().pc, 3);
     assert_eq!(enabled.process(1).unwrap().credits, 2);
     assert_eq!(disabled.process(1).unwrap().credits, 2);
-    assert_eq!(enabled.total_compute_inventory(), disabled.total_compute_inventory());
+    assert_eq!(
+        enabled.total_compute_inventory(),
+        disabled.total_compute_inventory()
+    );
     assert!(matches!(
         enabled.process(1).unwrap().code.nodes[2],
         Op::PatchNext { next: 0, .. }
@@ -42,13 +56,20 @@ fn native_patch_observation_is_actual_edge_change_and_preserves_matched_cost() {
             && e.pc == 2
             && matches!(
                 e.kind,
-                EventKind::ExecutableEdgePatched { node: 2, before: 3, after: 0 }
+                EventKind::ExecutableEdgePatched {
+                    node: 2,
+                    before: 3,
+                    after: 0
+                }
             )
     }));
     assert!(disabled.events().iter().any(|e| {
         e.origin == Origin::Internal(1)
             && e.pc == 2
-            && matches!(e.kind, EventKind::NativeCodeEditSuppressed { opcode_tag: 6 })
+            && matches!(
+                e.kind,
+                EventKind::NativeCodeEditSuppressed { opcode_tag: 6 }
+            )
     }));
 }
 
@@ -60,7 +81,8 @@ fn trace_does_not_fake_effective_edit_when_edge_value_is_unchanged() {
         world.process(1).unwrap().code.nodes[2],
         Op::PatchNext { next: 3, .. }
     ));
-    assert!(!world.events().iter().any(|e| {
-        matches!(e.kind, EventKind::ExecutableEdgePatched { .. })
-    }));
+    assert!(!world
+        .events()
+        .iter()
+        .any(|e| { matches!(e.kind, EventKind::ExecutableEdgePatched { .. }) }));
 }

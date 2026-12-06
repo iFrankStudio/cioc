@@ -59,13 +59,16 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
 
     for (input, expected_fp, expected_fn, expected_trapped) in expected_per_input {
         let mut local = Counts::default();
-        let mut baseline = World::with_strict_capacity(16, 32, 64)
-            .with_native_executable_edit_trace();
+        let mut baseline =
+            World::with_strict_capacity(16, 32, 64).with_native_executable_edit_trace();
         baseline
             .load(Process::new(1, founder.clone(), 200))
             .unwrap();
         baseline
-            .intervene(Intervention::SetCell { key: 7, value: input })
+            .intervene(Intervention::SetCell {
+                key: 7,
+                value: input,
+            })
             .unwrap();
         assert_eq!(baseline.run(80), 80);
         assert!(!baseline.process(1).unwrap().stopped);
@@ -88,13 +91,14 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
                 if target == original {
                     continue;
                 }
-                let mut world = World::with_strict_capacity(16, 32, 64)
-                    .with_native_executable_edit_trace();
+                let mut world =
+                    World::with_strict_capacity(16, 32, 64).with_native_executable_edit_trace();
+                world.load(Process::new(1, founder.clone(), 200)).unwrap();
                 world
-                    .load(Process::new(1, founder.clone(), 200))
-                    .unwrap();
-                world
-                    .intervene(Intervention::SetCell { key: 7, value: input })
+                    .intervene(Intervention::SetCell {
+                        key: 7,
+                        value: input,
+                    })
                     .unwrap();
                 world
                     .intervene(Intervention::PatchEdge {
@@ -106,10 +110,7 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
                 let attempts = world.run(80);
                 assert!(attempts <= 80);
                 assert_eq!(world.process(1).unwrap().credits, 200 - attempts as u64);
-                assert_eq!(
-                    world.total_compute_inventory(),
-                    Some(200 - attempts as u64)
-                );
+                assert_eq!(world.total_compute_inventory(), Some(200 - attempts as u64));
                 assert!(world.process(2).is_none());
                 assert!(world.occupied_units() <= 64);
 
@@ -150,9 +151,7 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
                         valid_since_reset = 0;
                     }
                     match &event.kind {
-                        EventKind::CellWritten { key: 11, value }
-                            if *value == input =>
-                        {
+                        EventKind::CellWritten { key: 11, value } if *value == input => {
                             valid_services += 1;
                             valid_since_reset += 1;
                         }
@@ -198,7 +197,10 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
         }
         assert_eq!(local.worlds, 361, "complete finite mutation denominator");
         assert_eq!(
-            (local.actual_decision_fp_worlds, local.actual_decision_fn_worlds),
+            (
+                local.actual_decision_fp_worlds,
+                local.actual_decision_fn_worlds
+            ),
             (expected_fp, expected_fn),
             "actual immediately-consumed branch decisions differ from B13 proxy at input={input}"
         );
@@ -207,7 +209,11 @@ fn b13_all_single_next_edge_mutants_match_independent_proxy_failure_classificati
             "B13b expects 19 bypassed-marker-read mutants per input"
         );
         assert_eq!(
-            (local.false_positive_worlds, local.false_negative_worlds, local.trapped_worlds),
+            (
+                local.false_positive_worlds,
+                local.false_negative_worlds,
+                local.trapped_worlds
+            ),
             (expected_fp, expected_fn, expected_trapped),
             "native Rust differed from independent observer-side scan for input={input}"
         );

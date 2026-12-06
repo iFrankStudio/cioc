@@ -5,11 +5,27 @@ use cl0_world::{EventKind, Intervention, Op, Origin, Process, World};
 
 fn founder(request: i64) -> Vec<Op> {
     vec![
-        Op::Const { dst: 0, value: request, next: 1 },
+        Op::Const {
+            dst: 0,
+            value: request,
+            next: 1,
+        },
         Op::DrawCompute { amount: 0, next: 2 },
-        Op::Const { dst: 2, value: 9, next: 3 },
-        Op::Const { dst: 3, value: 1, next: 4 },
-        Op::Write { address: 2, value: 3, next: 1 },
+        Op::Const {
+            dst: 2,
+            value: 9,
+            next: 3,
+        },
+        Op::Const {
+            dst: 3,
+            value: 1,
+            next: 4,
+        },
+        Op::Write {
+            address: 2,
+            value: 3,
+            next: 1,
+        },
     ]
 }
 
@@ -26,7 +42,10 @@ struct Window {
 fn run_until_blocked(w: &mut World) -> usize {
     let mut n = 0;
     loop {
-        assert!(n < 100, "bounded packet cannot fund unbounded instruction attempts");
+        assert!(
+            n < 100,
+            "bounded packet cannot fund unbounded instruction attempts"
+        );
         let before_e = w.total_compute_inventory().expect("bounded inventory");
         let before_events = w.events().len();
         if !w.step() {
@@ -59,33 +78,51 @@ fn assess(request: i64, packet: u64) -> (Vec<Window>, World) {
         let old_pool = w.available_compute_pool();
         w.intervene(Intervention::SetComputePool {
             credits: old_pool + packet,
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(w.total_compute_inventory(), Some(before_total + packet));
         assert_eq!(w.events().len(), before_events + 1);
         assert_eq!(w.events().last().unwrap().origin, Origin::External);
         let events_at_start = w.events().len();
         let attempts = run_until_blocked(&mut w);
         if request == 4 && packet == 4 && index == 0 {
-            assert_eq!(attempts, 0,
-                "not enough pool to pay both Draw instruction fee and 4-credit transfer");
-            assert_eq!(events_at_start, w.events().len(),
-                "blocked Draw produces NO CIL event or readable failure status");
+            assert_eq!(
+                attempts, 0,
+                "not enough pool to pay both Draw instruction fee and 4-credit transfer"
+            );
+            assert_eq!(
+                events_at_start,
+                w.events().len(),
+                "blocked Draw produces NO CIL event or readable failure status"
+            );
             assert_eq!(w.available_compute_pool(), 4);
             assert_eq!(w.process(1).unwrap().pc, 1);
         }
         let count = |key: i64, pc: usize| {
-            w.events().iter().filter(|e| {
-                e.origin == Origin::Internal(1) && e.pc == pc
-                    && matches!(&e.kind,
+            w.events()
+                .iter()
+                .filter(|e| {
+                    e.origin == Origin::Internal(1)
+                        && e.pc == pc
+                        && matches!(&e.kind,
                         EventKind::CellWritten { key: written_key, value: 1 }
                             if *written_key == key)
-            }).count()
+                })
+                .count()
         };
-        let draws = w.events().iter().filter(|e| {
-            e.origin == Origin::Internal(1) && e.pc == 1
-                && e.pool_paid_attempt
-                && !matches!(e.kind, EventKind::Trapped(_) | EventKind::DrawDeferred { .. })
-        }).count();
+        let draws = w
+            .events()
+            .iter()
+            .filter(|e| {
+                e.origin == Origin::Internal(1)
+                    && e.pc == 1
+                    && e.pool_paid_attempt
+                    && !matches!(
+                        e.kind,
+                        EventKind::Trapped(_) | EventKind::DrawDeferred { .. }
+                    )
+            })
+            .count();
         windows.push(Window {
             attempts,
             credits: w.process(1).unwrap().credits,
@@ -113,16 +150,32 @@ fn b20_request_threshold_and_unobservable_shortage_are_distinct_from_adaptation(
     for &(request, packet, expected_attempts, services, draws, pool, pc) in cases {
         let (windows, w) = assess(request, packet);
         let per_window: Vec<usize> = windows.iter().map(|window| window.attempts).collect();
-        assert_eq!(per_window, expected_attempts, "request={request} packet={packet}");
-        let native_services = w.events().iter().filter(|e| {
-            e.origin == Origin::Internal(1) && e.pc == 4
-                && matches!(e.kind, EventKind::CellWritten { key: 9, value: 1 })
-        }).count();
-        let native_draws = w.events().iter().filter(|e| {
-            e.origin == Origin::Internal(1) && e.pc == 1
-                && e.pool_paid_attempt
-                && !matches!(e.kind, EventKind::Trapped(_) | EventKind::DrawDeferred { .. })
-        }).count();
+        assert_eq!(
+            per_window, expected_attempts,
+            "request={request} packet={packet}"
+        );
+        let native_services = w
+            .events()
+            .iter()
+            .filter(|e| {
+                e.origin == Origin::Internal(1)
+                    && e.pc == 4
+                    && matches!(e.kind, EventKind::CellWritten { key: 9, value: 1 })
+            })
+            .count();
+        let native_draws = w
+            .events()
+            .iter()
+            .filter(|e| {
+                e.origin == Origin::Internal(1)
+                    && e.pc == 1
+                    && e.pool_paid_attempt
+                    && !matches!(
+                        e.kind,
+                        EventKind::Trapped(_) | EventKind::DrawDeferred { .. }
+                    )
+            })
+            .count();
         assert_eq!(native_services, services);
         assert_eq!(native_draws, draws);
         assert_eq!(w.process(1).unwrap().pc, pc);
@@ -132,12 +185,16 @@ fn b20_request_threshold_and_unobservable_shortage_are_distinct_from_adaptation(
         assert!(w.process(2).is_none());
         assert!(w.occupied_units() <= 128);
         assert_eq!(
-            w.events().iter().filter(|e| e.origin == Origin::External).count(),
+            w.events()
+                .iter()
+                .filter(|e| e.origin == Origin::External)
+                .count(),
             1 + usize::from(packet > 0) * 4
         );
-        assert!(w.events().iter().all(|e| {
-            e.origin == Origin::External || e.origin == Origin::Internal(1)
-        }));
+        assert!(w
+            .events()
+            .iter()
+            .all(|e| { e.origin == Origin::External || e.origin == Origin::Internal(1) }));
         for window in &windows {
             assert_eq!(window.credits, 0);
             assert_eq!(window.writes <= services, true);

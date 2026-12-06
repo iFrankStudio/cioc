@@ -40,17 +40,47 @@ fn mix_seed(seed: u64) -> u64 {
 fn code_for_seed(seed: u64) -> Vec<Op> {
     let mut state = mix_seed(seed);
     let mut nodes = vec![
-        Op::Const { dst: 1, value: 8, next: 1 },
-        Op::Const { dst: 2, value: 7, next: 2 },
-        Op::Const { dst: 3, value: 9, next: 3 },
+        Op::Const {
+            dst: 1,
+            value: 8,
+            next: 1,
+        },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 2,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 3,
+        },
     ];
     for index in 3..GENOME_END {
         let next = index + 1;
         let op = match random(&mut state) % 8 {
-            0 => Op::Read { dst: 0, address: 2, next },
-            1 => Op::Write { address: 3, value: 0, next },
-            2 => Op::Add { dst: 0, lhs: 0, rhs: 1, next },
-            3 => Op::Sub { dst: 0, lhs: 0, rhs: 1, next },
+            0 => Op::Read {
+                dst: 0,
+                address: 2,
+                next,
+            },
+            1 => Op::Write {
+                address: 3,
+                value: 0,
+                next,
+            },
+            2 => Op::Add {
+                dst: 0,
+                lhs: 0,
+                rhs: 1,
+                next,
+            },
+            3 => Op::Sub {
+                dst: 0,
+                lhs: 0,
+                rhs: 1,
+                next,
+            },
             4 => Op::Const {
                 dst: 0,
                 value: (random(&mut state) % 8) as i64,
@@ -63,10 +93,18 @@ fn code_for_seed(seed: u64) -> Vec<Op> {
                 } else {
                     3 + (sample % (index - 3) as u64) as usize
                 };
-                Op::Branch { test: 0, nonzero: back, zero: next }
+                Op::Branch {
+                    test: 0,
+                    nonzero: back,
+                    zero: next,
+                }
             }
             6 => Op::DrawCompute { amount: 1, next },
-            _ => Op::PatchNext { node: 1, target: 0, next },
+            _ => Op::PatchNext {
+                node: 1,
+                target: 0,
+                next,
+            },
         };
         nodes.push(op);
     }
@@ -74,14 +112,16 @@ fn code_for_seed(seed: u64) -> Vec<Op> {
     nodes
 }
 
-
 fn initial_world(genotype: &[Op], source: i64) -> Result<World, Box<dyn Error>> {
     let mut world = World::with_strict_capacity(4, 32, 64)
         .with_pool_paid_draw()
         .with_recoverable_draw_shortage()
         .with_native_executable_edit_trace();
     world.load(Process::new(1, genotype.to_vec(), 64))?;
-    world.intervene(Intervention::SetCell { key: 7, value: source })?;
+    world.intervene(Intervention::SetCell {
+        key: 7,
+        value: source,
+    })?;
     world.intervene(Intervention::SetComputePool { credits: 96 })?;
     Ok(world)
 }
@@ -89,8 +129,10 @@ fn initial_world(genotype: &[Op], source: i64) -> Result<World, Box<dyn Error>> 
 fn pre_fork(mut world: World) -> Result<World, Box<dyn Error>> {
     for epoch in 0..PRE_EPOCHS {
         if epoch > 0 {
-            let credits = world.available_compute_pool()
-                .checked_add(8).ok_or("pre-fork environment overflow")?;
+            let credits = world
+                .available_compute_pool()
+                .checked_add(8)
+                .ok_or("pre-fork environment overflow")?;
             world.intervene(Intervention::SetComputePool { credits })?;
         }
         world.run(QUOTA);
@@ -100,14 +142,23 @@ fn pre_fork(mut world: World) -> Result<World, Box<dyn Error>> {
 
 fn source_writers_through_node8(world: &World, source: i64) -> BTreeSet<(usize, i64)> {
     let mut records = BTreeSet::new();
-    let Some(actor) = world.process(1) else { return records };
+    let Some(actor) = world.process(1) else {
+        return records;
+    };
     let mut tainted = false;
     let mut offset = 0_i64;
     let mut traversed8 = false;
     for e in world.events() {
-        if e.origin != Origin::Internal(1) { continue; }
-        let Some(op) = actor.code.nodes.get(e.pc) else { continue };
-        if matches!(e.kind, EventKind::Trapped(_) | EventKind::DrawDeferred { .. } | EventKind::Halted) {
+        if e.origin != Origin::Internal(1) {
+            continue;
+        }
+        let Some(op) = actor.code.nodes.get(e.pc) else {
+            continue;
+        };
+        if matches!(
+            e.kind,
+            EventKind::Trapped(_) | EventKind::DrawDeferred { .. } | EventKind::Halted
+        ) {
             continue;
         }
         if e.pc == 8 && !matches!(op, Op::Write { .. }) {
@@ -170,7 +221,9 @@ fn post_plan(
         let credits = if mode == "lesion-draw-ablated" {
             0
         } else {
-            before.checked_add(8).ok_or("post-fork environment overflow")?
+            before
+                .checked_add(8)
+                .ok_or("post-fork environment overflow")?
         };
         net_input += i128::from(credits) - i128::from(before);
         let energy = EpochAction {
@@ -187,7 +240,11 @@ fn post_plan(
             };
             let lesion = EpochAction {
                 epoch,
-                action: Intervention::PatchEdge { process: 1, node: 8, next },
+                action: Intervention::PatchEdge {
+                    process: 1,
+                    node: 8,
+                    next,
+                },
             };
             predicted.intervene(lesion.action.clone())?;
             actions.push(lesion);
@@ -210,10 +267,11 @@ fn post_plan(
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1)
+    let path = env::args()
+        .nth(1)
         .unwrap_or_else(|| "cl1-study84-restricted-native-restoration.sqlite".into());
-    let revision = env::var("CL1_SOURCE_REVISION")
-        .unwrap_or_else(|_| "unverified-local-checkout".into());
+    let revision =
+        env::var("CL1_SOURCE_REVISION").unwrap_or_else(|_| "unverified-local-checkout".into());
     let mut lab = Laboratory::open(&path)?;
     let mut unique_genomes = BTreeSet::new();
     let mut exposed_seeds = 0_u64;
@@ -230,7 +288,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             && patchable_next(&high).is_some()
             && !source_writers_through_node8(&low, 3)
                 .is_disjoint(&source_writers_through_node8(&high, 8));
-        if eligible { exposed_seeds += 1; }
+        if eligible {
+            exposed_seeds += 1;
+        }
         for (source, prefix) in [(3, &low), (8, &high)] {
             for mode in POST_MODES {
                 let mut world = prefix.clone();
@@ -252,27 +312,46 @@ fn main() -> Result<(), Box<dyn Error>> {
                 )?;
                 let run = result.first().ok_or("missing Study84 original run")?;
                 if run.world != predicted || !lab.verify_epoch_replay(run.id)? {
-                    return Err(format!("Study84 full replay mismatch: {seed}/{source}/{mode}").into());
+                    return Err(
+                        format!("Study84 full replay mismatch: {seed}/{source}/{mode}").into(),
+                    );
                 }
                 let attempts = run.attempts_by_epoch.iter().sum::<usize>() as i128;
-                let expected_inventory =
-                    i128::from(world.total_compute_inventory().ok_or("starting inventory overflow")?)
-                    + net_input - attempts;
-                let actual_inventory =
-                    i128::from(run.world.total_compute_inventory().ok_or("ending inventory overflow")?);
+                let expected_inventory = i128::from(
+                    world
+                        .total_compute_inventory()
+                        .ok_or("starting inventory overflow")?,
+                ) + net_input
+                    - attempts;
+                let actual_inventory = i128::from(
+                    run.world
+                        .total_compute_inventory()
+                        .ok_or("ending inventory overflow")?,
+                );
                 if actual_inventory != expected_inventory {
-                    return Err(format!("Study84 resource ledger invalid: {seed}/{source}/{mode}").into());
+                    return Err(
+                        format!("Study84 resource ledger invalid: {seed}/{source}/{mode}").into(),
+                    );
                 }
-                if run.world.events().iter().any(|e| {
-                    matches!(e.kind, EventKind::InterventionRejected(_))
-                }) {
-                    return Err(format!("Study84 host intervention rejected: {seed}/{source}/{mode}").into());
+                if run
+                    .world
+                    .events()
+                    .iter()
+                    .any(|e| matches!(e.kind, EventKind::InterventionRejected(_)))
+                {
+                    return Err(format!(
+                        "Study84 host intervention rejected: {seed}/{source}/{mode}"
+                    )
+                    .into());
                 }
                 worlds += 1;
             }
         }
         if (seed - FIRST_SEED + 1).is_multiple_of(32) {
-            println!("Study84 original pre-fork lesion ecology: {} / {SEEDS} unique genomes", seed - FIRST_SEED + 1);
+            println!(
+                "Study84 original pre-fork lesion ecology: {} / {SEEDS} unique genomes",
+                seed - FIRST_SEED + 1
+            );
         }
     }
     if unique_genomes.len() != SEEDS as usize || worlds != 2 * 6 * SEEDS {

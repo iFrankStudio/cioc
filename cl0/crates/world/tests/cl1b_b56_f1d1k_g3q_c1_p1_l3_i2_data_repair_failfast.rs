@@ -12,14 +12,18 @@ use std::io::{BufWriter, Write};
 
 const FREEZE: &str = "../../../cl1b/studies/B56-F1d1k-G3Q-C1-P1-L3-I2-frozen-180-node-data-conditioned-repair-and-failfast-v1.json";
 const CREDIT: u64 = 8000;
-const KEYS: [i64; 16] = [7,8,9,11,20,21,32,33,50,51,52,53,56,62,63,64];
+const KEYS: [i64; 16] = [7, 8, 9, 11, 20, 21, 32, 33, 50, 51, 52, 53, 56, 62, 63, 64];
 
 fn decode(v: &Value) -> Op {
     let kind = v["kind"].as_str().unwrap();
-    let tagged = if kind == "Halt" { json!("Halt") } else {
+    let tagged = if kind == "Halt" {
+        json!("Halt")
+    } else {
         let mut fields = serde_json::Map::new();
-        for (key,val) in v.as_object().unwrap() {
-            if key != "kind" { fields.insert(key.clone(), val.clone()); }
+        for (key, val) in v.as_object().unwrap() {
+            if key != "kind" {
+                fields.insert(key.clone(), val.clone());
+            }
         }
         let mut wrapped = serde_json::Map::new();
         wrapped.insert(kind.to_string(), Value::Object(fields));
@@ -30,7 +34,11 @@ fn decode(v: &Value) -> Op {
 
 fn executable_tail(world: &World) -> i64 {
     match &world.process(1).unwrap().code.nodes[6] {
-        Op::Const { dst: 3, value, next: 7 } => *value,
+        Op::Const {
+            dst: 3,
+            value,
+            next: 7,
+        } => *value,
         other => panic!("I2 source tail is no longer original Const6: {other:?}"),
     }
 }
@@ -44,8 +52,14 @@ fn g3q_c1_i2_original_pid_endogenous_bank_repair_one_retry_guard_and_task_feedba
     assert_eq!(frozen["strict_physics"]["data_capacity"], 16);
     assert_eq!(frozen["strict_physics"]["max_original_source_nodes"], 180);
     assert_eq!(frozen["strict_physics"]["max_occupied_units"], 300);
-    assert_eq!(template[177], json!({"kind":"Read","dst":3,"address":2,"next":178}));
-    assert_eq!(template[178], json!({"kind":"PatchConst","node":1,"value":3,"next":0}));
+    assert_eq!(
+        template[177],
+        json!({"kind":"Read","dst":3,"address":2,"next":178})
+    );
+    assert_eq!(
+        template[178],
+        json!({"kind":"PatchConst","node":1,"value":3,"next":0})
+    );
     let arms = frozen["pre_registered_arms"].as_array().unwrap();
     let neg = &frozen["pre_registered_control"];
     assert_eq!(arms.len(), 8);
@@ -58,21 +72,31 @@ fn g3q_c1_i2_original_pid_endogenous_bank_repair_one_retry_guard_and_task_feedba
         let disabled = name == "source_edit_suppressed_counterfactual";
         let expected = &arm["expected"];
         let mut genome = template.clone();
-        for (pc,field) in [(0,"first"),(3,"middle"),(6,"tail")] {
+        for (pc, field) in [(0, "first"), (3, "middle"), (6, "tail")] {
             genome[pc]["value"] = arm[field].clone();
         }
         let initial: Vec<Op> = genome.iter().map(decode).collect();
         let mut repaired = initial.clone();
         repaired[6] = Op::Const {
-            dst:3, value:arm["first"].as_i64().unwrap(), next:7
+            dst: 3,
+            value: arm["first"].as_i64().unwrap(),
+            next: 7,
         };
-        let mut world = World::with_strict_capacity(16,180,300);
-        if disabled { world = world.with_native_code_edits_disabled(); }
-        world.load(Process::new(1,initial.clone(),CREDIT)).unwrap();
-        assert_eq!(world.occupied_units(),181);
-        let mut native = BufWriter::new(File::create(dir.join(format!(
-            "b56_f1d1k_g3q_c1_p1_l3_i2_native_paid_{name}.jsonl"))).unwrap());
-        let goals = [0_i64,0,2,2];
+        let mut world = World::with_strict_capacity(16, 180, 300);
+        if disabled {
+            world = world.with_native_code_edits_disabled();
+        }
+        world
+            .load(Process::new(1, initial.clone(), CREDIT))
+            .unwrap();
+        assert_eq!(world.occupied_units(), 181);
+        let mut native = BufWriter::new(
+            File::create(dir.join(format!(
+                "b56_f1d1k_g3q_c1_p1_l3_i2_native_paid_{name}.jsonl"
+            )))
+            .unwrap(),
+        );
+        let goals = [0_i64, 0, 2, 2];
         let regime = arm["feedback"].as_str().unwrap();
         let mut steps = 0_usize;
         let mut peak = world.occupied_units();
@@ -94,8 +118,11 @@ fn g3q_c1_i2_original_pid_endogenous_bank_repair_one_retry_guard_and_task_feedba
                 let old = executable_tail(&world);
                 let desired = arm["first"].as_i64().unwrap();
                 if disabled {
-                    assert!(matches!(&ev.kind, EventKind::NativeCodeEditSuppressed{opcode_tag:9}));
-                    assert_eq!(old,3);
+                    assert!(matches!(
+                        &ev.kind,
+                        EventKind::NativeCodeEditSuppressed { opcode_tag: 9 }
+                    ));
+                    assert_eq!(old, 3);
                 } else {
                     assert!(matches!(&ev.kind, EventKind::Executed));
                     assert_eq!(old, desired);
@@ -105,103 +132,157 @@ fn g3q_c1_i2_original_pid_endogenous_bank_repair_one_retry_guard_and_task_feedba
                   "before":3,"after":old,"edit_suppressed":disabled}));
             }
             let p = world.process(1).unwrap();
-            assert_eq!(&p.code.nodes,
+            assert_eq!(
+                &p.code.nodes,
                 if patch_applied { &repaired } else { &initial },
-                "only actor-paid PatchConst may modify the loaded source");
+                "only actor-paid PatchConst may modify the loaded source"
+            );
             assert!(world.process(2).is_none());
-            assert_eq!(world.total_compute_inventory(), Some(CREDIT-steps as u64));
+            assert_eq!(world.total_compute_inventory(), Some(CREDIT - steps as u64));
             assert!(world.used_cells() <= 16);
             assert!(world.occupied_units() <= 300);
             peak = peak.max(world.occupied_units());
             if ev.pc == 33 {
-                assert!(matches!(&ev.kind,EventKind::CellRead{..}));
+                assert!(matches!(&ev.kind, EventKind::CellRead { .. }));
                 meta_fetches += 1;
             }
             if ev.pc == 126 {
                 match &ev.kind {
-                    EventKind::CellWritten{key,value} => {
-                        assert!((7..=9).contains(key) && *value==1);
+                    EventKind::CellWritten { key, value } => {
+                        assert!((7..=9).contains(key) && *value == 1);
                         witnesses.push(json!({"step":steps,"key":key,"value":value}));
                     }
                     other => panic!("PID1 structural witness did not pay Write: {other:?}"),
                 }
             }
             if ev.pc == 166 {
-                assert!(matches!(&ev.kind,EventKind::CellWritten{key:21,value:1}));
-                assert_eq!([world.cell(7),world.cell(8),world.cell(9)],
-                    [Some(1),Some(1),Some(1)]);
+                assert!(matches!(
+                    &ev.kind,
+                    EventKind::CellWritten { key: 21, value: 1 }
+                ));
+                assert_eq!(
+                    [world.cell(7), world.cell(8), world.cell(9)],
+                    [Some(1), Some(1), Some(1)]
+                );
                 certificate_passes.push(steps);
             }
             if ev.pc == 75 {
                 match &ev.kind {
-                    EventKind::CellRead{key:20,value} => feedback_reads.push(*value),
+                    EventKind::CellRead { key: 20, value } => feedback_reads.push(*value),
                     other => panic!("task feedback was not read by PID1 CIL: {other:?}"),
                 }
             }
-            let row = json!(["cil",steps,ev.pc,p.pc,p.registers,p.credits,
-                KEYS.map(|k|world.cell(k)),world.occupied_units(),executable_tail(&world)]);
-            serde_json::to_writer(&mut native,&row).unwrap();
+            let row = json!([
+                "cil",
+                steps,
+                ev.pc,
+                p.pc,
+                p.registers,
+                p.credits,
+                KEYS.map(|k| world.cell(k)),
+                world.occupied_units(),
+                executable_tail(&world)
+            ]);
+            serde_json::to_writer(&mut native, &row).unwrap();
             native.write_all(b"\n").unwrap();
             if ev.pc == 67 {
-                assert_eq!(certificate_passes.len(),1,
-                    "actual task service without valid original actor certificate");
+                assert_eq!(
+                    certificate_passes.len(),
+                    1,
+                    "actual task service without valid original actor certificate"
+                );
                 let output = match &ev.kind {
-                    EventKind::CellWritten{key:11,value} => *value,
+                    EventKind::CellWritten { key: 11, value } => *value,
                     other => panic!("task output not genuine original Write11: {other:?}"),
                 };
                 let episode = world.cell(32).unwrap_or(0) as usize;
                 assert!(episode < goals.len());
-                let truth = i64::from(output==goals[episode]);
+                let truth = i64::from(output == goals[episode]);
                 let bit = match regime {
                     "truth" => truth,
-                    "inverted" => 1-truth,
+                    "inverted" => 1 - truth,
                     _ => panic!("unregistered task-feedback regime"),
                 };
                 let middle = world.cell(63).unwrap();
                 services.push(json!({"step":steps,"episode":episode,"middle":middle,
                     "output":output,"truth":truth,"feedback":bit}));
                 feedback_sent.push(bit);
-                world.intervene(Intervention::SetCell{key:20,value:bit}).unwrap();
+                world
+                    .intervene(Intervention::SetCell {
+                        key: 20,
+                        value: bit,
+                    })
+                    .unwrap();
                 let ext = world.events().last().unwrap();
-                assert!(matches!(ext.origin,Origin::External));
-                assert!(matches!(&ext.kind,EventKind::Intervened(_)));
-                let env = json!(["feedback",steps,episode,goals[episode],middle,
-                    output,truth,bit,KEYS.map(|k|world.cell(k)),
-                    world.occupied_units(),executable_tail(&world)]);
-                serde_json::to_writer(&mut native,&env).unwrap();
+                assert!(matches!(ext.origin, Origin::External));
+                assert!(matches!(&ext.kind, EventKind::Intervened(_)));
+                let env = json!([
+                    "feedback",
+                    steps,
+                    episode,
+                    goals[episode],
+                    middle,
+                    output,
+                    truth,
+                    bit,
+                    KEYS.map(|k| world.cell(k)),
+                    world.occupied_units(),
+                    executable_tail(&world)
+                ]);
+                serde_json::to_writer(&mut native, &env).unwrap();
                 native.write_all(b"\n").unwrap();
             }
         }
         native.flush().unwrap();
-        assert!(world.process(1).unwrap().stopped,
-            "bounded failed repair must stop, not burn entire compute budget");
-        assert_eq!(steps,expected["steps"].as_u64().unwrap() as usize);
-        assert_eq!(world.process(1).unwrap().pc,expected["halt_pc"].as_u64().unwrap() as usize);
+        assert!(
+            world.process(1).unwrap().stopped,
+            "bounded failed repair must stop, not burn entire compute budget"
+        );
+        assert_eq!(steps, expected["steps"].as_u64().unwrap() as usize);
+        assert_eq!(
+            world.process(1).unwrap().pc,
+            expected["halt_pc"].as_u64().unwrap() as usize
+        );
         assert_eq!(json!(witnesses), expected["certificate_witnesses"]);
-        assert_eq!(json!(certificate_passes),expected["cert_pass_steps"]);
-        assert_eq!(json!(services),expected["services"]);
-        assert_eq!(json!(edits),expected["source_edits"]);
-        assert_eq!(meta_fetches,expected["paid_meta_fetches"].as_u64().unwrap() as usize);
-        assert_eq!(feedback_reads,feedback_sent);
-        assert_eq!(executable_tail(&world),expected["source_tail_final"].as_i64().unwrap());
-        assert_eq!(world.used_cells(),expected["used_cells"].as_u64().unwrap() as usize);
-        assert_eq!(peak,expected["peak_occupied"].as_u64().unwrap() as usize);
-        assert_eq!(json!(world.cell(21)),expected["task_success_claim"]);
-        assert_eq!(json!(world.cell(32)),expected["episode_final"]);
-        let external = world.events().iter().filter(|ev|
-            matches!(ev.origin, Origin::External)).collect::<Vec<_>>();
-        assert_eq!(external.len(),services.len()+1);
+        assert_eq!(json!(certificate_passes), expected["cert_pass_steps"]);
+        assert_eq!(json!(services), expected["services"]);
+        assert_eq!(json!(edits), expected["source_edits"]);
+        assert_eq!(
+            meta_fetches,
+            expected["paid_meta_fetches"].as_u64().unwrap() as usize
+        );
+        assert_eq!(feedback_reads, feedback_sent);
+        assert_eq!(
+            executable_tail(&world),
+            expected["source_tail_final"].as_i64().unwrap()
+        );
+        assert_eq!(
+            world.used_cells(),
+            expected["used_cells"].as_u64().unwrap() as usize
+        );
+        assert_eq!(peak, expected["peak_occupied"].as_u64().unwrap() as usize);
+        assert_eq!(json!(world.cell(21)), expected["task_success_claim"]);
+        assert_eq!(json!(world.cell(32)), expected["episode_final"]);
+        let external = world
+            .events()
+            .iter()
+            .filter(|ev| matches!(ev.origin, Origin::External))
+            .collect::<Vec<_>>();
+        assert_eq!(external.len(), services.len() + 1);
         assert!(matches!(&external[0].kind, EventKind::Loaded));
-        assert!(external.iter().skip(1).all(|ev|matches!(&ev.kind,EventKind::Intervened(_))));
+        assert!(external
+            .iter()
+            .skip(1)
+            .all(|ev| matches!(&ev.kind, EventKind::Intervened(_))));
         if !expected["cert_pass_steps"].as_array().unwrap().is_empty() {
             assert!(!services.is_empty());
         } else {
             assert!(services.is_empty());
         }
         if name == "unrepairable_middle_one" || name == "unrepairable_middle_two" || disabled {
-            assert!(steps<8000 && certificate_passes.is_empty());
-            assert_eq!(world.process(1).unwrap().pc,179);
-            assert_eq!(services.len(),0);
+            assert!(steps < 8000 && certificate_passes.is_empty());
+            assert_eq!(world.process(1).unwrap().pc, 179);
+            assert_eq!(services.len(), 0);
         }
         reports.push(json!({"arm":name,"original_paid_steps":steps,
             "private_credits_remaining":CREDIT-steps as u64,

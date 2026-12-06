@@ -8,7 +8,9 @@ use std::io::{BufWriter, Write};
 const MANIFEST: &str =
     "../../../cl1b/studies/CL1B-G2-ACTOR-PAID-STATE-TRIGGERED-ROLLBACK-C10-frozen-274-worlds-v1.json";
 const CREDIT: u64 = 6000;
-const CELLS: [i64; 16] = [11, 20, 21, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43];
+const CELLS: [i64; 16] = [
+    11, 20, 21, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+];
 
 fn decode(v: &Value) -> Op {
     let tag = v["kind"].as_str().unwrap();
@@ -26,18 +28,33 @@ fn decode(v: &Value) -> Op {
 
 fn source(m: &Value, metered: bool) -> Vec<Op> {
     let mut nodes = m["frozen_source_g2_rollback"]
-        .as_array().unwrap().iter().map(decode).collect::<Vec<_>>();
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(decode)
+        .collect::<Vec<_>>();
     assert_eq!(nodes.len(), 180);
     if metered {
-        assert_eq!(nodes[3], Op::Write { address: 2, value: 3, next: 4 });
-        nodes[3] = Op::Write { address: 2, value: 3, next: 180 };
+        assert_eq!(
+            nodes[3],
+            Op::Write {
+                address: 2,
+                value: 3,
+                next: 4
+            }
+        );
+        nodes[3] = Op::Write {
+            address: 2,
+            value: 3,
+            next: 180,
+        };
         let extension = [
             json!({"kind":"Const","dst":2,"value":43,"next":181}),
             json!({"kind":"Read","dst":0,"address":2,"next":182}),
             json!({"kind":"Const","dst":2,"value":1,"next":183}),
             json!({"kind":"Add","dst":0,"lhs":0,"rhs":2,"next":184}),
             json!({"kind":"Const","dst":2,"value":43,"next":185}),
-            json!({"kind":"Write","address":2,"value":0,"next":4})
+            json!({"kind":"Write","address":2,"value":0,"next":4}),
         ];
         nodes.extend(extension.iter().map(decode));
         assert_eq!(nodes.len(), 186);
@@ -116,11 +133,17 @@ fn run(
         assert!(world.used_cells() <= 16);
         assert!(world.occupied_units() <= 300);
         assert_eq!(pid.code.nodes.len(), if metered { 186 } else { 180 });
-        if pc < 180 { path.push(pc); }
+        if pc < 180 {
+            path.push(pc);
+        }
         if matches!(pc, 45 | 88 | 102 | 122 | 28) {
             let suppressed = pc == 102 && suppress_restore;
             let target = pid.registers[1] as usize;
-            let value = if pc == 28 { pid.registers[3] } else { pid.registers[0] };
+            let value = if pc == 28 {
+                pid.registers[3]
+            } else {
+                pid.registers[0]
+            };
             let before = match &expected[target] {
                 Op::Const { value, .. } => *value,
                 x => panic!("expected actual Const patch target: {x:?}"),
@@ -131,12 +154,17 @@ fn run(
                 }
                 assert!(matches!(e.kind, EventKind::Executed));
             } else {
-                assert!(matches!(e.kind, EventKind::NativeCodeEditSuppressed { opcode_tag: 9 }));
+                assert!(matches!(
+                    e.kind,
+                    EventKind::NativeCodeEditSuppressed { opcode_tag: 9 }
+                ));
             }
             if pc == 102 {
                 assert_eq!(target, 173);
                 rollback_attempts += 1;
-                if !suppressed && before != value { physical_reverts += 1; }
+                if !suppressed && before != value {
+                    physical_reverts += 1;
+                }
             }
             edits.push(json!([pc, target, before, value, suppressed]));
         }
@@ -150,7 +178,10 @@ fn run(
                 panic!("expected Write PatchNext destination");
             }
         }
-        assert_eq!(pid.code.nodes, expected, "unpaid source mutation in {name} at paid={paid}");
+        assert_eq!(
+            pid.code.nodes, expected,
+            "unpaid source mutation in {name} at paid={paid}"
+        );
         if pc == 185 {
             assert!(metered);
             paid_counter_writes += 1;
@@ -159,13 +190,28 @@ fn run(
             assert_eq!(world.cell(43), Some(services.len() as i64));
         }
         peak = peak.max(world.occupied_units());
-        serde_json::to_writer(&mut trace, &json!([
-            "cil", paid, pc, pid.pc, pid.registers, pid.credits,
-            CELLS.map(|k| world.cell(k)), world.occupied_units(),
-            signature(&pid.code.nodes),
-            if pc == 102 && suppress_restore { "suppressed_pc102" }
-            else if pc == 185 { "paid_meter_write" } else { "normal" }
-        ])).unwrap();
+        serde_json::to_writer(
+            &mut trace,
+            &json!([
+                "cil",
+                paid,
+                pc,
+                pid.pc,
+                pid.registers,
+                pid.credits,
+                CELLS.map(|k| world.cell(k)),
+                world.occupied_units(),
+                signature(&pid.code.nodes),
+                if pc == 102 && suppress_restore {
+                    "suppressed_pc102"
+                } else if pc == 185 {
+                    "paid_meter_write"
+                } else {
+                    "normal"
+                }
+            ]),
+        )
+        .unwrap();
         trace.write_all(b"\n").unwrap();
 
         if pc == 3 {
@@ -177,24 +223,55 @@ fn run(
             assert!(stage < 48);
             let truth = i64::from(guess == goals[stage]);
             let feedback = match mode {
-                "truth" => truth, "inverted" => 1 - truth, "forced0" => 0,
+                "truth" => truth,
+                "inverted" => 1 - truth,
+                "forced0" => 0,
                 _ => unreachable!(),
             };
             services.push(json!([stage, guess, truth, feedback]));
-            world.intervene(Intervention::SetCell { key: 20, value: feedback }).unwrap();
-            assert!(matches!(world.events().last().unwrap().origin, Origin::External));
+            world
+                .intervene(Intervention::SetCell {
+                    key: 20,
+                    value: feedback,
+                })
+                .unwrap();
+            assert!(matches!(
+                world.events().last().unwrap().origin,
+                Origin::External
+            ));
             peak = peak.max(world.occupied_units());
-            serde_json::to_writer(&mut trace, &json!([
-                "feedback", paid, stage, goals[stage], guess, truth, feedback,
-                CELLS.map(|k| world.cell(k)), world.occupied_units(),
-                signature(&world.process(1).unwrap().code.nodes)
-            ])).unwrap();
+            serde_json::to_writer(
+                &mut trace,
+                &json!([
+                    "feedback",
+                    paid,
+                    stage,
+                    goals[stage],
+                    guess,
+                    truth,
+                    feedback,
+                    CELLS.map(|k| world.cell(k)),
+                    world.occupied_units(),
+                    signature(&world.process(1).unwrap().code.nodes)
+                ]),
+            )
+            .unwrap();
             trace.write_all(b"\n").unwrap();
         }
     }
     trace.flush().unwrap();
-    assert_eq!(paid_counter_writes, if metered { services.len() as u64 } else { 0 });
-    assert_eq!(world.cell(43), if metered { Some(services.len() as i64) } else { None });
+    assert_eq!(
+        paid_counter_writes,
+        if metered { services.len() as u64 } else { 0 }
+    );
+    assert_eq!(
+        world.cell(43),
+        if metered {
+            Some(services.len() as i64)
+        } else {
+            None
+        }
+    );
     let successes = services.iter().filter(|x| x[2] == 1).count();
     let completed = world.cell(32).unwrap_or(0);
     let claim = world.cell(21).unwrap_or(0);
@@ -216,14 +293,23 @@ fn run(
         "physical_value_changes_at_pc102": physical_reverts,
         "peak_occupied": peak, "final_signature": signature(&world.process(1).unwrap().code.nodes)
     });
-    Trial { summary, path, services, edits, paid }
+    Trial {
+        summary,
+        path,
+        services,
+        edits,
+        paid,
+    }
 }
 
 #[test]
 fn c11_182_original_worlds_paid_cil_service_meter_economic_calibration() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let m: Value = serde_json::from_slice(&fs::read(root.join(MANIFEST)).unwrap()).unwrap();
-    assert_eq!(m["study"], "CL1B-G2-ACTOR-PAID-STATE-TRIGGERED-ROLLBACK-C10");
+    assert_eq!(
+        m["study"],
+        "CL1B-G2-ACTOR-PAID-STATE-TRIGGERED-ROLLBACK-C10"
+    );
     assert_eq!(m["cases"].as_array().unwrap().len(), 45);
     let dir = root.join("../../cl1b-ci-evidence");
     fs::create_dir_all(&dir).unwrap();
@@ -234,8 +320,12 @@ fn c11_182_original_worlds_paid_cil_service_meter_economic_calibration() {
     let mut total_native_paid = 0_u64;
 
     for (case_idx, case) in m["cases"].as_array().unwrap().iter().enumerate() {
-        let goals = case["goals"].as_array().unwrap()
-            .iter().map(|v| v.as_i64().unwrap()).collect::<Vec<_>>();
+        let goals = case["goals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_i64().unwrap())
+            .collect::<Vec<_>>();
         let base = case["name"].as_str().unwrap();
         let mut row = Vec::new();
         for (label, metered, suppress) in [
@@ -250,12 +340,27 @@ fn c11_182_original_worlds_paid_cil_service_meter_economic_calibration() {
             row.push(trial);
         }
         for (a, b) in [(0, 2), (1, 3)] {
-            assert_eq!(row[a].path, row[b].path, "{base} meter changed old source PC sequence");
-            assert_eq!(row[a].services, row[b].services, "{base} meter changed real feedback history");
-            assert_eq!(row[a].edits, row[b].edits, "{base} meter changed physical source edits");
-            assert_eq!(row[a].paid, row[b].paid + 6 * row[b].services.len() as u64,
-                "{base} meter fee mismatch");
-            assert_eq!(row[a].summary["final_signature"], row[b].summary["final_signature"]);
+            assert_eq!(
+                row[a].path, row[b].path,
+                "{base} meter changed old source PC sequence"
+            );
+            assert_eq!(
+                row[a].services, row[b].services,
+                "{base} meter changed real feedback history"
+            );
+            assert_eq!(
+                row[a].edits, row[b].edits,
+                "{base} meter changed physical source edits"
+            );
+            assert_eq!(
+                row[a].paid,
+                row[b].paid + 6 * row[b].services.len() as u64,
+                "{base} meter fee mismatch"
+            );
+            assert_eq!(
+                row[a].summary["final_signature"],
+                row[b].summary["final_signature"]
+            );
             total_meter_fees += 6 * row[b].services.len() as u64;
         }
         let d_meter = row[1].paid as i64 - row[0].paid as i64;
@@ -272,9 +377,13 @@ fn c11_182_original_worlds_paid_cil_service_meter_economic_calibration() {
     }
     let controls = m["controls"].as_array().unwrap();
     let mut adversarial = Vec::new();
-    for control in [ &controls[0], &controls[2] ] {
-        let goals = control["goals"].as_array().unwrap()
-            .iter().map(|v| v.as_i64().unwrap()).collect::<Vec<_>>();
+    for control in [&controls[0], &controls[2]] {
+        let goals = control["goals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_i64().unwrap())
+            .collect::<Vec<_>>();
         let mode = control["feedback"].as_str().unwrap();
         let name = format!("c11_{}", mode);
         let trial = run(&m, &name, &goals, true, false, mode, &dir);
@@ -293,8 +402,14 @@ fn c11_182_original_worlds_paid_cil_service_meter_economic_calibration() {
         "original_c10_published_reference_saving": 1840,
         "all_cases": records, "deceptive_records": adversarial
     });
-    fs::write(dir.join("cl1b_c11_paid_meter_native_182_worlds.json"),
-        serde_json::to_vec_pretty(&result).unwrap()).unwrap();
-    assert_eq!(savings_reference, 1840, "published C10 source-reference mismatch");
+    fs::write(
+        dir.join("cl1b_c11_paid_meter_native_182_worlds.json"),
+        serde_json::to_vec_pretty(&result).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        savings_reference, 1840,
+        "published C10 source-reference mismatch"
+    );
     println!("C11 ORIGINAL NATIVE: worlds=182 private_CIL={total_native_paid} paid_telemetry_fee={total_meter_fees} C10_ref_saving={savings_reference} C11_metered_saving={savings_metered} all_45_cases_completed");
 }

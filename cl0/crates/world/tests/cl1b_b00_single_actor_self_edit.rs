@@ -38,8 +38,7 @@ fn cl1b_b00_single_process_native_self_edit_vs_charged_suppression() {
     let initial = founder();
     let mut observed = Vec::new();
     for suppress_patch in [false, true] {
-        let mut world =
-            World::with_strict_capacity(8, 8, 16).with_native_executable_edit_trace();
+        let mut world = World::with_strict_capacity(8, 8, 16).with_native_executable_edit_trace();
         if suppress_patch {
             world = world.with_native_patchnext_disabled();
         }
@@ -59,10 +58,7 @@ fn cl1b_b00_single_process_native_self_edit_vs_charged_suppression() {
         assert_eq!(actor.registers[2], expected_r2);
         assert_eq!(attempts, if suppress_patch { 5 } else { 6 });
         assert_eq!(actor.credits, 12 - attempts as u64);
-        assert_eq!(
-            world.total_compute_inventory(),
-            Some(12 - attempts as u64)
-        );
+        assert_eq!(world.total_compute_inventory(), Some(12 - attempts as u64));
         assert_eq!(
             world
                 .events()
@@ -96,12 +92,10 @@ fn cl1b_b00_single_process_native_self_edit_vs_charged_suppression() {
             .count();
         assert_eq!(edits, usize::from(!suppress_patch));
         assert_eq!(suppressed, usize::from(suppress_patch));
-        assert!(
-            world
-                .events()
-                .iter()
-                .all(|e| e.origin == Origin::Internal(1) || e.origin == Origin::External)
-        );
+        assert!(world
+            .events()
+            .iter()
+            .all(|e| e.origin == Origin::Internal(1) || e.origin == Origin::External));
         observed.push((attempts, expected_r2));
     }
     assert_eq!(observed, [(6, 42), (5, 99)]);
