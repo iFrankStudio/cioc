@@ -621,8 +621,16 @@ fn step(out: &mut BufWriter<File>, w: &mut World, id: usize, paid: &mut usize) -
     e.kind
 }
 fn target(idx: usize, stage: usize) -> (i64, i64) {
-    let base = if idx.is_multiple_of(2) { (1, -2) } else { (-1, -3) };
-    let shift = if idx.is_multiple_of(2) { (-1, 3) } else { (1, 2) };
+    let base = if idx.is_multiple_of(2) {
+        (1, -2)
+    } else {
+        (-1, -3)
+    };
+    let shift = if idx.is_multiple_of(2) {
+        (-1, 3)
+    } else {
+        (1, 2)
+    };
     if stage == 1 {
         shift
     } else {
