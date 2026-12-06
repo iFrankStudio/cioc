@@ -43,7 +43,9 @@ fn c39_r22g_paid_budget_yield(){
    let start=total;let mut queries=Vec::new();let mut status=None;let(mut hits,mut scans,mut stores,mut checks,mut exposed)=(0_u64,0_u64,0_u64,0_u64,0_u64);
    while total-start<32_000_000&&total<CREDIT{
     let pc=w.process(1).unwrap().pc;
-    if pc==1803{hits+=1;}if pc==2098{stores+=1;}if pc==2186{checks+=1;}
+    if pc==1803{hits+=1;}
+    if pc==2098{stores+=1;}
+    if pc==2186{checks+=1;}
     if pc==2190 && w.total_compute_inventory().unwrap() < w.cell(339).unwrap() as u64{exposed+=1;}
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory(),Some(CREDIT-total));
     let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));

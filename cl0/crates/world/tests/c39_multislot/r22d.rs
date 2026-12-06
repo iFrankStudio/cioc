@@ -34,7 +34,9 @@ fn c39_r22d_prospective_multislot_stress(){
  'life: for(i,p)in stream.iter().enumerate(){
  for(j,v)in TRAIN.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(p,v)].into_iter().enumerate(){set(&mut w,2000+4*j as i64+k as i64,x)}}
  let start=total;let mut peak=w.occupied_units();let mut scans=0_usize;let(mut hits,mut replays,mut stores,mut evictions)=(0_u64,0_u64,0_u64,0_u64);let mut queries=Vec::new();let status;
- loop{if total-start>=8_000_000||total>=CREDIT{stats[si][arm][0]+=total-start;stats[si][arm][8]=stats[si][arm][8].max(peak as u64);println!("R22D CENSORED stream={si} arm={arm} epoch={i} steps={} total={total} pc={}",total-start,w.process(1).unwrap().pc);break 'life;}let pr=w.process(1).unwrap();let pc=pr.pc;if pc==1948{replays+=1;}if pc==1803{hits+=1;}if pc==2098{stores+=1;evictions+=u64::from(w.cell(w.cell(333).unwrap()+6)==Some(1));}
+ loop{if total-start>=8_000_000||total>=CREDIT{stats[si][arm][0]+=total-start;stats[si][arm][8]=stats[si][arm][8].max(peak as u64);println!("R22D CENSORED stream={si} arm={arm} epoch={i} steps={} total={total} pc={}",total-start,w.process(1).unwrap().pc);break 'life;}let pr=w.process(1).unwrap();let pc=pr.pc;if pc==1948{replays+=1;}
+ if pc==1803{hits+=1;}
+ if pc==2098{stores+=1;evictions+=u64::from(w.cell(w.cell(333).unwrap()+6)==Some(1));}
  if pc==602{let b=w.cell(306).unwrap();let q:Vec<_>=(0..w.cell(b-1).unwrap()).map(|j|w.cell(b+j).unwrap()).collect();assert_eq!(w.cell(23).unwrap(),eval(&q,[w.cell(10).unwrap(),w.cell(50).unwrap(),w.cell(51).unwrap()]));}
  if pc==1585{let a:Vec<_>=(0..w.cell(99).unwrap()).map(|j|w.cell(100+j).unwrap()).collect();let b:Vec<_>=(0..w.cell(109).unwrap()).map(|j|w.cell(110+j).unwrap()).collect();assert!(TRAIN.iter().chain(queries.iter()).all(|v|eval(&a,*v)==target(p,*v)&&eval(&b,*v)==target(p,*v)));}
  assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory(),Some(CREDIT-total));peak=peak.max(w.occupied_units());let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));if let EventKind::CellWritten{key,value}=&ev.kind{let(k,v)=(*key,*value);
