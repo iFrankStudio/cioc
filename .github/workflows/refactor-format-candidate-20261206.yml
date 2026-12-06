@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 23: exact Study137 negative sentinel and historical tuple/boolean lint cleanup.
+# Round 24: legacy bookkeeping lint cleanup; complete workspace via exact target sharding.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gate: [workspace-tests, strict-clippy, focused-replay]
+        gate: [strict-clippy, focused-replay]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,10 +80,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           cargo fmt --all -- --check
           python3 ../cl1b/ci/native-routing.py
-      - name: All workspace tests
-        if: matrix.gate == 'workspace-tests'
-        working-directory: cl0
-        run: cargo test --locked --workspace --no-fail-fast
       - name: Strict lint
         if: matrix.gate == 'strict-clippy'
         working-directory: cl0
@@ -159,3 +155,31 @@ jobs:
           grep -F 'Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs' /tmp/study137-baseline.log
           grep -F 'complete_4cell_matched_native_genotypes=[] all4_strict_negative=0 all4_strict_positive=0 all4_strict_zero=0 original_mixed_signs=0 eligible_dependent_source_phase_comparisons=22' /tmp/study137-baseline.log
           echo 'Exact historical Study137 feasibility failure reproduced; not a positive result.'
+
+  workspace-shards:
+    # Do not repeatedly start the expensive complete replay on known-red lint
+    # candidates. Every shard still checks out the identical validated SHA.
+    needs: [format, validate, baseline-c14, baseline-study137]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, other]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.format.outputs.candidate }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cl0
+      - name: Check exact candidate and run assigned complete workspace targets
+        working-directory: cl0
+        env:
+          CANDIDATE: ${{ needs.format.outputs.candidate }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          python3 ../cl1b/ci/workspace-shard.py "$SHARD" 12
