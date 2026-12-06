@@ -9,8 +9,18 @@ use std::io::{BufWriter, Write};
 const CREDITS: u64 = 500;
 const KEYS: [i64; 4] = [11, 20, 25, 28];
 
+// Rustfmt may introduce whitespace and optional trailing struct-field commas.
+// Compare the original opcode fields, values, PCs and ordering within each literal.
+fn canonical_opcode_source(source: &str) -> String {
+    source
+        .chars()
+        .filter(|ch| !ch.is_whitespace())
+        .collect::<String>()
+        .replace(",}", "}")
+}
+
 fn assert_original_f1c_source() {
-    let s = include_str!("cl1b_b56_f1c_pilot_ordered_trial.rs");
+    let s = canonical_opcode_source(include_str!("cl1b_b56_f1c_pilot_ordered_trial.rs"));
     let requisite = [
         "code[98]=Op::Branch{test:3,nonzero:110,zero:99};",
         "code[99]=Op::Const{dst:2,value:25,next:100};",
@@ -36,7 +46,7 @@ fn assert_original_f1c_source() {
     for line in requisite {
         assert!(s.contains(line), "native CIL source drift: {line}");
     }
-    let b = include_str!("cl1b_b51c_paid_search_retention.rs");
+    let b = canonical_opcode_source(include_str!("cl1b_b51c_paid_search_retention.rs"));
     assert!(b.contains("Op::Const{dst:2,value:20,next:36}"));
     assert!(b.contains("Op::Read{dst:3,address:2,next:37}"));
 }
@@ -422,7 +432,7 @@ fn b56_f1d0_exhaustive_native_paid_source_monitor_costs() {
 const F1D1_KEYS: [i64; 8] = [11, 20, 25, 26, 27, 28, 29, 40];
 
 fn f1d1_source_contract() {
-    let b53 = include_str!("cl1b_b53_native_response_correlation.rs");
+    let b53 = canonical_opcode_source(include_str!("cl1b_b53_native_response_correlation.rs"));
     for literal in [
         "Op::Const{dst:2,value:26,next:107}",
         "Op::Read{dst:1,address:2,next:108}",
