@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 INCLUDE = re.compile(r'\binclude!\s*\(\s*"([^"\n]+)"\s*\)')
-SCOPE = re.compile(r"cl1b_c38_|cl1b_c39_r(?:20[cd]|21[bfghjkl])_")
+SCOPE = re.compile(r"cl1b_c38_|cl1b_c39_r(?:3|20[bcd]|21[abfghjkl])_")
 SHARED = {"c38_frozen_shared", "c39_r20cd_shared", "c39_r21gh_shared", "c39_r21jk_shared"}
 
 

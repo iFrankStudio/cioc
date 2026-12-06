@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r20b-eval-gate.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r20b_native_eval_gate.rs'
+      - 'cl0/crates/world/tests/c39_r20b_eval_gate/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
   workflow_dispatch:
 permissions:
   contents: read

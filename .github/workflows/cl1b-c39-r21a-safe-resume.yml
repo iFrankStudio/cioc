@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r21a-safe-resume.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r21a_native_safe_resume.rs'
+      - 'cl0/crates/world/tests/c39_r21a_safe_resume/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
   workflow_dispatch:
 permissions:
   contents: read
