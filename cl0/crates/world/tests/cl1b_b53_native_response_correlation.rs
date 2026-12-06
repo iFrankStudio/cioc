@@ -451,7 +451,7 @@ fn run_case(
                             wrong[stage] += 1;
                         }
                         service_count += 1;
-                        if service_count % WINDOW == 0 && service_count < 3 * WINDOW {
+                        if service_count.is_multiple_of(WINDOW) && service_count < 3 * WINDOW {
                             emit(
                                 out,
                                 json!({"type":"lab_transition","case":id,
@@ -485,7 +485,7 @@ fn run_case(
                 before: 42,
                 after: 106,
             } => {
-                assert!(trial && trial_outputs >= 2 && trial_outputs % 2 == 0);
+                assert!(trial && trial_outputs >= 2 && trial_outputs.is_multiple_of(2));
                 trial = false;
                 retained += 1;
                 choices.push([w.cell(22).unwrap(), w.cell(21).unwrap()]);

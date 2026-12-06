@@ -25,7 +25,7 @@ fn c39_r22e_hard_task_paid_cost_profile(){
    for(j,v)in TRAIN.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(&p,v)].into_iter().enumerate(){set(&mut w,2000+4*j as i64+k as i64,x)}}
    let start=total;let mut counts=vec![0_u64;2181];let mut queries=Vec::new();let mut scans=0_u64;let mut hits=0_u64;let mut status=None;let mut peak=w.occupied_units();
    while total-start<32_000_000 && total<CREDIT{
-    let pc=w.process(1).unwrap().pc as usize;
+    let pc=w.process(1).unwrap().pc;
     counts[pc]+=1;if pc==1803{hits+=1;}
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory(),Some(CREDIT-total));peak=peak.max(w.occupied_units());
     let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));

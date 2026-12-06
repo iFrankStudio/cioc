@@ -245,7 +245,7 @@ fn run_case(
                         );
                         post_feedback_writes += 1;
                     }
-                    if total_held % WINDOW == 0 && total_held < WINDOWS * WINDOW {
+                    if total_held.is_multiple_of(WINDOW) && total_held < WINDOWS * WINDOW {
                         let new_stage = total_held / WINDOW;
                         let old = modes(a, b, arm, new_stage - 1);
                         let new = modes(a, b, arm, new_stage);

@@ -159,7 +159,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
         if let EventKind::CellWritten{key,..}= &ev.kind {if *key>=104&&*key<=103+width{write_generation.insert(*key,generation);if !sparse&&(pc0==117||pc0==131){broad_writes+=1;}}}
         if matches!(p0[pc0],Op::Delete{..}){write_generation.remove(&p.registers[0]);}
         if ((!sparse&&pc0==48)||(sparse&&pc0==420&&p.registers[1]!=0))&&generation>0&&write_generation.get(&p.registers[0]).copied().unwrap_or(0)<generation{retained_hits+=1;let v=p.registers[1]-if sparse{1000000}else{0};if v==target(xs[correct],a,b,reg,correct){retained_correct+=1;}else{stale_hits+=1;}}
-        if mode=="experience_arbitrary_lazy"||mode=="experience_arbitrary_retain"{let lookup=if mode.ends_with("_lazy"){420}else{420};if pc0==lookup{if p.registers[1]!=0{cache_hits+=1;}else{cache_misses+=1;}}
+        if mode=="experience_arbitrary_lazy"||mode=="experience_arbitrary_retain"{let lookup=420;if pc0==lookup{if p.registers[1]!=0{cache_hits+=1;}else{cache_misses+=1;}}
         if matches!(p0[pc0],Op::Delete{..}){cache_deletes+=1;}
         if let EventKind::CellWritten{key,value}= &ev.kind {if *key>=104&&*key<=103+width{assert!(*value>0&&*value<2000000);}}}
         if mode.starts_with("experience_arbitrary_budget"){if let EventKind::CellWritten{key:221,value}= &ev.kind {match pc0{460=>budget_state-=1,465=>budget_state+=1,473=>budget_state=2,476=>budget_state=0,_=>panic!("unexpected budget write")};assert_eq!(*value,budget_state);}
