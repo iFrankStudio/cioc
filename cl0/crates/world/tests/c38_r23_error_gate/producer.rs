@@ -24,8 +24,8 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
     "event"|"event_on"|"event_off"=>{
         let mut v=Vec::with_capacity(353);
         v.extend(include!("event_pc_0000_0352.rs"));
-        if mode=="event_on"{if let Op::Branch{nonzero,zero,..}=&mut v[329]{*zero=*nonzero;}}
-        if mode=="event_off"{if let Op::Branch{nonzero,zero,..}=&mut v[329]{*nonzero=*zero;}}
+        if mode=="event_on"{if let Op::Branch{nonzero,zero,..}=&mut v[329]{*zero = *nonzero;}}
+        if mode=="event_off"{if let Op::Branch{nonzero,zero,..}=&mut v[329]{*nonzero = *zero;}}
         v
     },
     _=>unreachable!()
