@@ -125,7 +125,9 @@ fn request_literal(w: &World) -> i64 {
 }
 #[derive(Debug)]
 struct Trial {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     packet: u64,
     sensed: Vec<u64>,
     source_literal: i64,

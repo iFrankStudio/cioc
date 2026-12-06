@@ -39,12 +39,14 @@ fn founder(request: i64) -> Vec<Op> {
 
 #[derive(Debug)]
 struct Trial {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     assignment: Assignment,
     schedule: [u64; 6],
     request3_writes: usize,
     request4_writes: usize,
     total_attempts: usize,
     residual_pool: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     charged_after_packets: [usize; 6],
     writers_after_packets: [(usize, usize); 6],
     final_positions: Vec<(i64, usize, u64)>,

@@ -11,19 +11,25 @@ enum Law {
 }
 #[derive(Debug)]
 struct ResultTrace {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     law: Law,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     adaptive: bool,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     schedule: Vec<u64>,
     service_writes: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     per_packet_writes: Vec<usize>,
     paid: usize,
     pool_paid_non_draw: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     source_request: i64,
     local: u64,
     pool: u64,
     pc: usize,
     stopped: bool,
     traps: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     patches: usize,
 }
 fn actual_work(w: &World, adaptive: bool) -> usize {

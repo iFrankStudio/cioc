@@ -11,9 +11,13 @@ enum Arrival {
 }
 #[derive(Clone, Debug)]
 struct ResultTrace {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     old: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     new: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arrival: Arrival,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     readback: bool,
     sampled: i64,
     first_written: i64,

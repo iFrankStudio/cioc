@@ -107,6 +107,7 @@ pub(crate) fn founder(arm: Arm) -> Vec<Op> {
 
 #[derive(Debug)]
 struct ResultTrace {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
     schedule: Vec<u64>,
     native_trials: Vec<(u64, u64, bool)>,
@@ -119,6 +120,7 @@ struct ResultTrace {
     final_pc: usize,
     local: u64,
     pool: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     stopped: bool,
     traps: usize,
 }

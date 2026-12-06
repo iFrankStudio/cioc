@@ -121,6 +121,7 @@ struct Observation {
     external_after_read: usize,
     source_restorations: usize,
     writer_senses: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     read_events: usize,
     train_true: usize,
     train_wrong: usize,

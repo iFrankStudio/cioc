@@ -217,12 +217,15 @@ fn founder(base: i64, delta: i64) -> Vec<Op> {
 
 #[derive(Debug)]
 struct Trial {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
     supply: [u64; 6],
     service_parent: usize,
     service_child: usize,
     service_by_packet: [(usize, usize); 6],
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     native_attempts: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     residual_pool: u64,
     final_positions: [(usize, u64); 2],
 }

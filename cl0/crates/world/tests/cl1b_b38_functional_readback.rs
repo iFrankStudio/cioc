@@ -141,7 +141,9 @@ fn events_since(w: &World, previous: usize, input: i64) -> (usize, usize) {
 
 #[derive(Debug)]
 struct Trial {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     history: (i64, i64),
     correct: Vec<usize>,
     incorrect: Vec<usize>,
@@ -154,6 +156,7 @@ struct Trial {
     stopped: bool,
     traps: usize,
     final_input: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     final_output: Option<i64>,
 }
 fn run(arm: Arm, history: (i64, i64)) -> Trial {

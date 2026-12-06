@@ -15,9 +15,11 @@ enum Arrival {
 #[derive(Debug)]
 struct Trial {
     arm: &'static str,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arrival: Arrival,
     packet: u64,
     native_senses: Vec<u64>,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     paid_attempts: usize,
     writes: usize,
     patched_request: i64,

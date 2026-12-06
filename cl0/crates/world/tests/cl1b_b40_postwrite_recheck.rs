@@ -52,11 +52,17 @@ fn founder(arm: Arm) -> Vec<Op> {
 }
 #[derive(Debug)]
 struct Observation {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     old: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     new: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arrival: Arrival,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     initial_sample: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     first_output: i64,
     current_input: i64,
     check_pc: usize,

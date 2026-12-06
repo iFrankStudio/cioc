@@ -190,6 +190,7 @@ enum B48Arm {
 #[derive(Debug)]
 struct B48Row {
     arm: B48Arm,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     phase_shift: bool,
     seed: usize,
     raw_correct: [usize; 3],

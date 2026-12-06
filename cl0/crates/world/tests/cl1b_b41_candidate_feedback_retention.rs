@@ -212,6 +212,7 @@ fn edge(w: &World, arm: Arm) -> usize {
 
 #[derive(Debug)]
 struct Outcome {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
     first: i64,
     second: i64,

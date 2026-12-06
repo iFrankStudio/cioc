@@ -97,6 +97,7 @@ struct Observation {
     first_output: Option<i64>,
     first_read: Option<i64>,
     first_writer: Option<i64>,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     first_verdict: Option<usize>,
     forged: usize,
     sensor_events: usize,
@@ -107,6 +108,7 @@ struct Observation {
     paid: usize,
     storage: usize,
     restored: bool,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     nodes: usize,
     clones: usize,
     final_router: usize,

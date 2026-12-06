@@ -172,6 +172,7 @@ fn births(w: &World) -> Vec<(u64, u64)> {
 
 #[derive(Debug)]
 struct Snapshot {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     arm: Arm,
     births: Vec<(u64, u64)>,
     source_edits: Vec<(u64, i64, i64)>,
@@ -180,8 +181,11 @@ struct Snapshot {
     pool: u64,
     traps: usize,
     copies: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     graph_literal_edits: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     external_actions: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     stopped: Vec<u64>,
     energy: u64,
     packet_steps: Vec<usize>,
