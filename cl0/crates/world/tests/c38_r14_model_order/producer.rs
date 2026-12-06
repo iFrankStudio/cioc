@@ -18,7 +18,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "refit_cheap"=>{
         let mut code=Vec::with_capacity(182);
-        code.extend(include!("refit_cheap_pc_0000_0181.rs"));
+        code.extend(include!("../c38_frozen_shared/refit_cheap_pc_0000_0181_fb9146d6.rs"));
         code
     },
     "degree_adapt"=>{
