@@ -1716,7 +1716,7 @@ fn c39_r18a_native_reusable_profile() {
     let initial = original.len();
     let mut stats = [[0_u64; 6]; 2];
     for (i, p) in recipes.iter().enumerate() {
-        for mode in 0..2 {
+        for (mode, s) in stats.iter_mut().enumerate() {
             let mut w = World::with_strict_capacity(96, 512, 640);
             w.load(Process::new(1, original.clone(), CREDIT)).unwrap();
             set(&mut w, 99, p.len() as i64);
@@ -1834,7 +1834,7 @@ fn c39_r18a_native_reusable_profile() {
                 }
             }
             assert_eq!(w.process(1).unwrap().credits, CREDIT - steps);
-            let s = &mut stats[mode];
+
             s[0] += steps;
             s[1] = s[1].max(peak as u64);
             s[2] += first;

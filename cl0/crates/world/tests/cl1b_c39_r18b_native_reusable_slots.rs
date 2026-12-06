@@ -2566,7 +2566,7 @@ fn c39_r18b_native_reusable_slots() {
     let original = actor();
     let mut stats = [[0_u64; 6]; 3];
     for (i, recipes) in streams.iter().enumerate() {
-        for mode in 0..3 {
+        for (mode, s) in stats.iter_mut().enumerate() {
             let mut w = World::with_strict_capacity(256, 512, 768);
             w.load(Process::new(1, original.clone(), CREDIT)).unwrap();
             set(&mut w, 50, mode as i64);
@@ -2652,7 +2652,7 @@ fn c39_r18b_native_reusable_slots() {
                 assert_eq!(clones, 0);
             }
             assert_eq!(w.process(1).unwrap().credits, CREDIT - steps);
-            let s = &mut stats[mode];
+
             s[0] += steps;
             s[1] = s[1].max(peak as u64);
             s[2] += clones;

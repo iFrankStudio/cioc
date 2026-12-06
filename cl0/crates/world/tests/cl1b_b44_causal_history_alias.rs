@@ -321,7 +321,7 @@ fn control(static_correct: bool, train: i64, holdout: i64) -> (usize, usize, usi
     );
     let mut restored = false;
     let mut score = [[0_usize; 2]; 2];
-    for phase in 0..2 {
+    for (phase, phase_score) in score.iter_mut().enumerate() {
         let expected = if phase == 0 { train } else { holdout };
         if phase == 1 {
             external(
@@ -342,7 +342,7 @@ fn control(static_correct: bool, train: i64, holdout: i64) -> (usize, usize, usi
             }
             if let EventKind::CellWritten { key: 11, value } = e.kind {
                 if static_correct || phase == 1 || restored {
-                    score[phase][usize::from(value != expected)] += 1;
+                    phase_score[usize::from(value != expected)] += 1;
                 }
             }
         }

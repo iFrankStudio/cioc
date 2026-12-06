@@ -322,24 +322,24 @@ fn b49_independent_dynamic_replay_of_native_code_mutation_and_raw_task_outputs()
     );
     eprintln!("B49_B48_UNSEEN_REPRO {:?}", sum);
     eprintln!("B49_EXPOSURE {:?}", exposure);
-    for block in 0..2 {
+    for (block, exposure_row) in exposure.iter().enumerate() {
         assert_eq!(
-            exposure[block][0][0],
+            exposure_row[0][0],
             if block == 0 { 8 * 2 * 144 } else { 4 * 2 * 144 }
         );
         assert_eq!(
-            exposure[block][1][0],
+            exposure_row[1][0],
             if block == 0 { 8 * 2 * 144 } else { 4 * 2 * 144 }
         );
         assert_eq!(
-            exposure[block][3][0],
+            exposure_row[3][0],
             if block == 0 { 8 * 2 * 144 } else { 4 * 2 * 144 }
         );
-        assert_eq!(exposure[block][0][1], 0);
-        assert_eq!(exposure[block][1][1], 0);
-        assert_eq!(exposure[block][3][1], 0);
+        assert_eq!(exposure_row[0][1], 0);
+        assert_eq!(exposure_row[1][1], 0);
+        assert_eq!(exposure_row[3][1], 0);
         // The blind-zero branch may stop; preserve its actual lost exposure.
-        assert!(exposure[block][2][0] <= if block == 0 { 8 * 2 * 144 } else { 4 * 2 * 144 });
+        assert!(exposure_row[2][0] <= if block == 0 { 8 * 2 * 144 } else { 4 * 2 * 144 });
     }
     eprintln!(
         "B49_NATIVE cases=96 trace={} NOTE independent replay pending",

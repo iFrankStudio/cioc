@@ -1927,7 +1927,7 @@ fn c39_r17b_native_hybrid_column() {
                         && eval(left, *a, x, y) != eval(right, *a, x, y)
                 })
                 .unwrap_or(99);
-            for mode in 0..4 {
+            for (mode, s) in stats.iter_mut().enumerate() {
                 let mut w = World::with_strict_capacity(96, 512, 640);
                 w.load(Process::new(1, actor(), CREDIT)).unwrap();
                 set(&mut w, 99, left.len() as i64);
@@ -1981,7 +1981,7 @@ fn c39_r17b_native_hybrid_column() {
                     }
                 }
                 assert_eq!(w.process(1).unwrap().credits, CREDIT - steps);
-                let s = &mut stats[mode];
+
                 s[0] += steps;
                 s[1] = s[1].max(peak as u64);
                 if expected == 99 {

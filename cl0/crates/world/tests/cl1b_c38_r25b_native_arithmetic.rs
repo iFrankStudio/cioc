@@ -1252,12 +1252,12 @@ fn fit_code() -> Vec<Op> {
     ]
 }
 fn expected(mut v: [i64; 6]) -> Option<[i64; 3]> {
-    for i in 0..6 {
+    for (i, value) in v.iter().enumerate() {
         if i % 2 == 0 {
-            if !(4..=31).contains(&v[i]) {
+            if !(4..=31).contains(value) {
                 return None;
             }
-        } else if !(-2048..=2048).contains(&v[i]) {
+        } else if !(-2048..=2048).contains(value) {
             return None;
         }
     }

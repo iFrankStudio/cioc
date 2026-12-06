@@ -2260,7 +2260,7 @@ fn c39_r17c_native_multicolumn() {
                     }
                 }
             }
-            for mode in 0..4 {
+            for (mode, s) in stats.iter_mut().enumerate() {
                 let mut w = World::with_strict_capacity(256, 512, 768);
                 w.load(Process::new(1, actor(), CREDIT)).unwrap();
                 set(&mut w, 99, left.len() as i64);
@@ -2324,7 +2324,7 @@ fn c39_r17c_native_multicolumn() {
                     }
                 }
                 assert_eq!(w.process(1).unwrap().credits, CREDIT - steps);
-                let s = &mut stats[mode];
+
                 s[0] += steps;
                 s[1] = s[1].max(peak as u64);
                 if expected.1 == 99 {
