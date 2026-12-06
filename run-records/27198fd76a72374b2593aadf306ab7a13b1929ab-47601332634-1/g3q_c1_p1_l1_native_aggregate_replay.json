@@ -1,0 +1,10 @@
+{
+  "study": "B56-F1d1k-G3Q-C1-P1-L1",
+  "level": "NATIVE_AGGREGATE_VS_INDEPENDENT_SOURCE_REPLAY",
+  "native_sha": "27198fd76a72374b2593aadf306ab7a13b1929ab",
+  "steps": 23939,
+  "original_output": 65,
+  "preload_control_output": 64,
+  "first_field_divergence": null,
+  "limits": "Not native event-by-event replay; no hidden task, regime shift or feedback."
+}
