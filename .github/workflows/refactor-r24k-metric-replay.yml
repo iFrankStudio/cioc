@@ -1,0 +1,67 @@
+name: CL-1B refactor R24k exact frozen metric replay
+on:
+  push:
+    branches: [cl1b-refactor-format-candidate-20261206]
+    paths: ['.github/workflows/refactor-r24k-metric-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 29456a7de172249a841c11e4f3cd424fb75781d8
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Replay exact candidate against archived original release records
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 29456a7de172249a841c11e4f3cd424fb75781d8
+          rustc --version
+          mkdir -p /tmp/r24k
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --nocapture 2>&1 | tee /tmp/r24k/native.log
+          grep -F 'test result: ok. 1 passed; 0 failed' /tmp/r24k/native.log
+          grep -E '^R24K (SALE|CENSORED|FULL|LIFE) ' /tmp/r24k/native.log | sed 's/[[:space:]]*$//' | LC_ALL=C sort > /tmp/r24k/actual.txt
+          cat > /tmp/r24k/expected.txt <<'FROZEN'
+          R24K CENSORED stream=1 initial=6000000 advance=0 epoch=0 exhausted=true status=None credits=0 pending=240000000
+          R24K CENSORED stream=1 initial=6000000 advance=2000000 epoch=0 exhausted=true status=None credits=0 pending=240000000
+          R24K CENSORED stream=1 initial=6000000 advance=5000000 epoch=1 exhausted=true status=None credits=0 pending=224000000
+          R24K FULL stream=0 initial=6000000 advance=0 unserved=0 full_reference=62090986 full_fallback=0 full_adjusted_world_saving=46545369 pool=219994732
+          R24K FULL stream=1 initial=6000000 advance=0 unserved=15 full_reference=62090986 full_fallback=62090986 full_adjusted_world_saving=-6000008 pool=15999992
+          R24K FULL stream=1 initial=6000000 advance=2000000 unserved=15 full_reference=62090986 full_fallback=62090986 full_adjusted_world_saving=-8000008 pool=13999992
+          R24K FULL stream=1 initial=6000000 advance=5000000 unserved=14 full_reference=62090986 full_fallback=51932956 full_adjusted_world_saving=-1842233 pool=25999737
+          R24K LIFE stream=0 initial=6000000 advance=0 attempted=16 stranded=0 reserve_yields=0 reserve_activations=0 exhausted=false pending=0 wakes=16 deposits=16 draws=16 cold=[1833055, 10158030, 1557739, 1839474] advances=0 lost_advances=0 sales=16 correct_sales=16 reuse_sales=12 learned_sales=4 refusals=0 sunk=0 seller_steps=15540333 buyer_steps=5284 transfers=36000000 seller_net=20459651 buyer_cost=36005268 buyer_reference=62090986 fallback_cost=0 adjusted_buyer_saving=26085718 positive_customers=16 world_spent=15545617 adjusted_world_saving=46545369
+          R24K LIFE stream=1 initial=6000000 advance=0 attempted=1 stranded=1 reserve_yields=0 reserve_activations=0 exhausted=true pending=240000000 wakes=0 deposits=1 draws=0 cold=[1833055, 10158030, 1557739, 1839474] advances=0 lost_advances=0 sales=0 correct_sales=0 reuse_sales=0 learned_sales=0 refusals=0 sunk=0 seller_steps=6000000 buyer_steps=8 transfers=0 seller_net=-6000000 buyer_cost=8 buyer_reference=10158030 fallback_cost=10158030 adjusted_buyer_saving=-8 positive_customers=0 world_spent=6000008 adjusted_world_saving=-6000008
+          R24K LIFE stream=1 initial=6000000 advance=2000000 attempted=1 stranded=1 reserve_yields=0 reserve_activations=0 exhausted=true pending=240000000 wakes=0 deposits=1 draws=0 cold=[1833055, 10158030, 1557739, 1839474] advances=2000000 lost_advances=2000000 sales=0 correct_sales=0 reuse_sales=0 learned_sales=0 refusals=0 sunk=0 seller_steps=8000000 buyer_steps=8 transfers=2000000 seller_net=-6000000 buyer_cost=2000008 buyer_reference=10158030 fallback_cost=10158030 adjusted_buyer_saving=-2000008 positive_customers=0 world_spent=8000008 adjusted_world_saving=-8000008
+          R24K LIFE stream=1 initial=6000000 advance=5000000 attempted=2 stranded=1 reserve_yields=0 reserve_activations=0 exhausted=true pending=224000000 wakes=1 deposits=2 draws=1 cold=[1833055, 10158030, 1557739, 1839474] advances=5000000 lost_advances=0 sales=1 correct_sales=1 reuse_sales=0 learned_sales=1 refusals=0 sunk=0 seller_steps=11999999 buyer_steps=264 transfers=6000000 seller_net=-6000000 buyer_cost=6000263 buyer_reference=11991085 fallback_cost=1833055 adjusted_buyer_saving=4157767 positive_customers=1 world_spent=12000263 adjusted_world_saving=-1842233
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=0 target=0 sold=true hits=0 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=5148230 cumulative_world_cost=1852127
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=1 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=6142325 cumulative_world_cost=1858389
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=10 target=1 sold=true hits=1 upfront=0 final_fee=6000000 cold=10158030 buyer_cost=6000255 equivalent_cost=6000255 seller_remaining=19918138 cumulative_world_cost=12085483
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=11 target=1 sold=true hits=1 upfront=0 final_fee=6000000 cold=10158030 buyer_cost=6000255 equivalent_cost=6000255 seller_remaining=25912379 cumulative_world_cost=12091497
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=12 target=2 sold=true hits=0 upfront=0 final_fee=1000000 cold=1557739 buyer_cost=1000303 equivalent_cost=1000303 seller_remaining=25335045 cumulative_world_cost=13669134
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=13 target=3 sold=true hits=0 upfront=0 final_fee=1000000 cold=1839474 buyer_cost=1000393 equivalent_cost=1000393 seller_remaining=24475499 cumulative_world_cost=15529073
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=14 target=2 sold=true hits=1 upfront=0 final_fee=1000000 cold=1557739 buyer_cost=1000303 equivalent_cost=1000303 seller_remaining=25469020 cumulative_world_cost=15535855
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=15 target=3 sold=true hits=1 upfront=0 final_fee=1000000 cold=1839474 buyer_cost=1000393 equivalent_cost=1000393 seller_remaining=26459651 cumulative_world_cost=15545617
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=2 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=7136420 cumulative_world_cost=1864651
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=3 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=8130515 cumulative_world_cost=1870913
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=4 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=9124610 cumulative_world_cost=1877175
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=5 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=10118705 cumulative_world_cost=1883437
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=6 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=11112800 cumulative_world_cost=1889699
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=7 target=0 sold=true hits=1 upfront=0 final_fee=1000000 cold=1833055 buyer_cost=1000357 equivalent_cost=1000357 seller_remaining=12106895 cumulative_world_cost=1895961
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=8 target=1 sold=true hits=0 upfront=0 final_fee=6000000 cold=10158030 buyer_cost=6000255 equivalent_cost=6000255 seller_remaining=7929656 cumulative_world_cost=12073455
+          R24K SALE stream=0 initial=6000000 advance=0 epoch=9 target=1 sold=true hits=1 upfront=0 final_fee=6000000 cold=10158030 buyer_cost=6000255 equivalent_cost=6000255 seller_remaining=13923897 cumulative_world_cost=12079469
+          R24K SALE stream=1 initial=6000000 advance=5000000 epoch=0 target=1 sold=true hits=0 upfront=5000000 final_fee=1000000 cold=10158030 buyer_cost=6000255 equivalent_cost=6000255 seller_remaining=1823255 cumulative_world_cost=10177000
+          FROZEN
+          LC_ALL=C sort -o /tmp/r24k/expected.txt /tmp/r24k/expected.txt
+          test "$(wc -l < /tmp/r24k/actual.txt)" -eq 28
+          diff -u /tmp/r24k/expected.txt /tmp/r24k/actual.txt
+          echo '28/28 exact R24K metric records match original source 047b6e8521cb8567695ef48cb6abe14d67801261, job 145700362912.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24k-frozen-replay-29456a7de172249a841c11e4f3cd424fb75781d8
+          path: /tmp/r24k/
