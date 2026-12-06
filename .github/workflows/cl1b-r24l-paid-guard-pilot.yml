@@ -1,0 +1,43 @@
+name: CL-1B R24L paid guard engineering pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24l-paid-guard-pilot.yml'
+      - 'cl1b/analysis/r24l_paid_guard_pilot.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize preregistered guard pilot on frozen test fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24l"
+          python3 cl1b/analysis/r24l_paid_guard_pilot.py instrument
+          test "$(git diff --name-only)" = 'cl0/crates/world/tests/c39_multislot/r24k.rs'
+          git diff --check
+          git diff > "$RUNNER_TEMP/r24l/pilot.patch"
+      - name: Run all sixteen matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24l/native.log"
+      - name: Audit full denominator and accounting without outcome selection
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24l_paid_guard_pilot.py audit "$RUNNER_TEMP/r24l/native.log" | tee "$RUNNER_TEMP/r24l/pilot.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24l-paid-guard-pilot-${{ github.sha }}
+          path: ${{ runner.temp }}/r24l/
