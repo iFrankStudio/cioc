@@ -29,7 +29,7 @@ fn c39_r22l_prospective_reserve_policy_ablation(){
  }}
  assert_eq!(candidates.len(),3739);
  let pool:Vec<_>=candidates.iter().filter(|p|p.len()==5&&!prior.contains(p)).cloned().collect();
- let mut seed=0xC39_22C_20261205_u64;let mut chosen=Vec::new();
+ let mut seed=0x00C3_922C_2026_1205_u64;let mut chosen=Vec::new();
  while chosen.len()<13{seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;let p=pool[(seed%(pool.len()as u64))as usize].clone();if !chosen.contains(&p){chosen.push(p);}}
  let schedules=[vec![0,1,0,2,1,2,0],vec![3,4,5,6,3,4,5],vec![7,8,9,10,11,12,7]];
  let streams:Vec<Vec<Vec<i64>>>=schedules.iter().map(|s|s.iter().map(|&i|chosen[i].clone()).collect()).collect();

@@ -369,7 +369,7 @@ fn p4f0_original_native_110_world_24_stage_event_armed_policy_falsifier() {
     let mut pairs = Vec::<Value>::new();
     let mut counts = BTreeMap::<String, (i64, i64, u64, u64, u64, u64)>::new();
     let mut total = 0_u64;
-    for pair in arms.chunks_exact(2) {
+    for pair in arms.as_chunks::<2>().0 {
         let on_arm = &pair[0];
         let off_arm = &pair[1];
         assert_eq!(on_arm["goals"], off_arm["goals"]);
@@ -383,7 +383,7 @@ fn p4f0_original_native_110_world_24_stage_event_armed_policy_falsifier() {
             assert_eq!(x["completed_stages"], 24);
             assert_eq!(x["actual_truthful_matches"], 24);
             assert_eq!(x["paid_edge_edits"].as_array().unwrap().len(), 1);
-            assert!(x["paid_const_edits"].as_array().unwrap().len() >= 1);
+            assert!(!x["paid_const_edits"].as_array().unwrap().is_empty());
         }
         assert_eq!(on["final_failure_edge"], 83);
         assert_eq!(off["final_failure_edge"], 13);

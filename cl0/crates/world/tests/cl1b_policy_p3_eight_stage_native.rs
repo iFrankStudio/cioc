@@ -333,7 +333,7 @@ fn policy_p3_eight_stage_native_regime_transfer_and_controls() {
     let mut pairs = Vec::<Value>::new();
     let mut sums = std::collections::BTreeMap::<String, (i64, i64, usize)>::new();
     let mut total_steps = 0_u64;
-    for two in arms.chunks_exact(2) {
+    for two in arms.as_chunks::<2>().0 {
         let first = &two[0];
         let second = &two[1];
         assert_eq!(first["goals"], second["goals"]);

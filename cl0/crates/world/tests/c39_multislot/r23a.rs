@@ -191,7 +191,7 @@ Op::Write{address:3,value:0,next:0},
 ]}
 #[test]
 fn c39_r23a_paid_recipe_exchange(){
- let tasks=vec![vec![1,4,2,5,1],vec![5,0,0,4,4],vec![1,4,2,5,1],vec![5,0,0,4,4],vec![12],vec![1,4,2,5,1],vec![5,0,0,4,4]];
+ let tasks=[vec![1,4,2,5,1],vec![5,0,0,4,4],vec![1,4,2,5,1],vec![5,0,0,4,4],vec![12],vec![1,4,2,5,1],vec![5,0,0,4,4]];
  let challenge=[[12,1,-4],[-11,2,7],[13,-4,-10]];
  for reward in [0_i64,2_000_000]{
   let mut code=actor();

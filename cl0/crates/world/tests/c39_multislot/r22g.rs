@@ -11,7 +11,7 @@
 // This is a researcher-designed regulation mechanism, not autonomous invention.
 #[test]
 fn c39_r22g_paid_budget_yield(){
- let tasks=vec![vec![5,0,0,4,4],vec![1,4,2,5,1],vec![5,0,0,4,4],vec![1,4,2,5,1]];
+ let tasks=[vec![5,0,0,4,4],vec![1,4,2,5,1],vec![5,0,0,4,4],vec![1,4,2,5,1]];
  for active in [false,true]{
   let mut code=actor();
   assert_eq!(code.len(),2181);

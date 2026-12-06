@@ -17,7 +17,7 @@ fn c39_r22d_prospective_multislot_stress(){
  // Prospective sequence generation, before any world runs. No preflight or replacement.
  let historical:Vec<Vec<i64>>=vec![vec![0,2,2,5,4],vec![2,1,5,4],vec![4,1,3,4,4],vec![0,0,2],vec![5,2,3,0],vec![3,4,2,2],vec![4,4,5,1],vec![3,0,4,3],vec![4,4,4,4,1],vec![5,3,0,3,3],vec![5,4,1,0,2],vec![5,4,2,5,2]];
  let pool:Vec<_>=candidates.iter().filter(|p|p.len()==5&&!historical.contains(p)).cloned().collect();
- let mut seed=0xC39_22D_20261204_u64;let mut chosen=Vec::new();
+ let mut seed=0x00C3_922D_2026_1204_u64;let mut chosen=Vec::new();
  while chosen.len()<18{seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;let p=pool[(seed%(pool.len() as u64))as usize].clone();if !chosen.contains(&p){chosen.push(p);}}
  let schedules=[vec![0,1,2,0,3,1,2,3],vec![4,5,6,7,8,9,4,5],vec![10,11,12,13,14,15,16,17]];
  let streams:Vec<Vec<Vec<i64>>>=schedules.iter().map(|s|s.iter().map(|&i|chosen[i].clone()).collect()).collect();
@@ -34,8 +34,8 @@ fn c39_r22d_prospective_multislot_stress(){
  let mut total=0_u64;
  'life: for(i,p)in stream.iter().enumerate(){
  for(j,v)in TRAIN.iter().copied().enumerate(){for(k,x)in [v[0],v[1],v[2],target(p,v)].into_iter().enumerate(){set(&mut w,2000+4*j as i64+k as i64,x)}}
- let start=total;let mut peak=w.occupied_units();let mut scans=0_usize;let(mut hits,mut replays,mut stores,mut evictions)=(0_u64,0_u64,0_u64,0_u64);let mut queries=Vec::new();let status;
- loop{if total-start>=8_000_000||total>=CREDIT{stats[si][arm][0]+=total-start;stats[si][arm][8]=stats[si][arm][8].max(peak as u64);println!("R22D CENSORED stream={si} arm={arm} epoch={i} steps={} total={total} pc={}",total-start,w.process(1).unwrap().pc);break 'life;}let pr=w.process(1).unwrap();let pc=pr.pc;if pc==1948{replays+=1;}
+ let start=total;let mut peak=w.occupied_units();let mut scans=0_usize;let(mut hits,mut stores,mut evictions)=(0_u64,0_u64,0_u64);let mut queries=Vec::new();let status;
+ loop{if total-start>=8_000_000||total>=CREDIT{stats[si][arm][0]+=total-start;stats[si][arm][8]=stats[si][arm][8].max(peak as u64);println!("R22D CENSORED stream={si} arm={arm} epoch={i} steps={} total={total} pc={}",total-start,w.process(1).unwrap().pc);break 'life;}let pr=w.process(1).unwrap();let pc=pr.pc;
  if pc==1803{hits+=1;}
  if pc==2098{stores+=1;evictions+=u64::from(w.cell(w.cell(333).unwrap()+6)==Some(1));}
  if pc==602{let b=w.cell(306).unwrap();let q:Vec<_>=(0..w.cell(b-1).unwrap()).map(|j|w.cell(b+j).unwrap()).collect();assert_eq!(w.cell(23).unwrap(),eval(&q,[w.cell(10).unwrap(),w.cell(50).unwrap(),w.cell(51).unwrap()]));}
