@@ -394,8 +394,16 @@ fn native_step(out: &mut BufWriter<File>, w: &mut World, id: usize, paid: &mut u
     e.kind
 }
 fn task(seed_idx: usize, stage: usize) -> (i64, i64) {
-    let old = if seed_idx.is_multiple_of(2) { (1, -2) } else { (-1, -3) };
-    let shifted = if seed_idx.is_multiple_of(2) { (-1, 3) } else { (1, 2) };
+    let old = if seed_idx.is_multiple_of(2) {
+        (1, -2)
+    } else {
+        (-1, -3)
+    };
+    let shifted = if seed_idx.is_multiple_of(2) {
+        (-1, 3)
+    } else {
+        (1, 2)
+    };
     if stage == 1 {
         shifted
     } else {
