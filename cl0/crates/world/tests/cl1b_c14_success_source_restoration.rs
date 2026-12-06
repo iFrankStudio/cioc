@@ -524,7 +524,9 @@ fn c14_original_274_native_paid_success_code_record_and_physical_restore() {
 // Fail closed for any different panic or unexpected successful return. This
 // executes the original unmodified case sequence, not a replacement graph.
 #[test]
-#[should_panic(expected = "C14 unattested success record: case=c14_double_reversal_a0_d0_truth_success_restore arm=truth_success_restore mode=truth paid=9 service=2 pc173=None pc52=None cell41=None")]
+#[should_panic(
+    expected = "C14 unattested success record: case=c14_double_reversal_a0_d0_truth_success_restore arm=truth_success_restore mode=truth paid=9 service=2 pc173=None pc52=None cell41=None"
+)]
 fn c14_historical_protocol_rejected_at_exact_initial_success() {
     c14_original_274_native_paid_success_code_record_and_physical_restore();
 }
