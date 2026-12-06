@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 19: all reported independent-if and assignment layout spans corrected.
+# Round 20: preserve historical trial report fields and fixed matrices; remove unused mut.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
