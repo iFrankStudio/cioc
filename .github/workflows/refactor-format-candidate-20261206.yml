@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 9: B51d-B55 observer source-token contracts.
+# Round 10: explicit B53/B54 protocol patterns; retain B51d-B55 replay coverage.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
