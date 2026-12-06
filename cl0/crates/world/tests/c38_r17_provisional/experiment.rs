@@ -17,7 +17,8 @@ fn c38_r17_native_provisional(){
                                     if reg=="alias"&&mode=="compact_fixed"{assert!(r.alias_bad>0);}
                                 }
                                 if mode=="compact_fixed"{assert_eq!(r.evidence_checks,0);}
-                                if mode.starts_with("prov"){assert!(r.rebuilds<=r.provisional);assert!(r.confirmations<=r.trials);if initial==30000&&reg=="clean"{assert_eq!(r.provisional,0);assert_eq!(r.probes,2);}if initial==30000&&reg=="quad_grow"&&mode=="prov_two"{assert_eq!(r.rebuilds,2);assert_eq!(r.false_rebuilds,0);}}
+                                if mode.starts_with("prov"){assert!(r.rebuilds<=r.provisional);assert!(r.confirmations<=r.trials);if initial==30000&&reg=="clean"{assert_eq!(r.provisional,0);assert_eq!(r.probes,2);}
+                                if initial==30000&&reg=="quad_grow"&&mode=="prov_two"{assert_eq!(r.rebuilds,2);assert_eq!(r.false_rebuilds,0);}}
                                 println!("a={a} reg={reg} schedule={schedule} price={price} reward={reward} initial={initial} mode={mode} {r:?}");
                             }
                         }

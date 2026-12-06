@@ -24,7 +24,7 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     "shadow_adapt"|"shadow_force"|"shadow_credit_off"=>{
       let mut v=Vec::with_capacity(377);
       v.extend(include!("shadow_adapt_pc_0000_0376.rs"));
-      if mode=="shadow_force"{if let Op::Branch{nonzero,zero,..}=&mut v[290]{*nonzero=*zero;}}
+      if mode=="shadow_force"{if let Op::Branch{nonzero,zero,..}=&mut v[290]{*nonzero= *zero;}}
       if mode=="shadow_credit_off"{v[358]=Op::Write{address:0,value:1,next:359};}
       v
     },

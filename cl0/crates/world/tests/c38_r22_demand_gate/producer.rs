@@ -20,8 +20,8 @@ fn producer(mode:&str,price:i64,width:i64)->Vec<Op>{
         let threshold=(4*(price+262)+11*(width+4)+60)/(price+540)+1;
         let mut v=Vec::with_capacity(348);
         v.extend(include!("demand_pc_0000_0347.rs"));
-        if mode=="demand_on"{if let Op::Branch{nonzero,zero,..}=&mut v[339]{*nonzero=*zero;}}
-        if mode=="demand_off"{if let Op::Branch{nonzero,zero,..}=&mut v[339]{*zero=*nonzero;}}
+        if mode=="demand_on"{if let Op::Branch{nonzero,zero,..}=&mut v[339]{*nonzero= *zero;}}
+        if mode=="demand_off"{if let Op::Branch{nonzero,zero,..}=&mut v[339]{*zero= *nonzero;}}
         v
     },
     _=>unreachable!()

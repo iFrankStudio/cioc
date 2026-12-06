@@ -88,7 +88,8 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initi
             if matches!(&ev.kind,EventKind::CellWritten{key:47,value} if *value>0){confirmations+=1;}
         }
         if mode.starts_with("econ")&&ev.process==1{
-            if let EventKind::CellWritten{key:75,value}=&ev.kind{blocks+=1;assert!(*value==0||*value==1);if *value==1{learn_blocks+=1;}if last_policy.is_some()&&last_policy!=Some(*value){switches+=1;}last_policy=Some(*value);}
+            if let EventKind::CellWritten{key:75,value}=&ev.kind{blocks+=1;assert!(*value==0||*value==1);if *value==1{learn_blocks+=1;}
+            if last_policy.is_some()&&last_policy!=Some(*value){switches+=1;}last_policy=Some(*value);}
             if matches!(&ev.kind,EventKind::CellWritten{key:72|73,..}){measured+=1;}
             if let EventKind::CellWritten{key:80,value}=&ev.kind{assert!(*value>0);diag_cost+=*value;}
         }
