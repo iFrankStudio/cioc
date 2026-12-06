@@ -1,0 +1,44 @@
+name: CL-1B R24d historical refusal suffix observer
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24d-exit-observer.yml'
+      - 'cl1b/analysis/r24d_exit_observer.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Observe only the frozen runner in disposable checkout
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24d-exit"
+          python3 cl1b/analysis/r24d_exit_observer.py instrument
+          test "$(git diff --name-only)" = 'cl0/crates/world/tests/c39_multislot/r24d.rs'
+          git diff --check
+          git diff > "$RUNNER_TEMP/r24d-exit/observer.patch"
+      - name: Replay the original six lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24d_bounded_cold_start_search -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24d-exit/native.log"
+          grep -F 'test result: ok. 1 passed; 0 failed' "$RUNNER_TEMP/r24d-exit/native.log"
+      - name: Reconcile all frozen outcomes and the refusal suffix
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24d_exit_observer.py audit "$RUNNER_TEMP/r24d-exit/native.log" | tee "$RUNNER_TEMP/r24d-exit/observer.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24d-exit-observer-${{ github.sha }}
+          path: ${{ runner.temp }}/r24d-exit/
