@@ -640,7 +640,31 @@ fn full_32_tag_grandchild_mutation_by_assembled_child_in_native_cil() {
         println!("Study122 ORIGINAL descriptor_tag={tag} child_native_mutation_both={} real_grandchildren_both={} source3_out={:?} source8_out={:?}",a.2&&b.2,a.0&&b.0,a.1,b.1);
     }
     assert!(!seen[&(99, 3)].0 && !seen[&(99, 8)].0);
-    let effective_changed_tags = code_mutation_tags - 1; // tag1 replaces Add with identical Add
-    assert_eq!(effective_changed_tags, 30);
-    println!("Study122 ORIGINAL COMPLETE: tag_denominator=32 source_controls=2 fixed_native_worlds=66 valid_actor_graphreplace_tags={code_mutation_tags} truly_changed_grandchild_opcode_tags={effective_changed_tags} native_grandchild_tags={grandchild_birth_tags} source_responsive_grandchild_tags={responsive_tags} [SCRIPTED_BUILDER_NOT_NATURAL_CODE_ORIGIN]");
+    // Study122 originally ran before tag31 was assigned. Do not rewrite
+    // the historical 31/32 result: assert the original supported domain
+    // separately, then require the exact later ABI extension.
+    for tag in 0_i64..31 {
+        for source in [3_i64, 8_i64] {
+            let expected_output = match tag {
+                1 => Some(source + 1),
+                2 => Some(source - 1),
+                _ => None,
+            };
+            assert_eq!(seen[&(tag, source)], (true, expected_output, true));
+        }
+    }
+    assert_eq!(
+        Op::decode_instruction([31, 0, 0, 2, 5]).unwrap(),
+        Op::SenseComputePool { dst: 0, next: 0 }
+    );
+    for source in [3_i64, 8_i64] {
+        assert_eq!(seen[&(31, source)], (true, None, true));
+        assert_eq!(seen[&(99, source)], (false, None, false));
+    }
+    assert_eq!(code_mutation_tags, 32);
+    assert_eq!(grandchild_birth_tags, 32);
+    assert_eq!(responsive_tags, 2);
+    let effective_changed_tags = code_mutation_tags - 1; // identical Add1
+    assert_eq!(effective_changed_tags, 31);
+    println!("Study122 ABI REPLAY COMPLETE: tag_denominator=32 source_controls=2 fixed_native_worlds=66 valid_actor_graphreplace_tags={code_mutation_tags} truly_changed_grandchild_opcode_tags={effective_changed_tags} native_grandchild_tags={grandchild_birth_tags} source_responsive_grandchild_tags={responsive_tags} [SCRIPTED_BUILDER_NOT_NATURAL_CODE_ORIGIN]");
 }

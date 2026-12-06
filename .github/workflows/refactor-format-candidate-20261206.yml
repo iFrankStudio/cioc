@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 26: close remaining known strict lint diagnostics; enable exact full shard gate.
+# Round 27: Study122 exact historical ABI compatibility replay; retain full shard gate.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -159,7 +159,7 @@ jobs:
   workspace-shards:
     # Do not repeatedly start the expensive complete replay on known-red lint
     # candidates. Every shard still checks out the identical validated SHA.
-    needs: [format, validate, baseline-c14, baseline-study137]
+    needs: [format, validate, baseline-c14, baseline-study137, baseline-study122]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -183,3 +183,43 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           python3 ../cl1b/ci/workspace-shard.py "$SHARD" 12
+
+  baseline-study122:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: 8a54721019bcc860a30cdc301b0f75f1b16c22ec
+            abi: original
+          - ref: ed9e1599045a286e6c11e1848db967d753d52c42
+            abi: pre-format
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check historical Study122 on exact registered ABI
+        working-directory: cl0
+        env:
+          BASE: ${{ matrix.ref }}
+          ABI: ${{ matrix.abi }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$BASE"
+          set +e
+          cargo test --locked -p cl0-world --test study122_child_native_mutated_grandchild -- --nocapture > /tmp/study122.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/study122.log
+          if [ "$ABI" = original ]; then
+            test "$status" -eq 0
+            grep -F 'valid_actor_graphreplace_tags=31 truly_changed_grandchild_opcode_tags=30 native_grandchild_tags=31 source_responsive_grandchild_tags=2' /tmp/study122.log
+          else
+            test "$status" -eq 101
+            grep -F 'descriptor_tag=31 child_native_mutation_both=true real_grandchildren_both=true source3_out=None source8_out=None' /tmp/study122.log
+            grep -F 'left: 31' /tmp/study122.log
+            grep -F 'right: 30' /tmp/study122.log
+            grep -F 'test full_32_tag_grandchild_mutation_by_assembled_child_in_native_cil ... FAILED' /tmp/study122.log
+          fi
