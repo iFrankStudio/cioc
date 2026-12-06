@@ -215,22 +215,6 @@ fn child_genome(tag: i64) -> Vec<Op> {
     ]
 }
 
-fn native_wrote_value(world: &World, pid: u64, key: i64, value: i64) -> usize {
-    let writes: Vec<_> = world
-        .events()
-        .iter()
-        .filter(|e| {
-            e.origin == Origin::Internal(pid)
-                && matches!(e.kind, EventKind::CellWritten{key:k,value:v} if k==key && v==value)
-        })
-        .collect();
-    assert!(
-        !writes.is_empty(),
-        "actor {pid} never wrote the sourced target {key}={value}"
-    );
-    writes.len()
-}
-
 /// Count true actor-native source→output (not a host-computed stand-in).
 fn actor_sensor_and_output(w: &World, pid: u64, source: i64) -> Option<i64> {
     let read = w.events().iter().find(|e| {
@@ -355,8 +339,8 @@ fn complete_precommitted_32_tag_native_assembler_child_grandchild_census() {
                 real_tag_read,
                 "the tag must be obtained by native descriptor read"
             );
-            assert!(desc_count >= 25 && desc_count <= 85);
-            assert!(replacements.len() >= 4 && replacements.len() <= 17);
+            assert!((25..=85).contains(&desc_count));
+            assert!((4..=17).contains(&replacements.len()));
             let parent_birth: Vec<_> = w
                 .events()
                 .iter()

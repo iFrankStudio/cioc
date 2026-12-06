@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 14: targeted lint cleanup and C14 fail-closed provenance diagnostics.
+# Round 15: exact historical C14 rejection sentinel; continue workspace after other failures.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -83,7 +83,7 @@ jobs:
       - name: All workspace tests
         if: matrix.gate == 'workspace-tests'
         working-directory: cl0
-        run: cargo test --locked --workspace
+        run: cargo test --locked --workspace --no-fail-fast
       - name: Strict lint
         if: matrix.gate == 'strict-clippy'
         working-directory: cl0
@@ -125,4 +125,13 @@ jobs:
         working-directory: cl0
         run: |
           test "$(git rev-parse HEAD)" = "ed9e1599045a286e6c11e1848db967d753d52c42"
-          cargo test --locked -p cl0-world --test cl1b_c14_success_source_restoration -- --nocapture
+          set +e
+          cargo test --locked -p cl0-world --test cl1b_c14_success_source_restoration -- --nocapture > /tmp/c14-baseline.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/c14-baseline.log
+          test "$status" -eq 101
+          grep -F "panicked at crates/world/tests/cl1b_c14_success_source_restoration.rs:160:32:" /tmp/c14-baseline.log
+          grep -F 'called `Option::unwrap()` on a `None` value' /tmp/c14-baseline.log
+          grep -F 'test c14_original_274_native_paid_success_code_record_and_physical_restore ... FAILED' /tmp/c14-baseline.log
+          echo 'Reproduced exact known negative on frozen baseline; not a positive C14 result.'
