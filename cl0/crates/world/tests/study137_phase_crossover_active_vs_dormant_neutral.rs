@@ -777,7 +777,9 @@ fn native_39_node_active_mutation_vs_true_dormant_neutral_whole_code_allele_cont
 // Reproduce all frozen worlds and exact negative metrics, then require the
 // original feasibility gate to fail. A different panic or success is failure.
 #[test]
-#[should_panic(expected = "Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs")]
+#[should_panic(
+    expected = "Study137 preregistered strict matched four-cell phase-crossover feasibility gate FAILED; retain all original logs"
+)]
 fn study137_historical_four_cell_feasibility_rejection() {
     run_original_phase_crossover(true);
 }
