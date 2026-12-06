@@ -64,6 +64,7 @@ fn pc(map: &Value, name: &str) -> usize {
         .as_u64()
         .unwrap_or_else(|| panic!("missing registered original PC {name}")) as usize
 }
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn execute_original(
     source: &[Value],
     sites: &Value,

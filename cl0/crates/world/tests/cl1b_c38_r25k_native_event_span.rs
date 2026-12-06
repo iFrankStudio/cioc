@@ -448,28 +448,39 @@ fn target(x: i64, a: i64, b: i64, reg: &str, i: usize) -> i64 {
 
 #[derive(Debug)]
 struct Row {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     steps: u64,
     probes: u64,
     sales: u64,
     rejected: u64,
     correct: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     peak: usize,
     producer: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     buyer: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     trap: bool,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     data_peak: usize,
     diagnostics: u64,
     rebuilds: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     bad: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     distinct: usize,
     query_service: u64,
     verify_service: u64,
     own_steps: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     skips: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     permits: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     blocks: u64,
     reused: u64,
     failed: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     domain_bad: u64,
     arithmetic: u64,
     arithmetic_reject: u64,
@@ -479,8 +490,10 @@ struct Row {
     density_blocks: u64,
     span_opportunities: u64,
     span_blocks: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     span_disagree: u64,
 }
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn trial(
     mode: &str,
     a: i64,
@@ -572,7 +585,7 @@ fn trial(
     let (mut service, mut query_service, mut verify_service, mut own_steps) =
         (0_u64, 0_u64, 0_u64, 0_u64);
     let mut request = 0_i64;
-    let (mut skips, mut permits, mut blocks) = (0_u64, 0_u64, 0_u64);
+    let (skips, mut permits, blocks) = (0_u64, 0_u64, 0_u64);
     let (mut reused, mut failed, mut domain_bad) = (0_u64, 0_u64, 0_u64);
     let (mut arithmetic, mut arithmetic_reject) = (0_u64, 0_u64);
     let (mut recovery_opportunities, mut recovery_blocks) = (0_u64, 0_u64);

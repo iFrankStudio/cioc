@@ -55,6 +55,7 @@ fn mode_oracle(g: [i64; 3]) -> Vec<i64> {
         })
         .collect()
 }
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn run(
     frozen: &[Value],
     name: &str,

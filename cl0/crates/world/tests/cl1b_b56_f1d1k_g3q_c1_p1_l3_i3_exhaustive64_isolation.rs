@@ -52,6 +52,7 @@ fn semantic_modes(a: i64, b: i64, c: i64) -> Vec<i64> {
         })
         .collect()
 }
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn run_original(
     template: &[Value],
     name: &str,

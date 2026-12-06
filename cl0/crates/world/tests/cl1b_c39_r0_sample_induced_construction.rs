@@ -2209,11 +2209,16 @@ fn set(w: &mut World, key: i64, value: i64) {
 }
 #[derive(Debug)]
 struct Row {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     steps: u64,
     training: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     production: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     peak: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     clones: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     patches: usize,
     correct: usize,
     selected: [usize; 3],

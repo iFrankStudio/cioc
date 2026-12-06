@@ -111,9 +111,11 @@ fn emit(writer: &mut BufWriter<File>, v: Value) {
 #[derive(Debug)]
 struct NativeCase {
     block: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     seed: usize,
     shift: bool,
     arm: Arm,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     inputs: [i64; 3],
     paid: usize,
     correct: [usize; 3],

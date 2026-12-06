@@ -350,12 +350,18 @@ fn builder() -> Vec<Op> {
 #[derive(Debug)]
 struct Row {
     steps: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     peak: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     encoded: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     copied: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     launched: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     poll: u64,
     result: i64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     initial_code: usize,
 }
 fn trial(mode: &str, mask: u32, n: i64, seed: i64) -> Row {

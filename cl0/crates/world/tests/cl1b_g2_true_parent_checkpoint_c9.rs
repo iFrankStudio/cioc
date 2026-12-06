@@ -106,7 +106,7 @@ fn run(m: &Value, arm: &Value, dir: &std::path::Path) -> Value {
     let mut paid_gate_records = Vec::<Value>::new();
     let mut actor_readback_writes = 0_u64;
     let mut attested_gate_checks = 0_u64;
-    let mut attested_gate_mismatches = 0_u64;
+    let attested_gate_mismatches = 0_u64;
     let mut attested_after_suppressed_patch = 0_u64;
     let mut last_executed_const_step: Option<u64> = None;
     let mut last_attested_step: Option<u64> = None;

@@ -629,10 +629,14 @@ fn expected(mask: u32, n: i64, seed: i64, amount: i64) -> i64 {
 struct Row {
     steps: u64,
     peak: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     attempts: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     edits: usize,
     correct: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     changed: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     credit: u64,
 }
 fn trial(mode: &str, masks: &[u32], n: i64, cap: usize) -> Option<Row> {

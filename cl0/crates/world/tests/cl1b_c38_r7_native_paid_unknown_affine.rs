@@ -2103,13 +2103,18 @@ fn target(x: i64, a: i64, b: i64, e: i64) -> i64 {
 }
 #[derive(Debug)]
 struct Row {
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     steps: u64,
     probes: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     sales: u64,
     rejected: u64,
     correct: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     peak: usize,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     producer: u64,
+    #[allow(dead_code)] // Preserve historical evidence metadata.
     buyer: u64,
 }
 fn trial(mode: &str, a: i64, b: i64, e: i64, price: i64, reward: i64) -> Row {
