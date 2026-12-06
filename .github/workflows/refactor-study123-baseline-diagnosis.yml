@@ -1,0 +1,49 @@
+name: CL-1 Study123 historical pre-refactor baseline diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refactor-study123-baseline-diagnosis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frozen-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed9e1599045a286e6c11e1848db967d753d52c42
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce original registered Study123 corpus on pre-format source
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=ed9e1599045a286e6c11e1848db967d753d52c42
+          test "$(git rev-parse HEAD)" = "$BASE"
+          mkdir -p "$RUNNER_TEMP/study123-baseline"
+          CL1_SOURCE_REVISION="$BASE" cargo run --locked --release --quiet -p cl0-lab --bin cl1-study123 -- "$RUNNER_TEMP/study123-baseline/original.sqlite" 2>&1 | tee "$RUNNER_TEMP/study123-baseline/native.log"
+          set +e
+          python3 ../cl1/analyze_study123_strict.py "$RUNNER_TEMP/study123-baseline/original.sqlite" --expected-revision "$BASE" --json "$RUNNER_TEMP/study123-baseline/audit.json" > "$RUNNER_TEMP/study123-baseline/audit.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/study123-baseline/audit.log"
+          echo "audit_exit=$rc" | tee "$RUNNER_TEMP/study123-baseline/status.txt"
+          if [ "$rc" -eq 0 ]; then
+            echo "BASELINE_AUDIT_PASSED: investigate promotion regression"
+          elif grep -Fq 'ValueError: child transfer mismatch' "$RUNNER_TEMP/study123-baseline/audit.log"; then
+            echo "BASELINE_AUDIT_REJECTED_SAME_DIAGNOSTIC: historical issue, not a positive result"
+          else
+            echo "BASELINE_OTHER_FAILURE: unresolved"
+          fi
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study123-frozen-baseline-diagnostic
+          path: ${{ runner.temp }}/study123-baseline/
