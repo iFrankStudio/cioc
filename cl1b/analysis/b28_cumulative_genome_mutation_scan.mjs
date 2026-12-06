@@ -3,7 +3,7 @@
 // spontaneous evolutionary interpretation. Full genotype, costs and traps.
 import { readFileSync } from "node:fs";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b28_cumulative_genome_mutation.rs",import.meta.url),"utf8");
-const body=source.match(/fn founder\(initial: i64,delta: i64\) -> Vec<Op> \{[\s\S]*?vec!\[([\s\S]*?)\n    \]/)?.[1];
+const body=source.match(/fn founder\(initial: i64,\s*delta: i64\) -> Vec<Op> \{[\s\S]*?vec!\[([\s\S]*?)\n    \]/)?.[1];
 if(!body)throw Error("B28 frozen Rust founder unavailable");
 const base=[...body.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
  const op={kind:m[1]};

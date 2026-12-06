@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 3: targeted B56 whitespace/trailing-comma normalization; verify exact candidate, not main.
+# Round 4: B28/B29/B31 source extraction; diagnose C14 against frozen baseline.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
@@ -107,3 +107,22 @@ jobs:
           name: refactor-candidate-focused-${{ needs.format.outputs.candidate }}
           path: cl0/cl1b-ci-evidence/
           if-no-files-found: warn
+
+  baseline-c14:
+    if: github.ref == 'refs/heads/cl1b-refactor-format-candidate-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed9e1599045a286e6c11e1848db967d753d52c42
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cl0
+      - name: Reproduce C14 on exact frozen pre-format baseline
+        working-directory: cl0
+        run: |
+          test "$(git rev-parse HEAD)" = "ed9e1599045a286e6c11e1848db967d753d52c42"
+          cargo test --locked -p cl0-world --test cl1b_c14_success_source_restoration -- --nocapture
