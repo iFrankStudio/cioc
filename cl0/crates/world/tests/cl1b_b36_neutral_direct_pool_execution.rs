@@ -26,7 +26,9 @@ struct ResultTrace {
     source_request: i64,
     local: u64,
     pool: u64,
+    #[allow(dead_code)] // Preserve historical report field.
     pc: usize,
+    #[allow(dead_code)] // Preserve historical report field.
     stopped: bool,
     traps: usize,
     #[allow(dead_code)] // Preserve historical evidence metadata.

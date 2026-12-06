@@ -374,7 +374,6 @@ fn pilot(out: &mut BufWriter<File>, id: usize, seed: i64, arm: &str, ecology: &s
     let mut wrong = [0_usize; 3];
     let mut first_recovery_paid = Vec::<usize>::new();
     let mut shift_start_step = 0_usize;
-    let mut pending_false = false;
     let mut first_shift_correct = None::<usize>;
     while paid < BUDGET && !w.process(1).unwrap().stopped {
         let pc_before = w.process(1).unwrap().pc;
@@ -437,7 +436,6 @@ fn pilot(out: &mut BufWriter<File>, id: usize, seed: i64, arm: &str, ecology: &s
                         if service == 3 * WINDOW {
                             first72_paid = Some(paid);
                         }
-                        pending_false = !good;
                         external(
                             out,
                             &mut w,

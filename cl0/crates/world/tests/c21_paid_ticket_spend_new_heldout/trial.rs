@@ -81,7 +81,7 @@ fn trial(m:&Value,name:&str,arm:&str,mode:&str,goals:&[i64],
     let mut paid_live_source_value_copied=0_u64;
     let mut paid_candidate_source_saved=0_u64;
     let mut paid_candidate_source_reloaded=0_u64;
-    let mut remaining_unrestored_PC173_edge=false;
+    let mut remaining_unrestored_pc173_edge=false;
     let mut pending_live_current_source:Option<(u64,i64)>=None;
     let mut most_recent_live_current_source:Option<i64>=None;
     while world.step() {
@@ -164,13 +164,13 @@ fn trial(m:&Value,name:&str,arm:&str,mode:&str,goals:&[i64],
                     assert_eq!(p.pc,173);
                     let live=signature(&expected)[4];
                     pending_live_current_source=Some((paid,live));
-                    remaining_unrestored_PC173_edge=true;
+                    remaining_unrestored_pc173_edge=true;
                     paid_live_source_patch_armed+=1;
                 } else {
                     assert_eq!(dest,24);
                     assert_eq!(p.pc,237);
-                    assert!(remaining_unrestored_PC173_edge);
-                    remaining_unrestored_PC173_edge=false;
+                    assert!(remaining_unrestored_pc173_edge);
+                    remaining_unrestored_pc173_edge=false;
                     paid_live_source_patch_restored+=1;
                 }
             } else if [205,208].contains(&at) {
@@ -480,7 +480,7 @@ fn trial(m:&Value,name:&str,arm:&str,mode:&str,goals:&[i64],
         "paid_live_source_register_copied":paid_live_source_value_copied,
         "paid_live_candidate_cell48_writes":paid_candidate_source_saved,
         "paid_live_candidate_cell48_reads":paid_candidate_source_reloaded,
-        "unrestored_live_PC173_edge_at_termination":remaining_unrestored_PC173_edge,
+        "unrestored_live_PC173_edge_at_termination":remaining_unrestored_pc173_edge,
         "final_live_PC173_next":signature(&world.process(1).unwrap().code.nodes)[6],
         "paid_gate_unconditional_clear47":paid_gate_resets,
         "paid_cached_source_read41":paid_cache_reads,

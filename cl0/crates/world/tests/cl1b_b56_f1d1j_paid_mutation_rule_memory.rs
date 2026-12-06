@@ -1488,14 +1488,13 @@ fn b56_f1d1j_paid_mutation_rule_memory_and_counterfactual_next_program() {
     let native_s0_decoy = selected(0, "PHASE0_C_DECOY", 1);
     assert_eq!(native_s0_truth["heldout_correct_count"], 2);
     assert_eq!(native_s0_frozen["heldout_correct_count"], 2);
-    assert_eq!(
+    assert!(
         native_s0_truth["phase_costs_at_heldout_services"][1]
             .as_u64()
             .unwrap()
             < native_s0_frozen["phase_costs_at_heldout_services"][1]
                 .as_u64()
                 .unwrap(),
-        true,
         "learned B-first mutator must save *paid phase1* work over fixed R0"
     );
     assert_eq!(

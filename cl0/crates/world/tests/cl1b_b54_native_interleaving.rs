@@ -205,7 +205,6 @@ fn run_case(
     let mut false_accepted_success = 0_usize;
     let mut serial_writes = 0_usize;
     let mut last_serial = 0_i64;
-    let mut packet_before = (0_i64, 0_i64);
     let mut replay_success = (0_i64, 1_i64);
     let mut previous_submit_truth = true;
     let mut post_retention_patches = 0_usize;
@@ -281,7 +280,6 @@ fn run_case(
                         nonce,
                         "training_truth",
                     );
-                    packet_before = (nonce, i64::from(good));
                     if good {
                         replay_success = (nonce, 1);
                     }
@@ -316,7 +314,6 @@ fn run_case(
                     };
                     packet(out, &mut w, id, bit, echo, commit, "service_packet");
                     service_feedback_packets += 1;
-                    packet_before = (nonce, i64::from(good));
                     previous_submit_truth = good;
                     input = HELD[((service_count % WINDOW) + phase) % HELD.len()];
                     external(out, &mut w, id, 7, input, "service_next");

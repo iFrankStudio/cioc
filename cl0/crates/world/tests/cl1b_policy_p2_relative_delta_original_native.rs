@@ -379,7 +379,7 @@ fn policy_p2_full_81_goal_cube_original_native_relative_policy_calibration() {
     let mut total_saved = 0_i64;
     let mut probe_saved = 0_i64;
     let mut total_steps = 0_u64;
-    let mut relative_vs_P1 = 0_i64;
+    let mut relative_vs_p1 = 0_i64;
     let mut cyclic = 0_usize;
     for idx in 0..81 {
         let enabled = &cases[2 * idx];
@@ -416,7 +416,7 @@ fn policy_p2_full_81_goal_cube_original_native_relative_policy_calibration() {
         let attempts_off = off["original_paid_task_services"].as_array().unwrap().len();
         probe_saved += attempts_off as i64 - attempts_on as i64;
         let p1_on = &earlier_cases[2 * idx]["expected"];
-        relative_vs_P1 += p1_on["paid_steps"].as_i64().unwrap() - on_steps as i64;
+        relative_vs_p1 += p1_on["paid_steps"].as_i64().unwrap() - on_steps as i64;
         let g = enabled["goals"].as_array().unwrap();
         let nums = g.iter().map(|v| v.as_i64().unwrap()).collect::<Vec<_>>();
         if nums[2] == (2 * nums[1] - nums[0] + 3) % 3
@@ -433,7 +433,7 @@ fn policy_p2_full_81_goal_cube_original_native_relative_policy_calibration() {
     assert_eq!(total_saved, -54);
     assert_eq!(probe_saved, 0);
     assert_eq!(total_steps, 39636);
-    assert_eq!(relative_vs_P1, -1917);
+    assert_eq!(relative_vs_p1, -1917);
     let mut causal = Vec::<Value>::new();
     for control in controls {
         causal.push(execute(source, control, &dir));
@@ -477,7 +477,7 @@ fn policy_p2_full_81_goal_cube_original_native_relative_policy_calibration() {
       "net_task_probe_savings":probe_saved,
       "all_pair_worlds_truthfully_completed_four_tasks":162,
       "total_pair_native_paid_steps":total_steps,
-      "absolute_paid_difference_vs_P1_earlier_source_model":relative_vs_P1},
+      "absolute_paid_difference_vs_P1_earlier_source_model":relative_vs_p1},
     "limitations":"Researcher-authored difference normalization and policy update, finite task alphabet; complete independence of future goals implies no guaranteed positive transfer or self-invented algorithm."
   })).unwrap()).unwrap();
 }

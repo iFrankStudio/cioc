@@ -461,6 +461,7 @@ fn run(src: &[Value], arm: &Value, dir: &std::path::Path) -> Value {
   "original_pid_halted":true,"host_source_edits":0})
 }
 #[test]
+#[allow(non_snake_case)] // Preserve the registered historical test identity.
 fn c24b_186_new_goals_unchanged_F8_paid_service_attempt_gate() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let m: Value = serde_json::from_slice(&fs::read(root.join(STUDY)).unwrap()).unwrap();

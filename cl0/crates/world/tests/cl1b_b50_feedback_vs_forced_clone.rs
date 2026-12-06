@@ -87,7 +87,7 @@ fn run(
     shift: bool,
     arm: Arm,
     inputs: [i64; 3],
-    out: &mut BufWriter<File>,
+    _out: &mut BufWriter<File>,
 ) -> Value {
     let (process, initial_len) = founder(arm, shift);
     let mut w = World::with_strict_capacity(16, 80, 192).with_native_executable_edit_trace();
@@ -272,9 +272,9 @@ fn b51a_hidden_task_label_does_not_leak_before_paid_feedback_read() {
         assert_eq!(before.pc, 4);
         assert_eq!(before.credits, 4);
         assert_eq!(w.cell(20), None, "feedback must not exist before output");
-        let prefix = (before.pc, before.registers.clone(), w.cell(7), w.cell(11));
+        let prefix = (before.pc, before.registers, w.cell(7), w.cell(11));
         // Host-only expected value: never written to any world cell.
-        let success = i64::from(1 == s * 1 + k);
+        let success = i64::from(1 == s + k);
         w.intervene(Intervention::SetCell {
             key: 20,
             value: success,
