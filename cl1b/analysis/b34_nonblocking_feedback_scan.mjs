@@ -3,15 +3,15 @@
 // fallback policy are investigator-authored. NOT native Rust validation.
 import { readFileSync } from "node:fs";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b34_nonblocking_resource_feedback.rs",import.meta.url),"utf8");
-const body=source.match(/fn founder\(arm:Arm\)->Vec<Op>\{([\s\S]*?)\n\}/)?.[1];
+const body=source.match(/fn founder\(arm:\s*Arm\)\s*->\s*Vec<Op>\s*\{([\s\S]*?)\n\}/)?.[1];
 if(!body)throw Error("B34 native founder body missing");
 const matchOps=part=>[...part.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
  const o={kind:m[1]};
  for(const x of m[2].matchAll(/(\w+)\s*:\s*(-?\d+)/g))o[x[1]]=Number(x[2]);
  return o;
 });
-const staticPart=body.match(/if arm==Arm::StaticThree\{([\s\S]*?)\n \}/)?.[1];
-const afterStatic=body.slice(body.lastIndexOf("\n vec!["));
+const staticPart=body.match(/if arm\s*==\s*Arm::StaticThree\s*\{\s*return vec!\[([\s\S]*?)\n[ \t]+\];/)?.[1];
+const afterStatic=body.slice([...body.matchAll(/\n[ \t]+vec!\[/g)].at(-1)?.index ?? body.length);
 const staticCode=matchOps(staticPart||"").slice(0,5);
 const rest=matchOps(afterStatic);
 if(staticCode.length!==5||rest.length!==11||rest[2].kind!=="TryDrawCompute"||

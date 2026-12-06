@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b32_prune_metabolic_loop.rs",import.meta.url),"utf8");
 function parse(name){
- const body=source.match(new RegExp("fn "+name+"\\(\\)->Vec<Op>\\{([\\s\\S]*?)\\n\\}"))?.[1];
+ const body=source.match(new RegExp("fn "+name+"\\(\\)\\s*->\\s*Vec<Op>\\s*\\{([\\s\\S]*?)\\n\\}"))?.[1];
  if(!body)throw Error("B32 Rust founder source missing "+name);
  return [...body.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
   const o={kind:m[1]};
