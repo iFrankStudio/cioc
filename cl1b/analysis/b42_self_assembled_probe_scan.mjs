@@ -16,9 +16,9 @@ const parse=text=>[...text.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}|Op::Halt\b/g)
 const base=parse(full),baseline=parse(cheap);
 if(base.length!==38||baseline.length!==4||base[7].kind!=='Write'||base[18].kind!=='CloneNode'||base[9].next!==10||base[13].nonzero!==14||base[13].zero!==26)
  throw Error('native source semantics changed');
-if(!src.includes('Arm::ProbeMinus => code[4] = Op::Const { dst: 1, value: -1, next: 5 }')||
- !src.includes('Arm::NoProbe => code[5] = Op::Add { dst: 0, lhs: 0, rhs: 3, next: 6 }')||
- !src.includes('Arm::IgnoreFeedback => code[12] = Op::Sub { dst: 1, lhs: 0, rhs: 0, next: 13 }'))
+if(!/Arm::ProbeMinus\s*=>\s*(?:\{\s*)?code\[4\]\s*=\s*Op::Const\s*\{\s*dst:\s*1\s*,\s*value:\s*-1\s*,\s*next:\s*5\s*,?\s*\}/.test(src)||
+ !/Arm::NoProbe\s*=>\s*(?:\{\s*)?code\[5\]\s*=\s*Op::Add\s*\{\s*dst:\s*0\s*,\s*lhs:\s*0\s*,\s*rhs:\s*3\s*,\s*next:\s*6\s*,?\s*\}/.test(src)||
+ !/Arm::IgnoreFeedback\s*=>\s*(?:\{\s*)?code\[12\]\s*=\s*Op::Sub\s*\{\s*dst:\s*1\s*,\s*lhs:\s*0\s*,\s*rhs:\s*0\s*,\s*next:\s*13\s*,?\s*\}/.test(src))
  throw Error('native counterfactual source drifted');
 const arms=['ProbePlus','ProbeMinus','NoProbe','IgnoreFeedback','PatchDisabled','StaticCorrect'];
 function run(arm,train,holdout){

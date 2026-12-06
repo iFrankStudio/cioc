@@ -21,8 +21,8 @@ if(source.length!==29 || staticSource.length!==4 || source[8].next!==14 ||
  source[14].kind!=='Write' || source[15].kind!=='Write' ||
  source[23].kind!=='Halt' || source[13].kind!=='ReadNext')
  throw Error('B41 native code shape drifted');
-if(!src.includes('Arm::AssumePass => code[10] = Op::Sub { dst: 1, lhs: 0, rhs: 0, next: 11 }') ||
- !src.includes('Arm::ForceFallback => code[10] = Op::Const { dst: 1, value: 1, next: 11 }'))
+if(!/Arm::AssumePass\s*=>\s*(?:\{\s*)?code\[10\]\s*=\s*Op::Sub\s*\{\s*dst:\s*1\s*,\s*lhs:\s*0\s*,\s*rhs:\s*0\s*,\s*next:\s*11\s*,?\s*\}/.test(src) ||
+ !/Arm::ForceFallback\s*=>\s*(?:\{\s*)?code\[10\]\s*=\s*Op::Const\s*\{\s*dst:\s*1\s*,\s*value:\s*1\s*,\s*next:\s*11\s*,?\s*\}/.test(src))
  throw Error('B41 counterfactual mutation sources drifted');
 
 function run(arm,first,second,train,holdout){

@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 5: B32-B38 observer source contracts; retain C14 baseline diagnostic.
+# Round 6: B40-B42 observer source contracts; retain C14 baseline diagnostic.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
