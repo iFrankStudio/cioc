@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 2: targeted strict-lint remediation, keep frozen evidence fields and assertions.
+# Round 3: targeted B56 whitespace/trailing-comma normalization; verify exact candidate, not main.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
