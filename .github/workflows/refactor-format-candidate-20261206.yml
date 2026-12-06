@@ -1,0 +1,108 @@
+name: CL-1B refactor closeout formatting candidate
+on:
+  push:
+    branches: [cl1b-refactor-format-candidate-20261206]
+    paths: ['.github/workflows/refactor-format-candidate-20261206.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  format:
+    if: github.ref == 'refs/heads/cl1b-refactor-format-candidate-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      candidate: ${{ steps.publish.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Apply rustfmt only and verify workspace format
+        working-directory: cl0
+        run: |
+          rustc --version
+          rustfmt --version
+          cargo fmt --all
+          cargo fmt --all -- --check
+      - name: Publish isolated candidate without modifying main
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          python3 - <<'PY'
+          import subprocess
+          paths = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\0")
+          assert all(p.startswith("cl0/") and p.endswith(".rs") for p in paths if p), paths
+          print("Formatted Rust files:", sum(bool(p) for p in paths))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add --update -- cl0
+            git commit -m "style(cl0): apply workspace rustfmt without intentional semantic changes"
+            git push origin HEAD:refs/heads/cl1b-refactor-format-candidate-20261206
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [workspace-tests, strict-clippy, focused-replay]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.format.outputs.candidate }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cl0
+      - name: Verify exact candidate provenance and format
+        working-directory: cl0
+        env:
+          CANDIDATE: ${{ needs.format.outputs.candidate }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          cargo fmt --all -- --check
+          python3 ../cl1b/ci/native-routing.py
+      - name: All workspace tests
+        if: matrix.gate == 'workspace-tests'
+        working-directory: cl0
+        run: cargo test --locked --workspace
+      - name: Strict lint
+        if: matrix.gate == 'strict-clippy'
+        working-directory: cl0
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Full focused native and independent observer replay
+        if: matrix.gate == 'focused-replay'
+        working-directory: cl0
+        env:
+          DIFF_BASE_SHA: ''
+        run: |
+          set +e
+          bash ../cl1b/ci/run-focused.sh
+          native=$?
+          bash ../cl1b/ci/run-observers.sh
+          observer=$?
+          test "$native" -eq 0 && test "$observer" -eq 0
+      - name: Archive focused evidence
+        if: always() && matrix.gate == 'focused-replay'
+        uses: actions/upload-artifact@v4
+        with:
+          name: refactor-candidate-focused-${{ needs.format.outputs.candidate }}
+          path: cl0/cl1b-ci-evidence/
+          if-no-files-found: warn
