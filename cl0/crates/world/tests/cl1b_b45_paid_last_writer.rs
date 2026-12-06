@@ -68,6 +68,7 @@ fn founder(arm: Arm) -> Vec<Op> {
 fn tracked(arm: Arm) -> bool {
     !matches!(arm, Arm::GuardUntrackedSpoof | Arm::OriginalUntrackedSpoof)
 }
+#[allow(dead_code)] // Preserve unused historical protocol helper for audit.
 fn guarded(arm: Arm) -> bool {
     matches!(
         arm,

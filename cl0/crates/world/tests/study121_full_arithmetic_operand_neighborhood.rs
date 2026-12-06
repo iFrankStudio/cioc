@@ -116,6 +116,7 @@ fn parent() -> Vec<Op> {
     code
 }
 
+#[allow(dead_code)] // Preserve unused historical protocol helper for audit.
 fn child_genome(tag: i64) -> Vec<Op> {
     let math = match tag {
         1 => Op::Add {
@@ -217,6 +218,7 @@ fn child_genome(tag: i64) -> Vec<Op> {
     ]
 }
 
+#[allow(dead_code)] // Preserve unused historical protocol helper for audit.
 fn native_wrote_value(world: &World, pid: u64, key: i64, value: i64) -> usize {
     let writes: Vec<_> = world
         .events()

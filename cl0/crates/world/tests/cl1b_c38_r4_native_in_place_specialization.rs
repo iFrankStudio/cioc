@@ -97,6 +97,7 @@ fn suffix(base: usize) -> Vec<Op> {
         Op::Halt,
     ]
 }
+#[allow(dead_code)] // Preserve unused historical protocol helper for audit.
 fn specialist(mask: u32) -> Vec<Op> {
     let mut v = prefix(6);
     for i in 0..4 {

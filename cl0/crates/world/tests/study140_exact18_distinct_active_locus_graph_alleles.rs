@@ -331,6 +331,7 @@ fn program(arm: Arm, locus: Locus) -> Vec<Op> {
     assert!(!code.iter().any(|x| matches!(x, Op::PatchNext { .. })));
     code
 }
+#[allow(dead_code)] // Preserve unused historical protocol helper for audit.
 fn splitmix64(state: &mut u64) -> u64 {
     *state = state.wrapping_add(0x9e3779b97f4a7c15);
     let mut z = *state;

@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 25: redundant collection and expression diagnostics; retain exact shard gate.
+# Round 26: close remaining known strict lint diagnostics; enable exact full shard gate.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]
