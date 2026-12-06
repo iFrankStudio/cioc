@@ -264,7 +264,7 @@ fn execute(arm: Arm, supply: &[u64]) -> ResultTrace {
             stopped.push(id);
         }
     }
-    assert_eq!(w.process((births.len() + 2) as u64).is_none(), true);
+    assert!(w.process((births.len() + 2) as u64).is_none());
     assert_eq!(
         w.events()
             .iter()

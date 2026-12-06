@@ -137,7 +137,8 @@ fn assess(request: i64, packet: u64) -> (Vec<Window>, World) {
 
 #[test]
 fn b20_request_threshold_and_unobservable_shortage_are_distinct_from_adaptation() {
-    let cases: &[(i64, u64, &[usize], usize, usize, u64, usize)] = &[
+    type Case<'a> = (i64, u64, &'a [usize], usize, usize, u64, usize);
+    let cases: &[Case<'_>] = &[
         // request, pulse, per-window native attempts, services, Draws, ending pool, ending PC
         (2, 4, &[3, 0, 0, 0], 0, 1, 13, 4),
         (3, 4, &[4, 4, 4, 4], 4, 4, 0, 1),
@@ -197,8 +198,8 @@ fn b20_request_threshold_and_unobservable_shortage_are_distinct_from_adaptation(
             .all(|e| { e.origin == Origin::External || e.origin == Origin::Internal(1) }));
         for window in &windows {
             assert_eq!(window.credits, 0);
-            assert_eq!(window.writes <= services, true);
-            assert_eq!(window.draws <= draws, true);
+            assert!(window.writes <= services);
+            assert!(window.draws <= draws);
             assert!(window.pool <= packet * 4);
             assert_eq!(
                 window.pc,

@@ -102,7 +102,7 @@ fn g3q_c1_i1_original_single_pid_paid_patchconst_recertification_and_hidden_task
             let ev = world.events().last().unwrap().clone();
             assert!(matches!(ev.origin, Origin::Internal(1)));
             if ev.pc == 176 {
-                assert_eq!(name != "already_safe", true);
+                assert!(name != "already_safe");
                 assert!(!current_source_mutated);
                 assert_eq!(executable_six(&world), 2);
                 assert!(matches!(&ev.kind, EventKind::Executed));

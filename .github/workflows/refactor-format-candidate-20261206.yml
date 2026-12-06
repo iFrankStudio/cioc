@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 22: equivalent arithmetic checks; independently reproduce Study137 on frozen baseline.
+# Round 23: exact Study137 negative sentinel and historical tuple/boolean lint cleanup.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

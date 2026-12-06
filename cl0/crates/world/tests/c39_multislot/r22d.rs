@@ -24,7 +24,8 @@ fn c39_r22d_prospective_multislot_stress(){
  println!("R22D FREEZE {streams:?}");
  let mut stats=[[[0_u64;11];4];3];
  let mut complete=[[0_usize;4];3];
- let mut outcomes:Vec<Vec<Vec<(i64,Vec<[i64;3]>,Vec<i64>,i64,i64,u64)>>>=vec![vec![vec![];4];3];
+ type ExpectedRow = (i64,Vec<[i64;3]>,Vec<i64>,i64,i64,u64);
+ let mut outcomes:Vec<Vec<Vec<ExpectedRow>>>=vec![vec![vec![];4];3];
  for(si,stream)in streams.iter().enumerate(){for arm in 0..4{
  let mut w=World::with_strict_capacity(768,2304,3072);w.load(Process::new(1,actor(),CREDIT)).unwrap();
  for(k,v)in [(53,3),(316,1),(317,0),(318,2000),(323,5),(328,arm as i64)]{set(&mut w,k,v);}

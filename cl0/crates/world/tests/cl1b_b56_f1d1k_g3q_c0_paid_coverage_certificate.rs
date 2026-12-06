@@ -990,7 +990,7 @@ fn b56_f1d1k_g3q_c0_native_paid_64_rule_coverage_and_safe_bank() {
         .unwrap();
     assert_eq!(world.used_cells(), 0);
     assert_eq!(world.occupied_units(), 165);
-    assert_eq!(world.process(2).is_none(), true);
+    assert!(world.process(2).is_none());
     let tested_sha = std::env::var("GITHUB_SHA").unwrap_or_else(|_| "local".to_string());
     emit(
         &mut event_out,
@@ -1233,7 +1233,7 @@ fn b56_f1d1k_g3q_c0_native_paid_64_rule_coverage_and_safe_bank() {
         );
     }
     assert!(world.process(1).unwrap().stopped);
-    assert_eq!(world.process(2).is_none(), true);
+    assert!(world.process(2).is_none());
     // The native kernel records the one initial host-triggered Process::load
     // as Origin::External / EventKind::Loaded. That is NOT a post-load
     // intervention and must not be misreported as host-written metadata.

@@ -177,7 +177,7 @@ fn run(
             let event = w.events().last().unwrap();
             assert_eq!(event.origin, Origin::Internal(1));
             assert_eq!(event.process, 1);
-            assert_eq!(event.pool_paid_attempt, false);
+            assert!(!(event.pool_paid_attempt));
             let p = w.process(1).unwrap();
             assert_eq!(event.credits_after, p.credits);
             if matches!(&event.kind, EventKind::ExecutableEdgePatched { .. }) {
