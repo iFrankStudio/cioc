@@ -5,7 +5,7 @@ on:
       # Kernel source edits need full regression; Study-specific fixture edits have targeted workflows.
       - 'cl0/crates/world/src/**'
       - 'cl0/crates/world/Cargo.toml'
-      - 'cl0/crates/lab/src/lib.rs'
+      - 'cl0/crates/lab/src/**'
       - 'cl0/Cargo.toml'
       - 'cl0/Cargo.lock'
       - 'cl0/analysis/**'
@@ -26,6 +26,16 @@ jobs:
       - name: Existing world kernel unit tests
         working-directory: cl0
         run: cargo test --locked -p cl0-world --lib
+
+  lab-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Existing laboratory unit tests
+        working-directory: cl0
+        run: cargo test --locked -p cl0-lab --lib
 
   rust:
     runs-on: ubuntu-latest
