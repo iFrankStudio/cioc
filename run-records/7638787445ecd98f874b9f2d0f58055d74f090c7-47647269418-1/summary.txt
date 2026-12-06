@@ -1,0 +1,714 @@
+scope=full
+selected_native_targets=104
+changed_path=.github/workflows/cl1-study137.yml
+changed_path=cl0/crates/lab/src/bin/cl1-study106.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study107.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study108-r.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study108.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study110.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study111-b.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study111.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study112.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study113.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study114.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study115.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study116.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study117.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study123.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study124.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study125-r.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study125.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study126.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study128.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study129.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study130.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study80.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study81.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study82.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study84.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study86.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study88.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study91.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study94.rs
+changed_path=cl0/crates/lab/src/bin/cl1-study97.rs
+changed_path=cl0/crates/world/tests/c19a_paid_live_source_calibration/trial.rs
+changed_path=cl0/crates/world/tests/c19b_paid_live_source_heldout/trial.rs
+changed_path=cl0/crates/world/tests/c20_paid_ticket_spend_native/trial.rs
+changed_path=cl0/crates/world/tests/c21_paid_ticket_spend_new_heldout/trial.rs
+changed_path=cl0/crates/world/tests/c38_r10_diagnostic_scale/trial.rs
+changed_path=cl0/crates/world/tests/c38_r11_layered_knowledge/trial.rs
+changed_path=cl0/crates/world/tests/c38_r12_resource_sensitive/producer.rs
+changed_path=cl0/crates/world/tests/c38_r12_resource_sensitive/trial.rs
+changed_path=cl0/crates/world/tests/c38_r13_affine_reidentification/trial.rs
+changed_path=cl0/crates/world/tests/c38_r14_model_order/trial.rs
+changed_path=cl0/crates/world/tests/c38_r15_robust_windows/trial.rs
+changed_path=cl0/crates/world/tests/c38_r16_compact_evidence/trial.rs
+changed_path=cl0/crates/world/tests/c38_r17_provisional/experiment.rs
+changed_path=cl0/crates/world/tests/c38_r17_provisional/trial.rs
+changed_path=cl0/crates/world/tests/c38_r18_economic_policy/trial.rs
+changed_path=cl0/crates/world/tests/c38_r19_shadow_return/producer.rs
+changed_path=cl0/crates/world/tests/c38_r19_shadow_return/trial.rs
+changed_path=cl0/crates/world/tests/c38_r20_reuse_scale/trial.rs
+changed_path=cl0/crates/world/tests/c38_r21_reuse_boundary/trial.rs
+changed_path=cl0/crates/world/tests/c38_r22_demand_gate/producer.rs
+changed_path=cl0/crates/world/tests/c38_r22_demand_gate/trial.rs
+changed_path=cl0/crates/world/tests/c38_r23_error_gate/experiment.rs
+changed_path=cl0/crates/world/tests/c38_r23_error_gate/producer.rs
+changed_path=cl0/crates/world/tests/c38_r23_error_gate/trial.rs
+changed_path=cl0/crates/world/tests/c38_r24_experience_fit/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25d_production/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25e_sparse_demand/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25f_economic_gate/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25h_counterfactual/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25n_reuse_budget/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25o_lazy_knowledge/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25p_retention/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25q_scope/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25r_rollback/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25s_reopen/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25t_failure_memory/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25u_attribution/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25w_overlap/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25x_interrupt/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25y_block/trial.rs
+changed_path=cl0/crates/world/tests/c38_r25z_calibration/trial.rs
+changed_path=cl0/crates/world/tests/c38_r8_materialized_affine/trial.rs
+changed_path=cl0/crates/world/tests/c38_r9_lazy_knowledge/trial.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22c_memory.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22d.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22e.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22f.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22g.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22h.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22i.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22j.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22k.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r22l.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r23a.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r23b.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r23c.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r23d.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r23e.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24a.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24b.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24c.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24d.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24e_shared_runner.rs
+changed_path=cl0/crates/world/tests/c39_multislot/r24k.rs
+changed_path=cl0/crates/world/tests/c39_r20b_eval_gate/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r20c_lazy_compile/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r20d_budget_transfer/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21b_acceptance_audit/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21f_directed_audit/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21g_repair/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21h_repair_transfer/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21j_risk_extension/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21k_budget_transfer/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21l_interrupted_audit/experiment.rs
+changed_path=cl0/crates/world/tests/c39_r21l_interrupted_audit/trial.rs
+changed_path=cl0/crates/world/tests/c39_r3_streaming_expansion/trial.rs
+changed_path=cl0/crates/world/tests/c39_recognition/experiment.rs
+changed_path=cl0/crates/world/tests/cl1b_b00_single_actor_self_edit.rs
+changed_path=cl0/crates/world/tests/cl1b_b01_functional_continuity.rs
+changed_path=cl0/crates/world/tests/cl1b_b02_native_repair_calibration.rs
+changed_path=cl0/crates/world/tests/cl1b_b03a_computed_self_variant.rs
+changed_path=cl0/crates/world/tests/cl1b_b03b_trial_feedback.rs
+changed_path=cl0/crates/world/tests/cl1b_b04_native_checkpoint_rollback.rs
+changed_path=cl0/crates/world/tests/cl1b_b05_reciprocal_monitors.rs
+changed_path=cl0/crates/world/tests/cl1b_b07_checkpoint_agreement.rs
+changed_path=cl0/crates/world/tests/cl1b_b08_indistinguishable_histories.rs
+changed_path=cl0/crates/world/tests/cl1b_b09_trial_evidence.rs
+changed_path=cl0/crates/world/tests/cl1b_b10_freshness.rs
+changed_path=cl0/crates/world/tests/cl1b_b11_serial_candidate_search.rs
+changed_path=cl0/crates/world/tests/cl1b_b12_marker_function_divergence.rs
+changed_path=cl0/crates/world/tests/cl1b_b13_native_mutation_differential.rs
+changed_path=cl0/crates/world/tests/cl1b_b14_search_policy_mutation.rs
+changed_path=cl0/crates/world/tests/cl1b_b15_policy_generalization.rs
+changed_path=cl0/crates/world/tests/cl1b_b16_functional_challenge.rs
+changed_path=cl0/crates/world/tests/cl1b_b17_native_challenge_mutation.rs
+changed_path=cl0/crates/world/tests/cl1b_b18_finite_compute_bound.rs
+changed_path=cl0/crates/world/tests/cl1b_b19_neutral_compute_flux.rs
+changed_path=cl0/crates/world/tests/cl1b_b20_resource_feedback_barrier.rs
+changed_path=cl0/crates/world/tests/cl1b_b21_cooperative_compute_relay.rs
+changed_path=cl0/crates/world/tests/cl1b_b22_native_relay_assembly.rs
+changed_path=cl0/crates/world/tests/cl1b_b23_assembly_cost_vs_solo.rs
+changed_path=cl0/crates/world/tests/cl1b_b24_online_request_edit.rs
+changed_path=cl0/crates/world/tests/cl1b_b25_neutral_compute_competition.rs
+changed_path=cl0/crates/world/tests/cl1b_b26_native_variant_lineage.rs
+changed_path=cl0/crates/world/tests/cl1b_b27_multigeneration_self_copy.rs
+changed_path=cl0/crates/world/tests/cl1b_b28_cumulative_genome_mutation.rs
+changed_path=cl0/crates/world/tests/cl1b_b29_mutation_rule_siblings.rs
+changed_path=cl0/crates/world/tests/cl1b_b31_pool_sensing.rs
+changed_path=cl0/crates/world/tests/cl1b_b32_prune_metabolic_loop.rs
+changed_path=cl0/crates/world/tests/cl1b_b33_sensor_freshness.rs
+changed_path=cl0/crates/world/tests/cl1b_b34_nonblocking_resource_feedback.rs
+changed_path=cl0/crates/world/tests/cl1b_b35_multitrial_retention.rs
+changed_path=cl0/crates/world/tests/cl1b_b36_neutral_direct_pool_execution.rs
+changed_path=cl0/crates/world/tests/cl1b_b37_direct_pool_contention.rs
+changed_path=cl0/crates/world/tests/cl1b_b38_functional_readback.rs
+changed_path=cl0/crates/world/tests/cl1b_b39_temporal_task_evidence.rs
+changed_path=cl0/crates/world/tests/cl1b_b40_postwrite_recheck.rs
+changed_path=cl0/crates/world/tests/cl1b_b41_candidate_feedback_retention.rs
+changed_path=cl0/crates/world/tests/cl1b_b42_self_assembled_probe.rs
+changed_path=cl0/crates/world/tests/cl1b_b43_feedback_provenance.rs
+changed_path=cl0/crates/world/tests/cl1b_b44_causal_history_alias.rs
+changed_path=cl0/crates/world/tests/cl1b_b45_paid_last_writer.rs
+changed_path=cl0/crates/world/tests/cl1b_b46_same_writer_race.rs
+changed_path=cl0/crates/world/tests/cl1b_b47_retention_phase.rs
+changed_path=cl0/crates/world/tests/cl1b_b49_dynamic_replay.rs
+changed_path=cl0/crates/world/tests/cl1b_b50_feedback_vs_forced_clone.rs
+changed_path=cl0/crates/world/tests/cl1b_b51b_native_candidate_composition.rs
+changed_path=cl0/crates/world/tests/cl1b_b51c_paid_search_retention.rs
+changed_path=cl0/crates/world/tests/cl1b_b51d_midlife_regime_shift.rs
+changed_path=cl0/crates/world/tests/cl1b_b52_native_paid_revalidation.rs
+changed_path=cl0/crates/world/tests/cl1b_b53_native_response_correlation.rs
+changed_path=cl0/crates/world/tests/cl1b_b54_native_interleaving.rs
+changed_path=cl0/crates/world/tests/cl1b_b55a_paid_monitor_choice_preflight.rs
+changed_path=cl0/crates/world/tests/cl1b_b55b_online_monitor_rate_pilot.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f0_paid_monitor_assembly.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1_founder_feedback_cut.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1b_two_native_monitor_routes.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1c_pilot_ordered_trial.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d0_monitor_path_calibration.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1d_paid_graph_encode_preflight.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1f_same_pid_virtual_bytecode.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1g_same_pid_multi_bytecode.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1h_paid_candidate_retention.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1i_conditioned_mutation_rollback.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1j_paid_mutation_rule_memory.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g1_two_level_meta_rule.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g2s_noncommuting_meta_rule.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3p_paid_duplicate_repair.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c0_paid_coverage_certificate.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p0_paid_bank_deployment.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l1_rule_arithmetic.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l2_m0_three_meta_word_executor.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l2_m1_certified_bank_reexecution.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l2_m2_self_terminal_rule_cycle.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_f0_feedback_relearning.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_f1_matched_retention_ablation.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_f2_feedback_truth_alias.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i0_certified_feedback_integrated.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i1_native_self_repair.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i2_data_repair_failfast.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i3_exhaustive64_isolation.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i4_observed_repair_choice.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i5_optimal_onebyte_repair.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i6n_two_paid_repairs.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i6s_two_paid_repairs_real_task.rs
+changed_path=cl0/crates/world/tests/cl1b_b56_f1d1k_g3q_c1_p1_l3_i6u_task_policy_shift.rs
+changed_path=cl0/crates/world/tests/cl1b_c11_paid_service_meter.rs
+changed_path=cl0/crates/world/tests/cl1b_c12_paid_rollback_event_meter.rs
+changed_path=cl0/crates/world/tests/cl1b_c13_paid_counter_causal_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c14_success_source_restoration.rs
+changed_path=cl0/crates/world/tests/cl1b_c14b_paid_writer_verified_success.rs
+changed_path=cl0/crates/world/tests/cl1b_c14c_provenance_on_success_restore.rs
+changed_path=cl0/crates/world/tests/cl1b_c15_paid_authenticated_source_reentry.rs
+changed_path=cl0/crates/world/tests/cl1b_c16_single_use_paid_success_certificate.rs
+changed_path=cl0/crates/world/tests/cl1b_c17_paid_postedit_feedback_veto.rs
+changed_path=cl0/crates/world/tests/cl1b_c18_paid_cached_source_diff_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c18b_known_c17_exposure_calibration.rs
+changed_path=cl0/crates/world/tests/cl1b_c19a_paid_live_source_calibration.rs
+changed_path=cl0/crates/world/tests/cl1b_c19b_paid_live_source_heldout.rs
+changed_path=cl0/crates/world/tests/cl1b_c20_paid_ticket_spend_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c21_paid_ticket_spend_new_heldout.rs
+changed_path=cl0/crates/world/tests/cl1b_c22_paid_self_edit_heldout_roi.rs
+changed_path=cl0/crates/world/tests/cl1b_c23_paid_stage_maturity_gate_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c24_paid_service_attempt_gate_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c24b_unchanged_f8_paid_counter_replication_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c25_paid_self_quarantine_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c25b_unchanged_self_quarantine_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c26_private_compute_meter_original_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c27_paid_resource_remeasure_rollback_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c28_paid_block_monitor_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c29_paired_arithmetic_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c30_executable_specialization_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c30_r10_construction_provenance_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c30_r3_compiled_entry_native.rs
+changed_path=cl0/crates/world/tests/cl1b_c33_r1_native_reuse.rs
+changed_path=cl0/crates/world/tests/cl1b_c36_r6_native_paid_exchange.rs
+changed_path=cl0/crates/world/tests/cl1b_c36_r7_native_verified_publication.rs
+changed_path=cl0/crates/world/tests/cl1b_c36_r8_native_sensing_path_edit.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r0_native_reuse_lifetime.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r10_native_diagnostic_scale.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r11_native_layered_knowledge.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r12_native_resource_sensitive.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r13_native_affine_reidentification.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r14_native_model_order.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r15_native_robust_windows.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r16_native_compact_evidence.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r17_native_provisional.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r18_native_economic_policy.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r19_native_shadow_return.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r1_halt_reclamation.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r20_native_reuse_scale.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r21_native_reuse_boundary.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r22_native_demand_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r23_native_error_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r24_native_experience_fit.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25b_native_arithmetic.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25c_native_arithmetic.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25d_native_production.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25e_native_sparse_demand.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25f_native_economic_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25g_native_recovery.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25h_native_counterfactual.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25j_native_density.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25k_native_event_span.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25n_native_reuse_budget.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25o_native_lazy_knowledge.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25p_native_retention.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25q_native_scope.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25r_native_rollback.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25s_native_reopen.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25t_native_failure_memory.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25u_native_attribution.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25w_native_overlap.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25x_native_interrupt.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25y_native_block.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r25z_native_calibration.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r3_native_construction_economics.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r4_native_in_place_specialization.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r5_persistent_specialization.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r6_compact_affine.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r7_native_paid_unknown_affine.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r8_native_materialized_affine.rs
+changed_path=cl0/crates/world/tests/cl1b_c38_r9_native_lazy_knowledge.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r0_sample_induced_construction.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r10b_native_semantic_pair.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r17a_native_structural_column.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r17b_native_hybrid_column.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r17c_native_multicolumn.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r18a_native_reusable_profile.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r18b_native_reusable_slots.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r20a_native_active_pool.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r20b_native_eval_gate.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r20c_native_lazy_compile.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r20d_native_budget_transfer.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21a_native_safe_resume.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21b_native_acceptance_audit.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21e_native_region_certificate.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21f_native_directed_audit.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21g_native_repair.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21h_native_repair_transfer.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21j_native_risk_extension.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21k_native_budget_transfer.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r21l_native_interrupted_audit.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r22b_native_recognition_memory.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r22c_native_multislot_memory.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r3_streaming_expansion.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r5_native_retained_probes.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r9a_native_streaming_normal_forms.rs
+changed_path=cl0/crates/world/tests/cl1b_c39_r9b_native_integrated_normal_forms.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_actor_gate_c4.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_actor_gate_c5.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_attested_future_alias_c8.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_executed_readback_c7.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_pc28_native_c1.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_selfstate_mirror_c6.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_state_rollback_c10.rs
+changed_path=cl0/crates/world/tests/cl1b_g2_true_parent_checkpoint_c9.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p0_task_feedback_paid_code_edit.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p1_paid_executable_search_stride.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p2_relative_delta_original_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p3_eight_stage_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f0_event_triggered_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f1_recoverable_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f3_online_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f4_event_gate_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f5_edit_budget_native.rs
+changed_path=cl0/crates/world/tests/cl1b_policy_p4f6_refill_native.rs
+changed_path=cl0/crates/world/tests/cl1b_refill_causal_r1_native.rs
+changed_path=cl0/crates/world/tests/cl1b_refill_gate_g1_native.rs
+changed_path=cl0/crates/world/tests/cl1b_refill_rule_g2_native.rs
+changed_path=cl0/crates/world/tests/cl1b_refill_selective_write_control_native.rs
+changed_path=cl0/crates/world/tests/study100_heritable_native_drift.rs
+changed_path=cl0/crates/world/tests/study101_finite_pool_competition.rs
+changed_path=cl0/crates/world/tests/study102_native_branching.rs
+changed_path=cl0/crates/world/tests/study104_native_functional_variation.rs
+changed_path=cl0/crates/world/tests/study105_native_patchonly_ablation.rs
+changed_path=cl0/crates/world/tests/study118_actor_encoded_child_graph.rs
+changed_path=cl0/crates/world/tests/study119_synthesized_self_replicating_child.rs
+changed_path=cl0/crates/world/tests/study120_complete_descriptor_neighborhood.rs
+changed_path=cl0/crates/world/tests/study121_full_arithmetic_operand_neighborhood.rs
+changed_path=cl0/crates/world/tests/study122_child_native_mutated_grandchild.rs
+changed_path=cl0/crates/world/tests/study131_same_family_native_mutant_and_ancestral_siblings.rs
+changed_path=cl0/crates/world/tests/study132_untargeted_native_mutant_ancestral_sibling_census.rs
+changed_path=cl0/crates/world/tests/study133_terminal_actor_exposure_matched_native_allele_rates.rs
+changed_path=cl0/crates/world/tests/study133d_postoutcome_actor_native_exposure_distribution.rs
+changed_path=cl0/crates/world/tests/study134_native_daughter_grant_age_eligibility_calibration.rs
+changed_path=cl0/crates/world/tests/study135_untargeted_native_grant400_allele_age240_rates.rs
+changed_path=cl0/crates/world/tests/study136_active_vs_dormant_neutral_cil_allele_control.rs
+changed_path=cl0/crates/world/tests/study137_phase_crossover_active_vs_dormant_neutral.rs
+changed_path=cl0/crates/world/tests/study138_parent_stable_graph_only_allele_phase_crossover.rs
+changed_path=cl0/crates/world/tests/study139_independent_graph_only_allele_phase_sign_holdout.rs
+changed_path=cl0/crates/world/tests/study140_exact18_distinct_active_locus_graph_alleles.rs
+changed_path=cl0/crates/world/tests/study80_native_restoration.rs
+changed_path=cl0/crates/world/tests/study81_native_edit_trace.rs
+changed_path=cl0/crates/world/tests/study86_reencounterable_lesion.rs
+changed_path=cl0/crates/world/tests/study90_reachable_native_detour.rs
+changed_path=cl0/crates/world/tests/study93_writer_bypass_repair_reachable.rs
+changed_path=cl0/crates/world/tests/study96_functional_native_child_assembly.rs
+changed_path=cl0/crates/world/tests/study99_multigeneration_native_self_copy.rs
+changed_path=cl0/crates/world/tests/support/cl1b_g2_pc28_c2_native.rs
+changed_path=cl0/crates/world/tests/support/cl1b_g2_pc28_c3_native.rs
+changed_path=cl1/results/study122-verified-child-native-new-typed-allele-four-generations.md
+changed_path=cl1/results/study137-failed-phase-crossover-native-active-vs-dormant-neutral.md
+changed_path=cl1b/README.md
+changed_path=cl1b/VALIDATION.md
+changed_path=cl1b/analysis/b28_cumulative_genome_mutation_scan.mjs
+changed_path=cl1b/analysis/b29_mutation_rule_siblings_scan.mjs
+changed_path=cl1b/analysis/b31_paid_pool_sensing_scan.mjs
+changed_path=cl1b/analysis/b32_paid_pruning_scan.mjs
+changed_path=cl1b/analysis/b33_sensor_freshness_scan.mjs
+changed_path=cl1b/analysis/b34_nonblocking_feedback_scan.mjs
+changed_path=cl1b/analysis/b35_multitrial_retention_scan.mjs
+changed_path=cl1b/analysis/b37_neutral_direct_pool_contention_scan.mjs
+changed_path=cl1b/analysis/b38_functional_readback_scan.mjs
+changed_path=cl1b/analysis/b40_postwrite_recheck_scan.mjs
+changed_path=cl1b/analysis/b41_candidate_feedback_retention_scan.mjs
+changed_path=cl1b/analysis/b42_self_assembled_probe_scan.mjs
+changed_path=cl1b/analysis/b45_paid_last_writer_scan.mjs
+changed_path=cl1b/analysis/b46_same_writer_race_scan.mjs
+changed_path=cl1b/analysis/b47_source_structure.mjs
+changed_path=cl1b/analysis/b49_dynamic_native_trace_replay.mjs
+changed_path=cl1b/analysis/b50_paid_feedback_vs_forced_scan.mjs
+changed_path=cl1b/analysis/b51b_native_candidate_replay.mjs
+changed_path=cl1b/analysis/b51c_native_paid_search_replay.mjs
+changed_path=cl1b/analysis/b51d_midlife_regime_replay.mjs
+changed_path=cl1b/analysis/b52_native_paid_revalidation_replay.mjs
+changed_path=cl1b/analysis/b53_native_response_correlation_replay.mjs
+changed_path=cl1b/analysis/b54_native_interleaving_replay.mjs
+changed_path=cl1b/analysis/b55a_paid_monitor_choice_preflight_replay.mjs
+changed_path=cl1b/analysis/b55b_online_monitor_rate_pilot_replay.mjs
+changed_path=cl1b/analysis/b56_f0_paid_monitor_assembly_replay.mjs
+changed_path=cl1b/analysis/b56_f1a_native_feedback_ablation_replay.mjs
+changed_path=cl1b/analysis/b56_f1b_two_native_monitor_routes_replay.mjs
+changed_path=cl1b/analysis/b56_f1c_pilot_ordered_trial_replay.mjs
+changed_path=cl1b/analysis/b56_f1d0_native_monitor_cost_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1a_native_correlated_receipt_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1b_founder_capacity_and_live_cells_audit.mjs
+changed_path=cl1b/analysis/b56_f1d1c_native_branch_template_closure_audit.mjs
+changed_path=cl1b/analysis/b56_f1d1d_native_graph_encode_paid_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1f_same_pid_virtual_bytecode_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1g_same_pid_multi_bytecode_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1h_paid_candidate_retention_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1i_conditioned_mutation_rollback_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1j_paid_rule_memory_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1k_g1_two_level_meta_rule_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1k_g2s_noncommuting_meta_rule_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1k_g3p_paid_duplicate_repair_replay.mjs
+changed_path=cl1b/analysis/b56_f1d1k_g3q_c0_paid_coverage_certificate_replay.mjs
+changed_path=cl1b/analysis/b56_f1d_source_monitor_cost_check.mjs
+changed_path=cl1b/analysis/rust_source_fragment.mjs
+changed_path=cl1b/ci/workspace-shard.py
+changed_path=cl1b/results/2026-12-06-refactor-acceptance.md
+changed_path=cl1b/results/2026-12-06-refactor-c14-provenance-diagnosis.md
+RUN cl1b_b00_single_actor_self_edit
+PASS cl1b_b00_single_actor_self_edit
+RUN cl1b_b01_functional_continuity
+PASS cl1b_b01_functional_continuity
+RUN cl1b_b02_native_repair_calibration
+PASS cl1b_b02_native_repair_calibration
+RUN cl1b_b03a_computed_self_variant
+PASS cl1b_b03a_computed_self_variant
+RUN cl1b_b03b_trial_feedback
+PASS cl1b_b03b_trial_feedback
+RUN cl1b_b04_native_checkpoint_rollback
+PASS cl1b_b04_native_checkpoint_rollback
+RUN cl1b_b05_reciprocal_monitors
+PASS cl1b_b05_reciprocal_monitors
+RUN cl1b_b07_checkpoint_agreement
+PASS cl1b_b07_checkpoint_agreement
+RUN cl1b_b08_indistinguishable_histories
+PASS cl1b_b08_indistinguishable_histories
+RUN cl1b_b09_trial_evidence
+PASS cl1b_b09_trial_evidence
+RUN cl1b_b10_freshness
+PASS cl1b_b10_freshness
+RUN cl1b_b11_serial_candidate_search
+PASS cl1b_b11_serial_candidate_search
+RUN cl1b_b12_marker_function_divergence
+PASS cl1b_b12_marker_function_divergence
+RUN cl1b_b13_native_mutation_differential
+PASS cl1b_b13_native_mutation_differential
+RUN cl1b_b14_search_policy_mutation
+PASS cl1b_b14_search_policy_mutation
+RUN cl1b_b15_policy_generalization
+PASS cl1b_b15_policy_generalization
+RUN cl1b_b16_functional_challenge
+PASS cl1b_b16_functional_challenge
+RUN cl1b_b17_native_challenge_mutation
+PASS cl1b_b17_native_challenge_mutation
+RUN cl1b_b18_finite_compute_bound
+PASS cl1b_b18_finite_compute_bound
+RUN cl1b_b19_neutral_compute_flux
+PASS cl1b_b19_neutral_compute_flux
+RUN cl1b_b20_resource_feedback_barrier
+PASS cl1b_b20_resource_feedback_barrier
+RUN cl1b_b21_cooperative_compute_relay
+PASS cl1b_b21_cooperative_compute_relay
+RUN cl1b_b22_native_relay_assembly
+PASS cl1b_b22_native_relay_assembly
+RUN cl1b_b23_assembly_cost_vs_solo
+PASS cl1b_b23_assembly_cost_vs_solo
+RUN cl1b_b24_online_request_edit
+PASS cl1b_b24_online_request_edit
+RUN cl1b_b25_neutral_compute_competition
+PASS cl1b_b25_neutral_compute_competition
+RUN cl1b_b26_native_variant_lineage
+PASS cl1b_b26_native_variant_lineage
+RUN cl1b_b27_multigeneration_self_copy
+PASS cl1b_b27_multigeneration_self_copy
+RUN cl1b_b28_cumulative_genome_mutation
+PASS cl1b_b28_cumulative_genome_mutation
+RUN cl1b_b29_mutation_rule_siblings
+PASS cl1b_b29_mutation_rule_siblings
+RUN cl1b_b31_pool_sensing
+PASS cl1b_b31_pool_sensing
+RUN cl1b_b32_prune_metabolic_loop
+PASS cl1b_b32_prune_metabolic_loop
+RUN cl1b_b33_sensor_freshness
+PASS cl1b_b33_sensor_freshness
+RUN cl1b_b34_nonblocking_resource_feedback
+PASS cl1b_b34_nonblocking_resource_feedback
+RUN cl1b_b35_multitrial_retention
+PASS cl1b_b35_multitrial_retention
+RUN cl1b_b36_neutral_direct_pool_execution
+PASS cl1b_b36_neutral_direct_pool_execution
+RUN cl1b_b37_direct_pool_contention
+PASS cl1b_b37_direct_pool_contention
+RUN cl1b_b38_functional_readback
+PASS cl1b_b38_functional_readback
+RUN cl1b_b39_temporal_task_evidence
+PASS cl1b_b39_temporal_task_evidence
+RUN cl1b_b40_postwrite_recheck
+PASS cl1b_b40_postwrite_recheck
+RUN cl1b_b41_candidate_feedback_retention
+PASS cl1b_b41_candidate_feedback_retention
+RUN cl1b_b42_self_assembled_probe
+PASS cl1b_b42_self_assembled_probe
+RUN cl1b_b43_feedback_provenance
+PASS cl1b_b43_feedback_provenance
+RUN cl1b_b44_causal_history_alias
+PASS cl1b_b44_causal_history_alias
+RUN cl1b_b45_paid_last_writer
+PASS cl1b_b45_paid_last_writer
+RUN cl1b_b46_same_writer_race
+PASS cl1b_b46_same_writer_race
+RUN cl1b_b47_retention_phase
+PASS cl1b_b47_retention_phase
+RUN cl1b_b49_dynamic_replay
+PASS cl1b_b49_dynamic_replay
+RUN cl1b_b50_feedback_vs_forced_clone
+PASS cl1b_b50_feedback_vs_forced_clone
+RUN cl1b_b51b_native_candidate_composition
+PASS cl1b_b51b_native_candidate_composition
+RUN cl1b_b51c_paid_search_retention
+PASS cl1b_b51c_paid_search_retention
+RUN cl1b_b51d_midlife_regime_shift
+PASS cl1b_b51d_midlife_regime_shift
+RUN cl1b_b52_native_paid_revalidation
+PASS cl1b_b52_native_paid_revalidation
+RUN cl1b_b53_native_response_correlation
+PASS cl1b_b53_native_response_correlation
+RUN cl1b_b54_native_interleaving
+PASS cl1b_b54_native_interleaving
+RUN cl1b_b55a_paid_monitor_choice_preflight
+PASS cl1b_b55a_paid_monitor_choice_preflight
+RUN cl1b_b55b_online_monitor_rate_pilot
+PASS cl1b_b55b_online_monitor_rate_pilot
+RUN cl1b_b56_f0_paid_monitor_assembly
+PASS cl1b_b56_f0_paid_monitor_assembly
+RUN cl1b_b56_f1_founder_feedback_cut
+PASS cl1b_b56_f1_founder_feedback_cut
+RUN cl1b_b56_f1b_two_native_monitor_routes
+PASS cl1b_b56_f1b_two_native_monitor_routes
+RUN cl1b_b56_f1c_pilot_ordered_trial
+PASS cl1b_b56_f1c_pilot_ordered_trial
+RUN cl1b_b56_f1d0_monitor_path_calibration
+PASS cl1b_b56_f1d0_monitor_path_calibration
+RUN cl1b_b56_f1d1d_paid_graph_encode_preflight
+PASS cl1b_b56_f1d1d_paid_graph_encode_preflight
+RUN cl1b_b56_f1d1f_same_pid_virtual_bytecode
+PASS cl1b_b56_f1d1f_same_pid_virtual_bytecode
+RUN cl1b_b56_f1d1g_same_pid_multi_bytecode
+PASS cl1b_b56_f1d1g_same_pid_multi_bytecode
+RUN cl1b_b56_f1d1h_paid_candidate_retention
+PASS cl1b_b56_f1d1h_paid_candidate_retention
+RUN cl1b_b56_f1d1i_conditioned_mutation_rollback
+PASS cl1b_b56_f1d1i_conditioned_mutation_rollback
+RUN cl1b_b56_f1d1j_paid_mutation_rule_memory
+PASS cl1b_b56_f1d1j_paid_mutation_rule_memory
+RUN cl1b_b56_f1d1k_g1_two_level_meta_rule
+PASS cl1b_b56_f1d1k_g1_two_level_meta_rule
+RUN cl1b_b56_f1d1k_g2s_noncommuting_meta_rule
+PASS cl1b_b56_f1d1k_g2s_noncommuting_meta_rule
+RUN cl1b_b56_f1d1k_g3p_paid_duplicate_repair
+PASS cl1b_b56_f1d1k_g3p_paid_duplicate_repair
+RUN cl1b_b56_f1d1k_g3q_c0_paid_coverage_certificate
+PASS cl1b_b56_f1d1k_g3q_c0_paid_coverage_certificate
+RUN cl1b_b56_f1d1k_g3q_c1_p0_paid_bank_deployment
+PASS cl1b_b56_f1d1k_g3q_c1_p0_paid_bank_deployment
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l1_rule_arithmetic
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l1_rule_arithmetic
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l2_m0_three_meta_word_executor
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l2_m0_three_meta_word_executor
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l2_m1_certified_bank_reexecution
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l2_m1_certified_bank_reexecution
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l2_m2_self_terminal_rule_cycle
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l2_m2_self_terminal_rule_cycle
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_f0_feedback_relearning
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_f0_feedback_relearning
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_f1_matched_retention_ablation
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_f1_matched_retention_ablation
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_f2_feedback_truth_alias
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_f2_feedback_truth_alias
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i0_certified_feedback_integrated
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i0_certified_feedback_integrated
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i1_native_self_repair
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i1_native_self_repair
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i2_data_repair_failfast
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i2_data_repair_failfast
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i3_exhaustive64_isolation
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i3_exhaustive64_isolation
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i4_observed_repair_choice
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i4_observed_repair_choice
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i5_optimal_onebyte_repair
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i5_optimal_onebyte_repair
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i6n_two_paid_repairs
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i6n_two_paid_repairs
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i6s_two_paid_repairs_real_task
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i6s_two_paid_repairs_real_task
+RUN cl1b_b56_f1d1k_g3q_c1_p1_l3_i6u_task_policy_shift
+PASS cl1b_b56_f1d1k_g3q_c1_p1_l3_i6u_task_policy_shift
+RUN cl1b_policy_p0_task_feedback_paid_code_edit
+PASS cl1b_policy_p0_task_feedback_paid_code_edit
+RUN cl1b_policy_p1_paid_executable_search_stride
+PASS cl1b_policy_p1_paid_executable_search_stride
+RUN cl1b_policy_p2_relative_delta_original_native
+PASS cl1b_policy_p2_relative_delta_original_native
+RUN cl1b_policy_p3_eight_stage_native
+PASS cl1b_policy_p3_eight_stage_native
+RUN cl1b_policy_p4f0_event_triggered_native
+PASS cl1b_policy_p4f0_event_triggered_native
+RUN cl1b_policy_p4f1_recoverable_native
+PASS cl1b_policy_p4f1_recoverable_native
+RUN cl1b_policy_p4f3_online_native
+PASS cl1b_policy_p4f3_online_native
+RUN cl1b_policy_p4f4_event_gate_native
+PASS cl1b_policy_p4f4_event_gate_native
+RUN cl1b_policy_p4f5_edit_budget_native
+PASS cl1b_policy_p4f5_edit_budget_native
+RUN cl1b_policy_p4f6_refill_native
+PASS cl1b_policy_p4f6_refill_native
+RUN cl1b_refill_selective_write_control_native
+PASS cl1b_refill_selective_write_control_native
+RUN cl1b_refill_causal_r1_native
+PASS cl1b_refill_causal_r1_native
+RUN cl1b_refill_gate_g1_native
+PASS cl1b_refill_gate_g1_native
+RUN cl1b_refill_rule_g2_native
+PASS cl1b_refill_rule_g2_native
+RUN cl1b_g2_pc28_native_c1
+PASS cl1b_g2_pc28_native_c1
+PASS lib=b31_pool_sensor_abi
+PASS lib=b34_trydraw_abi
+PASS source-model/native-summary=g3q_c1_p0
+PASS source-model/native-aggregate=g3q_c1_p1_l1
+PASS native/source-aggregate=g3q_c1_p1_l2_m0
+PASS native/source-aggregate=g3q_c1_p1_l2_m1
+PASS independent-native-step-replay=g3q_c1_p1_l2_m1
+PASS native-independent-every-step=g3q_c1_p1_l2_m2
+PASS native-independent-feedback-replay=g3q_c1_p1_l3_f0
+PASS native-source-retention=f1
+PASS native-full-world-alias=f2
+PASS native-integrated-cert-feedback=i0
+PASS native-source-self-repair=i1
+PASS native-bank-conditioned-repair-failfast=i2
+PASS native-exhaustive64-witness-isolation=i3
+PASS native-evidence-conditioned-edit=i4
+PASS native-finite-one-edit-optimal=i5
+PASS native-detected-stale-witness-falsifier=i6n
+PASS native-two-fully-isolated-and-real-task=i6s
+PASS native-task-policy-three-regimes=i6u
+PASS native-feedback-conditioned-task-code-edit=p0
+PASS native-feedback-conditioned-executable-search-stride=p1
+PASS native-complete-81-goal-policy-positive-negative-transfer=p1-h81
+PASS native-complete-81-goal-relative-delta-policy-transfer=p2
+PASS native-eight-stage-regime-transfer=p3
+PASS native-event-armed-110-worlds=p4f0
+PASS native-remembered-rollback-182-worlds=p4f1
+PASS native-original-218-worlds=p4f3
+PASS native-original-326-worlds=p4f4
+PASS native-original-434-worlds=p4f5
+PASS native-original-542-worlds=p4f6
+PASS native-original-472-worlds=refill-causal-r1
+PASS native-original-184-worlds=refill-gate-g1
+PASS native-original-184-worlds=refill-rule-g2
+PASS native-original-184-worlds=g2-pc28-c1
+failed_target_count=0
+PASS observer=b13_edge_mutation_scan
+PASS observer=b14_search_policy_path_audit
+PASS observer=b15_policy_generalization
+PASS observer=b16_functional_challenge_scan
+PASS observer=b17_challenge_mutation_scan
+PASS observer=b19_compute_flux_model
+PASS observer=b20_resource_feedback_barrier
+PASS observer=b21_cooperative_compute_relay
+PASS observer=b22_native_relay_assembly
+PASS observer=b23_assembly_cost_solo_scan
+PASS observer=b24_online_request_edit_scan
+PASS observer=b25_neutral_competition_scan
+PASS observer=b26_native_variant_lineage_scan
+PASS observer=b27_multigeneration_self_copy_scan
+PASS observer=b28_cumulative_genome_mutation_scan
+PASS observer=b29_mutation_rule_siblings_scan
+PASS observer=b30_heldout_sibling_threshold_scan
+PASS observer=b31_paid_pool_sensing_scan
+PASS observer=b32_paid_pruning_scan
+PASS observer=b33_sensor_freshness_scan
+PASS observer=b34_nonblocking_feedback_scan
+PASS observer=b35_multitrial_retention_scan
+PASS observer=b36_direct_pool_execution_scan
+PASS observer=b37_neutral_direct_pool_contention_scan
+PASS observer=b38_functional_readback_scan
+PASS observer=b39_temporal_task_evidence_scan
+PASS observer=b40_postwrite_recheck_scan
+PASS observer=b41_candidate_feedback_retention_scan
+PASS observer=b42_self_assembled_probe_scan
+PASS observer=b43_feedback_provenance_scan
+PASS observer=b44_causal_history_alias_scan
+PASS observer=b45_paid_last_writer_scan
+PASS observer=b46_same_writer_race_scan
+PASS observer=b47_source_structure
+PASS observer=b49_dynamic_native_trace_replay
+PASS observer=b50_paid_feedback_vs_forced_scan
+PASS observer=b51b_native_candidate_replay
+PASS observer=b51c_native_paid_search_replay
+PASS observer=b51d_midlife_regime_replay
+PASS observer=b52_native_paid_revalidation_replay
+PASS observer=b53_native_response_correlation_replay
+PASS observer=b54_native_interleaving_replay
+PASS observer=b55a_paid_monitor_choice_preflight_replay
+PASS observer=b55b_online_monitor_rate_pilot_replay
+PASS observer=b56_f0_paid_monitor_assembly_replay
+PASS observer=b56_f1a_native_feedback_ablation_replay
+PASS observer=b56_f1b_two_native_monitor_routes_replay
+PASS observer=b56_f1c_pilot_ordered_trial_replay
+PASS observer=b56_f1d_source_monitor_cost_check
+PASS observer=b56_f1d0_native_monitor_cost_replay
+PASS observer=b56_f1d1a_native_correlated_receipt_replay
+PASS observer=b56_f1d1b_founder_capacity_and_live_cells_audit
+PASS observer=b56_f1d1c_native_branch_template_closure_audit
+PASS observer=b56_f1d1d_native_graph_encode_paid_replay
+PASS observer=b56_f1d1f_same_pid_virtual_bytecode_replay
+PASS observer=b56_f1d1g_same_pid_multi_bytecode_replay
+PASS observer=b56_f1d1h_paid_candidate_retention_replay
+PASS observer=b56_f1d1i_conditioned_mutation_rollback_replay
+PASS observer=b56_f1d1j_paid_rule_memory_replay
+PASS observer=b56_f1d1k_g1_two_level_meta_rule_replay
+PASS observer=b56_f1d1k_g2s_noncommuting_meta_rule_replay
+PASS observer=b56_f1d1k_g3p_paid_duplicate_repair_replay
+PASS observer=b56_f1d1k_g3q_c0_paid_coverage_certificate_replay
+failed_observer_count=0
