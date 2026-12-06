@@ -1,6 +1,6 @@
 # CL-1B native CI ownership
 
-The historical focused campaign retains its 104 Rust integration targets and 63 independent observers. The 30 previously registered standalone targets keep their existing workflows. The additional 80 C28–C39 targets have explicit dedicated workflow ownership in `dedicated-native-targets.tsv` (77 workflows).
+The historical focused campaign retains its 104 Rust integration targets and 63 independent observers. The 26 legacy standalone targets keep their existing workflows. The 84 explicitly registered dedicated targets (81 workflows) include C19a, C19b, C20, C21 and the additional 80 C28–C39 targets. The total remains 214.
 
 `native-routing.py` checks that every active top-level CL-1B Rust integration target belongs to exactly one manifest, and that each newly registered dedicated workflow declares both the exact push path and native test command. A new unregistered source, missing source, or broken owner declaration fails the routing audit. Existing historical observer checks are not suppressed.
 
@@ -14,4 +14,4 @@ To add a dedicated campaign: register its integration target and owner in the TS
 
 ## Frozen fixture dependency audit
 
-The lightweight routing job recursively follows literal Rust `include!` paths for modular C38 and C39-R3, R20a/b/c/d and R21a/b/f/g/h/j/k/l dedicated targets. It rejects missing files, include cycles, paths outside the integration-test tree, direct cross-study imports, and missing exact or directory-recursive push triggers. Nested fixture changes trigger routing without requiring the historical focused campaign; each affected dedicated workflow remains responsible for actual native evidence. Monolithic and other historical experiments are outside this additional audit's scope.
+The lightweight routing job recursively follows literal Rust `include!` paths for modular C19a/C19b/C20/C21, C38 and C39-R3, R20a/b/c/d and R21a/b/f/g/h/j/k/l dedicated targets. It rejects missing files, include cycles, paths outside the integration-test tree, direct cross-study imports, and missing exact or directory-recursive push triggers. Nested fixture changes trigger routing without requiring the historical focused campaign; each affected dedicated workflow remains responsible for actual native evidence. Monolithic and other historical experiments are outside this additional audit's scope.

@@ -6,6 +6,8 @@ on:
       - 'cl1b/studies/CL1B-C19B-PROSPECTIVE-LIVE-SOURCE-HELDOUT-frozen-274-worlds-v1.json'
       - 'cl1b/studies/CL1B-C19-PAID-LIVE-PC173-SOURCE-SELF-EXECUTION-DUAL-COHORT-preregistration.md'
       - 'cl0/crates/world/tests/cl1b_c19b_paid_live_source_heldout.rs'
+      - 'cl0/crates/world/tests/c19_c21_frozen_shared/source.rs'
+      - 'cl0/crates/world/tests/c19b_paid_live_source_heldout/**'
       - 'cl1b/audits/cl1b_c19b_paid_live_source_heldout_independent_replay.py'
       - '.github/workflows/cl1b-c19b-paid-live-source-native.yml'
   workflow_dispatch:

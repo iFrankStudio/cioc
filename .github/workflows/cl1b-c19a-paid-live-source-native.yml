@@ -6,6 +6,8 @@ on:
       - 'cl1b/studies/CL1B-C19A-KNOWN-C17-LIVE-SOURCE-CALIBRATION-frozen-274-worlds-v1.json'
       - 'cl1b/studies/CL1B-C19-PAID-LIVE-PC173-SOURCE-SELF-EXECUTION-DUAL-COHORT-preregistration.md'
       - 'cl0/crates/world/tests/cl1b_c19a_paid_live_source_calibration.rs'
+      - 'cl0/crates/world/tests/c19_c21_frozen_shared/source.rs'
+      - 'cl0/crates/world/tests/c19a_paid_live_source_calibration/**'
       - 'cl1b/audits/cl1b_c19a_paid_live_source_independent_replay.py'
       - '.github/workflows/cl1b-c19a-paid-live-source-native.yml'
   workflow_dispatch:

@@ -8,6 +8,9 @@ on:
     paths:
       - 'cl0/crates/world/src/**'
       - 'cl0/crates/world/tests/cl1b_*.rs'
+      - 'cl0/crates/world/tests/c19*/**'
+      - 'cl0/crates/world/tests/c20_paid_*/**'
+      - 'cl0/crates/world/tests/c21_paid_*/**'
       - 'cl0/crates/world/tests/c38_*/**'
       - 'cl0/crates/world/tests/c39_r3_*/**'
       - 'cl0/crates/world/tests/c39_r20*/**'
@@ -22,6 +25,9 @@ on:
     paths:
       - 'cl0/crates/world/src/**'
       - 'cl0/crates/world/tests/cl1b_*.rs'
+      - 'cl0/crates/world/tests/c19*/**'
+      - 'cl0/crates/world/tests/c20_paid_*/**'
+      - 'cl0/crates/world/tests/c21_paid_*/**'
       - 'cl0/crates/world/tests/c38_*/**'
       - 'cl0/crates/world/tests/c39_r3_*/**'
       - 'cl0/crates/world/tests/c39_r20*/**'

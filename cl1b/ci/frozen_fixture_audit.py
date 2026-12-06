@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 INCLUDE = re.compile(r'\binclude!\s*\(\s*"([^"\n]+)"\s*\)')
-SCOPE = re.compile(r"cl1b_c38_|cl1b_c39_r(?:3|20[abcd]|21[abfghjkl])_")
-SHARED = {"c38_frozen_shared", "c39_r20cd_shared", "c39_r21gh_shared", "c39_r21jk_shared"}
+SCOPE = re.compile(r"cl1b_c(?:19[ab]|20|21)_paid_|cl1b_c38_|cl1b_c39_r(?:3|20[abcd]|21[abfghjkl])_")
+SHARED = {"c19_c21_frozen_shared", "c38_frozen_shared", "c39_r20cd_shared", "c39_r21gh_shared", "c39_r21jk_shared"}
 
 
 def push_paths(source):

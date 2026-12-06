@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'cl0/crates/world/tests/cl1b_c20_paid_ticket_spend_native.rs'
+      - 'cl0/crates/world/tests/c19_c21_frozen_shared/source.rs'
+      - 'cl0/crates/world/tests/c20_paid_ticket_spend_native/**'
       - 'cl1b/audits/cl1b_c20_paid_ticket_spend_independent_native_replay.py'
       - '.github/workflows/cl1b-c20-known-paid-ticket-native.yml'
   workflow_dispatch:
