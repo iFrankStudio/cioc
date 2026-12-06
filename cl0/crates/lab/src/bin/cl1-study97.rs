@@ -141,7 +141,7 @@ fn scripted_parent(payload: &[Op], mode: &str) -> Result<Vec<Op>, Box<dyn Error>
         let pc = code.len();
         code.push(Op::Const {
             dst: 1,
-            value: i64::try_from(100 + index)?,
+            value: i64::from(100 + index),
             next: pc + 1,
         });
         let copy = if mode == "absolute-stale" {
@@ -166,12 +166,12 @@ fn scripted_parent(payload: &[Op], mode: &str) -> Result<Vec<Op>, Box<dyn Error>
         let pc = code.len();
         code.push(Op::Const {
             dst: 1,
-            value: i64::try_from(index)?,
+            value: i64::from(index),
             next: pc + 1,
         });
         code.push(Op::Const {
             dst: 3,
-            value: i64::try_from(index + 1)?,
+            value: i64::from(index + 1),
             next: pc + 2,
         });
         code.push(Op::GraphSetNext {

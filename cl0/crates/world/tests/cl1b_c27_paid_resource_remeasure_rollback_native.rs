@@ -238,7 +238,7 @@ fn single_world(src: &[Value], arm: &Value, folder: &Path) -> Value {
         if change.is_some() { 1 } else { 0 }
     );
     let costs = sensors
-        .chunks_exact(3)
+        .as_chunks::<3>().0.iter()
         .map(|chunk| {
             let a = chunk[0]["own_private_credits_after"].as_u64().unwrap()
                 - chunk[1]["own_private_credits_after"].as_u64().unwrap();

@@ -673,12 +673,12 @@ fn trial(
             break;
         }
         if ev.process == 1 && matches!(p0[pc0], Op::TransferCompute { .. }) {
-            if (mode == "experience_arbitrary" && pc0 == 469
+            if mode == "experience_arbitrary" && pc0 == 469
                 || (mode == "experience_arbitrary_compact"
                     || mode == "experience_arbitrary_gate"
                     || mode.starts_with("experience_arbitrary_recovery")
                     || mode.starts_with("experience_arbitrary_density"))
-                    && pc0 == 441)
+                    && pc0 == 441
             {
                 assert_eq!(w.cell(16), Some(0), "holdout must query f(0)");
             }

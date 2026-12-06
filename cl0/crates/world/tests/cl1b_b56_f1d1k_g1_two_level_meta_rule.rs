@@ -29,7 +29,9 @@ const SHADOW_OFFSET_PC: usize = 145;
 const FAILED_OFFSET_PC: usize = 150;
 const FALLBACK_OFFSET_PC: usize = 159;
 const HELDOUT_STAGE_PC: usize = 162;
+#[allow(dead_code)] // Preserve historical registered PC label.
 const INITIAL_B_PC: usize = 20;
+#[allow(dead_code)] // Preserve historical registered PC label.
 const INITIAL_A_PC: usize = 26;
 
 fn founder() -> Vec<Op> {
