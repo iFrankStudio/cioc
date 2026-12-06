@@ -5,7 +5,29 @@ fn state(reg:&str,i:usize)->(i64,i64){
 }
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d)=state(reg,i);a*x+b+d+if x==e{7}else{0}}
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,liquidity_stop:bool,trap:bool,repairs:u64,data_peak:usize}
+struct Row {
+    #[allow(dead_code)] // Historical Debug evidence field.
+    steps:u64,
+    probes:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    sales:u64,
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    peak:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    liquidity_stop:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    repairs:u64,
+    data_peak:usize,
+}
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initial:u64)->Row{
     let mut w=World::with_strict_capacity(40,512,500);
     let code=producer(mode,price);

@@ -11,8 +11,12 @@ fn state(reg:&str,i:usize,a:i64)->(i64,i64,i64,i64){
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s*x+b+d+c*x*(x-1)/2+if x==e{7}else{0}}
 
 #[derive(Debug)]
+#[expect(dead_code, reason = "frozen Debug evidence includes metrics not used by assertions")]
 struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,trap:bool,data_peak:usize,diagnostics:u64,rebuilds:u64,bad:u64,distinct:usize,query_service:u64,verify_service:u64,own_steps:u64,skips:u64,permits:u64,blocks:u64,repair_debit:u64,diag_debit:u64}
-fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i64,horizon:usize,schedule:&str)->Row{
+fn trial(mode:&str,coefficients:(i64,i64),reg:&str,economics:(i64,i64,u64),shape:(i64,usize),schedule:&str)->Row{
+    let (a,b)=coefficients;
+    let (price,reward,initial)=economics;
+    let (width,horizon)=shape;
     let mut w=World::with_strict_capacity(128,512,640);
     let p0=producer(mode,price,width);
     w.load(Process::new(1,p0.clone(),initial)).unwrap();

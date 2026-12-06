@@ -1,4 +1,4 @@
-name: CL-1 Study137 prospectively balanced phase crossover native active vs genuine dormant neutral alleles
+name: CL-1 Study137 historical four-cell feasibility rejection replay
 
 on:
   push:
@@ -23,5 +23,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Require frozen prospective NEW32 numeric seed active vs dormant true neutral K240 source-phase crossover
         run: test -s ../cl1/studies/137-preregistered-independent-phase-crossover-native-active-vs-dormant-neutral.md
-      - name: Execute exactly512 native CIL actor whole39-code genuine null allele source phase edit controls, no historical studies
-        run: cargo test --locked -p cl0-world --test study137_phase_crossover_active_vs_dormant_neutral -- --nocapture
+      - name: Reproduce exact historical negative across all 512 original worlds
+        run: |
+          set -o pipefail
+          cargo test --locked -p cl0-world --test study137_phase_crossover_active_vs_dormant_neutral study137_historical_four_cell_feasibility_rejection -- --exact --nocapture | tee /tmp/study137-negative.log
+          grep -F 'complete_4cell_matched_native_genotypes=[] all4_strict_negative=0 all4_strict_positive=0 all4_strict_zero=0 original_mixed_signs=0 eligible_dependent_source_phase_comparisons=22' /tmp/study137-negative.log
+          echo 'Historical negative reproduced; original scientific gate remains rejected.'

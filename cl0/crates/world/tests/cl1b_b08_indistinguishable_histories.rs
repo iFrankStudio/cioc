@@ -5,30 +5,120 @@ use cl0_world::{EventKind, Intervention, Op, Origin, Process, World};
 
 fn founder(original_edge: usize) -> Vec<Op> {
     vec![
-        Op::Const { dst: 0, value: 8, next: 1 },
-        Op::ReadNext { dst: 1, node: 0, next: 2 },
-        Op::Const { dst: 2, value: 12, next: 3 },
-        Op::Write { address: 2, value: 1, next: 4 },
-        Op::Const { dst: 2, value: 13, next: 5 },
-        Op::Write { address: 2, value: 1, next: 6 },
-        Op::Const { dst: 2, value: 7, next: 7 },
-        Op::Const { dst: 3, value: 9, next: 8 },
-        Op::Read { dst: 1, address: 2, next: original_edge },
-        Op::Write { address: 3, value: 1, next: 10 },
-        Op::ReadNext { dst: 1, node: 0, next: 11 },
-        Op::Const { dst: 2, value: 12, next: 12 },
-        Op::Read { dst: 2, address: 2, next: 13 },
-        Op::Const { dst: 3, value: 13, next: 14 },
-        Op::Read { dst: 3, address: 3, next: 15 },
-        Op::Sub { dst: 2, lhs: 2, rhs: 3, next: 16 },
-        Op::Branch { test: 2, nonzero: 22, zero: 17 },
-        Op::Sub { dst: 2, lhs: 1, rhs: 3, next: 18 },
-        Op::Branch { test: 2, nonzero: 19, zero: 22 },
-        Op::PatchNext { node: 0, target: 3, next: 22 },
+        Op::Const {
+            dst: 0,
+            value: 8,
+            next: 1,
+        },
+        Op::ReadNext {
+            dst: 1,
+            node: 0,
+            next: 2,
+        },
+        Op::Const {
+            dst: 2,
+            value: 12,
+            next: 3,
+        },
+        Op::Write {
+            address: 2,
+            value: 1,
+            next: 4,
+        },
+        Op::Const {
+            dst: 2,
+            value: 13,
+            next: 5,
+        },
+        Op::Write {
+            address: 2,
+            value: 1,
+            next: 6,
+        },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 7,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 8,
+        },
+        Op::Read {
+            dst: 1,
+            address: 2,
+            next: original_edge,
+        },
+        Op::Write {
+            address: 3,
+            value: 1,
+            next: 10,
+        },
+        Op::ReadNext {
+            dst: 1,
+            node: 0,
+            next: 11,
+        },
+        Op::Const {
+            dst: 2,
+            value: 12,
+            next: 12,
+        },
+        Op::Read {
+            dst: 2,
+            address: 2,
+            next: 13,
+        },
+        Op::Const {
+            dst: 3,
+            value: 13,
+            next: 14,
+        },
+        Op::Read {
+            dst: 3,
+            address: 3,
+            next: 15,
+        },
+        Op::Sub {
+            dst: 2,
+            lhs: 2,
+            rhs: 3,
+            next: 16,
+        },
+        Op::Branch {
+            test: 2,
+            nonzero: 22,
+            zero: 17,
+        },
+        Op::Sub {
+            dst: 2,
+            lhs: 1,
+            rhs: 3,
+            next: 18,
+        },
+        Op::Branch {
+            test: 2,
+            nonzero: 19,
+            zero: 22,
+        },
+        Op::PatchNext {
+            node: 0,
+            target: 3,
+            next: 22,
+        },
         Op::Halt,
         Op::Halt,
-        Op::Const { dst: 2, value: 7, next: 23 },
-        Op::Const { dst: 3, value: 9, next: 8 },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 23,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 8,
+        },
     ]
 }
 
@@ -47,17 +137,15 @@ fn original_checkpoint_events(world: &World) -> Vec<(usize, i64, i64)> {
         .collect()
 }
 
-fn construct_convergent_world(
-    input: i64,
-    original_edge: usize,
-    erase_history: bool,
-) -> World {
-    let mut w = World::with_strict_capacity(16, 32, 64)
-        .with_native_executable_edit_trace();
+fn construct_convergent_world(input: i64, original_edge: usize, erase_history: bool) -> World {
+    let mut w = World::with_strict_capacity(16, 32, 64).with_native_executable_edit_trace();
     w.load(Process::new(1, founder(original_edge), 250))
         .unwrap();
-    w.intervene(Intervention::SetCell { key: 7, value: input })
-        .unwrap();
+    w.intervene(Intervention::SetCell {
+        key: 7,
+        value: input,
+    })
+    .unwrap();
     assert_eq!(w.run(8), 8);
     assert_eq!(w.process(1).unwrap().pc, 8);
     assert_eq!(
@@ -73,7 +161,11 @@ fn construct_convergent_world(
         next: 10,
     })
     .unwrap();
-    let saved = if erase_history { 10 } else { original_edge as i64 };
+    let saved = if erase_history {
+        10
+    } else {
+        original_edge as i64
+    };
     for key in [12, 13] {
         w.intervene(Intervention::SetCell { key, value: saved })
             .unwrap();
@@ -96,7 +188,10 @@ fn cl1b_b08_erased_different_histories_have_indistinguishable_future_cil_actions
         let mut retained = construct_convergent_world(input, 9, false);
 
         // History differs in the observer-only CIL-produced checkpoint events.
-        assert_ne!(original_checkpoint_events(&lost), original_checkpoint_events(&born_different));
+        assert_ne!(
+            original_checkpoint_events(&lost),
+            original_checkpoint_events(&born_different)
+        );
         assert_ne!(lost.events(), born_different.events());
 
         // Yet the entire currently executable process and shared-state
@@ -190,7 +285,11 @@ fn cl1b_b08_erased_different_histories_have_indistinguishable_future_cil_actions
                 )
             }));
             assert_eq!(
-                world.events().iter().filter(|e| e.origin == Origin::External).count(),
+                world
+                    .events()
+                    .iter()
+                    .filter(|e| e.origin == Origin::External)
+                    .count(),
                 5
             );
         }

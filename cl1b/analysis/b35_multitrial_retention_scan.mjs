@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b35_multitrial_retention.rs",import.meta.url),"utf8");
-const founderBody=source.match(/fn founder\(arm:Arm\)->Vec<Op> \{([\s\S]*?)\n\}/)?.[1];
+const founderBody=source.match(/fn founder\(arm:\s*Arm\)\s*->\s*Vec<Op>\s*\{([\s\S]*?)\n\}/)?.[1];
 if(!founderBody)throw Error("B35 native founder Rust body missing");
 function parse(s){
  return [...s.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
@@ -12,9 +12,9 @@ function parse(s){
   return o;
  });
 }
-const first=founderBody.match(/if arm==Arm::StaticThree \{([\s\S]*?)\n \}/)?.[1];
+const first=founderBody.match(/if arm\s*==\s*Arm::StaticThree\s*\{\s*return vec!\[([\s\S]*?)\n[ \t]+\];/)?.[1];
 const staticCode=parse(first??"").slice(0,5);
-const adaptiveLayout=parse(founderBody.slice(founderBody.lastIndexOf("\n vec![")));
+const adaptiveLayout=parse(founderBody.slice([...founderBody.matchAll(/\n[ \t]+vec!\[/g)].at(-1)?.index ?? founderBody.length));
 if(staticCode.length!==5||adaptiveLayout.length!==13||adaptiveLayout[3].kind!=="TryDrawCompute"||
    adaptiveLayout[4].kind!=="Const"||adaptiveLayout[7].kind!=="PatchConst"||
    adaptiveLayout[12].kind!=="DrawCompute")throw Error("B35 source program layout changed");

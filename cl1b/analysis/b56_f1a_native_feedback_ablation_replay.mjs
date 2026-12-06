@@ -1,6 +1,7 @@
 // CL-1B B56-F1a: source-parsed, independent CIL VM replay of all five
 // native founder-feedback route/truth ablations. NOT two-monitor B56-F1.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
 import {CIL,founder as b51} from './b51c_native_paid_search_replay.mjs';
@@ -25,12 +26,12 @@ if(meta[0]!=='meta'||meta[1]!=='B56-F1a'||meta[2]!==1||
   throw Error('B56 F1a missing/mismatched exact-source native meta');
 
 const cs=b51.map(op=>({...op}));
-if(cs.length!==72||!original.includes('pub(crate) fn founder()')||
-  !rust.includes('let mut code=b51c::founder()')||
-  !rust.includes('Arm::BlindSuccess=>1')||
-  !rust.includes('Arm::InvertedFeedback=>i64::from(!good)')||
-  !rust.includes('code[2]=Op::Write{address:2,value:0,next:30}')||
-  !rust.includes('code[36]=Op::Read{dst:3,address:2,next:30}'))
+if(cs.length!==72||!hasRustFragment(original, 'pub(crate) fn founder()')||
+  !hasRustFragment(rust, 'let mut code=b51c::founder()')||
+  !hasRustFragment(rust, 'Arm::BlindSuccess=>1')||
+  !hasRustFragment(rust, 'Arm::InvertedFeedback=>i64::from(!good)')||
+  !hasRustFragment(rust, 'code[2]=Op::Write{address:2,value:0,next:30}')||
+  !hasRustFragment(rust, 'code[36]=Op::Read{dst:3,address:2,next:30}'))
   throw Error('B56 F1a actual Rust source ablation definition drift');
 const names=['intact','cut_output_to_feedback','cut_feedback_read_to_search',
   'intact_routing_blind_success','intact_routing_inverted_feedback'];

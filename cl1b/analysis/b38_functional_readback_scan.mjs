@@ -4,7 +4,7 @@
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 const src=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b38_functional_readback.rs",import.meta.url),"utf8");
-const body=src.match(/fn founder\(arm:Arm\)->Vec<Op>\{([\s\S]*?)\n\}/)?.[1];
+const body=src.match(/fn founder\(arm:\s*Arm\)\s*->\s*Vec<Op>\s*\{([\s\S]*?)\n\}/)?.[1];
 if(!body)throw Error("B38 Rust native CIL founder missing");
 const parse=text=>[...text.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
  const op={kind:m[1]};
@@ -12,9 +12,9 @@ const parse=text=>[...text.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
   op[item[1]]=Number(item[2]);
  return op;
 });
-const staticSource=body.match(/if arm==Arm::StaticCorrect\{([\s\S]*?)\n \}/)?.[1];
+const staticSource=body.match(/if arm\s*==\s*Arm::StaticCorrect\s*\{\s*return vec!\[([\s\S]*?)\n[ \t]+\];/)?.[1];
 const staticCode=parse(staticSource||"");
-const source=parse(body.slice(body.lastIndexOf("\n vec![")));
+const source=parse(body.slice([...body.matchAll(/\n[ \t]+vec!\[/g)].at(-1)?.index ?? body.length));
 if(staticCode.length!==4||source.length!==14||
  source[6].kind!=="Sub"||source[7].kind!=="Const"||source[8].kind!=="Sub"||
  source[12].kind!=="PatchNext"||source[13].kind!=="Write")

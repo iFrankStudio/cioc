@@ -137,14 +137,14 @@ fn cl1b_b01_three_functional_windows_under_two_self_edits() {
                 .unwrap();
 
             let attempts = world.run(40);
-            assert!(!world.clone().step(), "all arms must reach natural terminal");
+            assert!(
+                !world.clone().step(),
+                "all arms must reach natural terminal"
+            );
             let actor = world.process(1).unwrap();
             assert!(actor.stopped);
             assert_eq!(actor.credits, 40 - attempts as u64);
-            assert_eq!(
-                world.total_compute_inventory(),
-                Some(40 - attempts as u64)
-            );
+            assert_eq!(world.total_compute_inventory(), Some(40 - attempts as u64));
 
             let writes: Vec<(usize, i64)> = world
                 .events()
@@ -206,38 +206,30 @@ fn cl1b_b01_three_functional_windows_under_two_self_edits() {
                 2,
                 "load and input initialization only"
             );
-            assert!(
-                world
-                    .events()
-                    .iter()
-                    .filter(|event| event.origin != Origin::External)
-                    .all(|event| event.origin == Origin::Internal(1))
-            );
+            assert!(world
+                .events()
+                .iter()
+                .filter(|event| event.origin != Origin::External)
+                .all(|event| event.origin == Origin::Internal(1)));
 
-            let (expected_writes, expected_patches, expected_suppressed, next9, next17) =
-                match arm {
-                    Arm::Functional => (
-                        vec![(3, input), (11, input), (19, input)],
-                        vec![(9, 11, 10), (17, 19, 18)],
-                        0,
-                        10,
-                        18,
-                    ),
-                    Arm::Suppressed => (
-                        vec![(3, input), (11, input), (19, input)],
-                        vec![],
-                        2,
-                        11,
-                        19,
-                    ),
-                    Arm::Damaging => (
-                        vec![(3, input)],
-                        vec![(9, 11, 20)],
-                        0,
-                        20,
-                        19,
-                    ),
-                };
+            let (expected_writes, expected_patches, expected_suppressed, next9, next17) = match arm
+            {
+                Arm::Functional => (
+                    vec![(3, input), (11, input), (19, input)],
+                    vec![(9, 11, 10), (17, 19, 18)],
+                    0,
+                    10,
+                    18,
+                ),
+                Arm::Suppressed => (
+                    vec![(3, input), (11, input), (19, input)],
+                    vec![],
+                    2,
+                    11,
+                    19,
+                ),
+                Arm::Damaging => (vec![(3, input)], vec![(9, 11, 20)], 0, 20, 19),
+            };
             assert_eq!(writes, expected_writes, "functional window mismatch");
             assert_eq!(patches, expected_patches, "unexpected native edits");
             assert_eq!(suppressed, expected_suppressed);

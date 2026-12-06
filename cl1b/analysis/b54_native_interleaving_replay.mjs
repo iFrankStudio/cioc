@@ -21,7 +21,15 @@ for(const needle of [
   'proc.pc=92;', 'pub(crate) fn founder()->Vec<Op>{'
 ]){
   const src=needle==='pub(crate) fn founder()->Vec<Op>{'?b52:b53;
-  if(!src.includes(needle))throw Error('B54 actual native founder/protocol drift: '+needle);
+  const checks = {
+    'b52::founder()': /b52::founder\(\)/,
+    'const BUDGET:usize=4000;': /const\s+BUDGET:\s*usize\s*=\s*4000\s*;/,
+    'const WINDOW:usize=24;': /const\s+WINDOW:\s*usize\s*=\s*24\s*;/,
+    'with_strict_capacity(16,180,300)': /with_strict_capacity\(\s*16,\s*180,\s*300\s*\)/,
+    'proc.pc=92;': /proc\.pc\s*=\s*92\s*;/,
+    'pub(crate) fn founder()->Vec<Op>{': /pub\(crate\)\s+fn\s+founder\(\)\s*->\s*Vec<Op>\s*\{/
+  };
+  if(!checks[needle]?.test(src))throw Error('B54 actual native founder/protocol drift: '+needle);
 }
 function appended(rust,expected){
   const block=rust.match(/\bcode\.extend\(\[([\s\S]*?)\]\);/)?.[1];

@@ -1,6 +1,7 @@
 // B56-F1d0 independent native VM micro-price replay:
 // 2 monitor routes × all16 four-bit feedback combinations, not paid source creation.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -27,14 +28,14 @@ if(meta[0]!=='meta'||meta[1]!=='B56-F1d0'||meta[2]!==1||
  (process.env.GITHUB_SHA&&process.env.GITHUB_SHA!==meta[3]))
  throw Error('B56 F1d0 source SHA/manifest/finite-native bounds mismatch');
 
-const src=f1c.split('fn build_two()->Vec<Op>{')[1]?.split('fn build_static(fourth:bool)')[0];
-if(!src||!rust.includes('let s=include_str!("cl1b_b56_f1c_pilot_ordered_trial.rs")')||
-   !rust.includes('proc.pc=110')||
-   !rust.includes('c[110]=Op::Const{dst:2,value:11,next:2}')||
-   !rust.includes('c[2]=Op::Write{address:2,value:0,next:if every{164}else{136}}'))
+const src=f1c.split(/fn build_two\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('fn build_static(')[0];
+if(!src||!hasRustFragment(rust, 'let s = canonical_opcode_source(include_str!("cl1b_b56_f1c_pilot_ordered_trial.rs"))')||
+   !hasRustFragment(rust, 'proc.pc=110')||
+   !hasRustFragment(rust, 'c[110]=Op::Const{dst:2,value:11,next:2}')||
+   !hasRustFragment(rust, 'c[2]=Op::Write{address:2,value:0,next:if every{164}else{136}}'))
  throw Error('B56 F1d0 source extraction is not original Rust F1c');
 const actor=new Map();
-for(const m of src.matchAll(/code\[(\d+)\]=Op::([A-Za-z]+)\{([^}]+)\};/g)){
+for(const m of src.matchAll(/code\[(\d+)\]\s*=\s*Op::([A-Za-z]+)\s*\{([^}]+)\}\s*;/g)){
  const attrs=Object.fromEntries([...m[3].matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  actor.set(Number(m[1]),{kind:m[2],...attrs});
@@ -49,14 +50,14 @@ if(actor.get(148).next!==30||
 // source-parsed F1c CIL; the neutral return harness is explicitly separate.
 for(const i of checkNodes.filter(x=>x!==148)){
  const x=actor.get(i);
- const nativeText=rust.includes('c['+i+']=Op::'+x.kind+'{'+
+ const nativeText=hasRustFragment(rust, 'c['+i+']=Op::'+x.kind+'{'+
   Object.entries(x).filter(([k])=>k!=='kind').map(([k,v])=>k+':'+v).join(',')+'};');
  if(!nativeText)throw Error('F1d0 Rust benchmark node diverges from original F1c at '+i);
 }
-if(!rust.includes('c[148]=Op::Const{dst:2,value:20,next:166};'))
+if(!hasRustFragment(rust, 'c[148]=Op::Const{dst:2,value:20,next:166};'))
  throw Error('F1d0 CIL must source-realistically include actor-paid 148.next 30→166');
 for(const i of [164,165,166,167]){
- if(!rust.includes('c['+i+']'))throw Error('F1d0 clone destination not represented '+i);
+ if(!hasRustFragment(rust, 'c['+i+']'))throw Error('F1d0 clone destination not represented '+i);
 }
 function opJson(o){
  return o.kind==='Halt'?'Halt':{

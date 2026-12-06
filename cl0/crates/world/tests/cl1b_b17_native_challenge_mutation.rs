@@ -36,14 +36,20 @@ struct Trial {
 }
 
 fn execute(input: i64, mutation: Option<(usize, usize)>, founder: &[Op]) -> Trial {
-    let mut w = World::with_strict_capacity(16, 64, 128)
-        .with_native_executable_edit_trace();
+    let mut w = World::with_strict_capacity(16, 64, 128).with_native_executable_edit_trace();
     w.load(Process::new(1, founder.to_vec(), 240)).unwrap();
-    w.intervene(Intervention::SetCell { key: 7, value: input })
-        .unwrap();
+    w.intervene(Intervention::SetCell {
+        key: 7,
+        value: input,
+    })
+    .unwrap();
     if let Some((node, next)) = mutation {
-        w.intervene(Intervention::PatchEdge { process: 1, node, next })
-            .unwrap();
+        w.intervene(Intervention::PatchEdge {
+            process: 1,
+            node,
+            next,
+        })
+        .unwrap();
     }
 
     let mut out = Trial::default();
@@ -81,7 +87,10 @@ fn execute(input: i64, mutation: Option<(usize, usize)>, founder: &[Op]) -> Tria
             break;
         }
         out.attempts += 1;
-        let event = w.events().last().expect("charged step must emit native event");
+        let event = w
+            .events()
+            .last()
+            .expect("charged step must emit native event");
         assert_eq!(event.origin, Origin::Internal(1));
         assert_eq!(event.pc, pc_before);
         match &event.kind {
@@ -135,7 +144,10 @@ fn execute(input: i64, mutation: Option<(usize, usize)>, founder: &[Op]) -> Tria
     assert!(w.process(2).is_none());
     assert!(w.occupied_units() <= 128);
     assert_eq!(
-        w.events().iter().filter(|e| e.origin == Origin::External).count(),
+        w.events()
+            .iter()
+            .filter(|e| e.origin == Origin::External)
+            .count(),
         if mutation.is_some() { 3 } else { 2 }
     );
     out
@@ -187,7 +199,13 @@ fn b17_all_4495_native_mutants_test_actual_challenge_payload_and_branch_integrit
         assert!(!baseline.trap && !baseline.halted);
         assert!(baseline.actual_challenge_writes > 0);
         assert!(baseline.checker_reached > 0);
-        assert_eq!((baseline.false_positive_decisions, baseline.false_negative_decisions), (0, 0));
+        assert_eq!(
+            (
+                baseline.false_positive_decisions,
+                baseline.false_negative_decisions
+            ),
+            (0, 0)
+        );
 
         let mut local = Totals::default();
         for &(node, original) in &edges {

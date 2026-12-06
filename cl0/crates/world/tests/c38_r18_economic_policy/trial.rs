@@ -17,7 +17,76 @@ fn state(reg:&str,i:usize,a:i64)->(i64,i64,i64,i64){
 }
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s*x+b+d+c*x*(x-1)/2+(if x==e{7}else{0})+(if reg=="alias"&&i>=16&&x>=9{11}else{0})}
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,liquidity_stop:bool,trap:bool,repairs:u64,data_peak:usize,diagnostics:u64,rebuilds:u64,false_rebuilds:u64,upgraded:bool,upgrade_at:usize,upgrade_credit:u64,senses:u64,low_checks:u64,linear:u64,quadratic:u64,down:u64,failed:u64,alternate:u64,alias_bad:u64,evidence_checks:u64,provisional:u64,trials:u64,confirmations:u64,blocks:u64,learn_blocks:u64,switches:u64,measured:u64,diag_cost:i64,local_score:i64,learn_score:i64}
+struct Row {
+    #[allow(dead_code)] // Historical Debug evidence field.
+    steps:u64,
+    probes:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    sales:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    peak:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    liquidity_stop:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    repairs:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    data_peak:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    diagnostics:u64,
+    rebuilds:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    false_rebuilds:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    upgraded:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    upgrade_at:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    upgrade_credit:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    senses:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    low_checks:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    linear:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    quadratic:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    down:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    failed:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    alternate:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    alias_bad:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    evidence_checks:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    provisional:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    trials:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    confirmations:u64,
+    blocks:u64,
+    learn_blocks:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    switches:u64,
+    measured:u64,
+    diag_cost:i64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    local_score:i64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    learn_score:i64,
+}
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initial:u64)->Row{
     let mut w=World::with_strict_capacity(48,512,560);
     let code=producer(mode,price);
@@ -88,7 +157,8 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initi
             if matches!(&ev.kind,EventKind::CellWritten{key:47,value} if *value>0){confirmations+=1;}
         }
         if mode.starts_with("econ")&&ev.process==1{
-            if let EventKind::CellWritten{key:75,value}=&ev.kind{blocks+=1;assert!(*value==0||*value==1);if *value==1{learn_blocks+=1;}if last_policy.is_some()&&last_policy!=Some(*value){switches+=1;}last_policy=Some(*value);}
+            if let EventKind::CellWritten{key:75,value}=&ev.kind{blocks+=1;assert!(*value==0||*value==1);if *value==1{learn_blocks+=1;}
+            if last_policy.is_some()&&last_policy!=Some(*value){switches+=1;}last_policy=Some(*value);}
             if matches!(&ev.kind,EventKind::CellWritten{key:72|73,..}){measured+=1;}
             if let EventKind::CellWritten{key:80,value}=&ev.kind{assert!(*value>0);diag_cost+=*value;}
         }

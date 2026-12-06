@@ -45,17 +45,20 @@ fn trial(input: i64, original_edge: usize, adaptive: bool) -> Trial {
             _ => panic!("no-switch baseline differs beyond its one Const value"),
         }
     }
-    let mut w = World::with_strict_capacity(16, 64, 128)
-        .with_native_executable_edit_trace();
+    let mut w = World::with_strict_capacity(16, 64, 128).with_native_executable_edit_trace();
     w.load(Process::new(1, code, 240)).unwrap();
-    w.intervene(Intervention::SetCell { key: 7, value: input })
-        .unwrap();
+    w.intervene(Intervention::SetCell {
+        key: 7,
+        value: input,
+    })
+    .unwrap();
     if original_edge != 7 {
         w.intervene(Intervention::PatchEdge {
             process: 1,
             node: 6,
             next: original_edge,
-        }).unwrap();
+        })
+        .unwrap();
     }
     // Inspect actual native pre/post opcode states at each charged step:
     // merely executing PC22 is not proof that it modifies PC29, nor that
@@ -89,28 +92,44 @@ fn trial(input: i64, original_edge: usize, adaptive: bool) -> Trial {
     assert_eq!(w.total_compute_inventory(), Some(240 - attempts as u64));
     assert!(w.process(2).is_none());
     assert!(w.occupied_units() <= 128);
-    assert!(w.events().iter().all(|event| {
-        event.origin == Origin::Internal(1) || event.origin == Origin::External
-    }));
+    assert!(w
+        .events()
+        .iter()
+        .all(|event| { event.origin == Origin::Internal(1) || event.origin == Origin::External }));
     assert_eq!(
-        w.events().iter().filter(|e| e.origin == Origin::External).count(),
+        w.events()
+            .iter()
+            .filter(|e| e.origin == Origin::External)
+            .count(),
         if original_edge == 7 { 2 } else { 3 },
         "no after-start researcher intervention"
     );
-    let service = w.events().iter().filter(|e| matches!(
-        (&e.origin, &e.kind),
-        (Origin::Internal(1), EventKind::CellWritten { key: 11, value })
-            if *value == input
-    )).count();
-    let trapped = w.events().iter().any(|e| matches!(
-        (&e.origin, &e.kind),
-        (Origin::Internal(1), EventKind::Trapped(_))
-    ));
-    let policy_exec_count = w.events().iter().filter(|e| {
-        e.origin == Origin::Internal(1)
-            && e.pc == 22
-            && !matches!(e.kind, EventKind::Trapped(_))
-    }).count();
+    let service = w
+        .events()
+        .iter()
+        .filter(|e| {
+            matches!(
+                (&e.origin, &e.kind),
+                (Origin::Internal(1), EventKind::CellWritten { key: 11, value })
+                    if *value == input
+            )
+        })
+        .count();
+    let trapped = w.events().iter().any(|e| {
+        matches!(
+            (&e.origin, &e.kind),
+            (Origin::Internal(1), EventKind::Trapped(_))
+        )
+    });
+    let policy_exec_count = w
+        .events()
+        .iter()
+        .filter(|e| {
+            e.origin == Origin::Internal(1)
+                && e.pc == 22
+                && !matches!(e.kind, EventKind::Trapped(_))
+        })
+        .count();
     Trial {
         service,
         attempts,
@@ -209,13 +228,27 @@ fn b15_all_350_native_worlds_falsify_universal_policy_switch_benefit() {
         }
     }
 
-    assert_eq!((healthy.pairs, healthy.wins, healthy.losses, healthy.ties),
-               (5, 0, 0, 5), "{healthy:?}");
-    assert_eq!((development.pairs, development.wins, development.losses, development.ties),
-               (10, 5, 5, 0), "{development:?}");
+    assert_eq!(
+        (healthy.pairs, healthy.wins, healthy.losses, healthy.ties),
+        (5, 0, 0, 5),
+        "{healthy:?}"
+    );
+    assert_eq!(
+        (
+            development.pairs,
+            development.wins,
+            development.losses,
+            development.ties
+        ),
+        (10, 5, 5, 0),
+        "{development:?}"
+    );
     assert_eq!(development.service_delta, 15);
-    assert_eq!((holdout.pairs, holdout.wins, holdout.losses, holdout.ties),
-               (160, 0, 10, 150), "{holdout:?}");
+    assert_eq!(
+        (holdout.pairs, holdout.wins, holdout.losses, holdout.ties),
+        (160, 0, 10, 150),
+        "{holdout:?}"
+    );
     assert_eq!(holdout.service_delta, -15);
     assert_eq!((holdout.adaptive_traps, holdout.locked_traps), (8, 8));
     assert_eq!((holdout.adaptive_stopped, holdout.locked_stopped), (61, 45));
@@ -227,28 +260,42 @@ fn b15_all_350_native_worlds_falsify_universal_policy_switch_benefit() {
     assert_eq!(per_input_policy_active, [10, 10, 10, 13, 10]);
     assert_eq!(unique_changed_and_used_holdout_edges, 7);
     assert_eq!(
-        (changed_and_used_holdout.pairs, changed_and_used_holdout.wins,
-         changed_and_used_holdout.losses, changed_and_used_holdout.ties),
+        (
+            changed_and_used_holdout.pairs,
+            changed_and_used_holdout.wins,
+            changed_and_used_holdout.losses,
+            changed_and_used_holdout.ties
+        ),
         (31, 0, 10, 21),
         "only 31 comparisons actually change AND execute the new policy literal"
     );
     assert_eq!(
-        (reached_but_not_effective_holdout.pairs,
-         reached_but_not_effective_holdout.wins,
-         reached_but_not_effective_holdout.losses,
-         reached_but_not_effective_holdout.ties),
+        (
+            reached_but_not_effective_holdout.pairs,
+            reached_but_not_effective_holdout.wins,
+            reached_but_not_effective_holdout.losses,
+            reached_but_not_effective_holdout.ties
+        ),
         (22, 0, 0, 22),
         "PC22 execution alone is not policy-algorithm change"
     );
     assert_eq!(
-        (active_holdout.pairs, active_holdout.wins,
-         active_holdout.losses, active_holdout.ties),
+        (
+            active_holdout.pairs,
+            active_holdout.wins,
+            active_holdout.losses,
+            active_holdout.ties
+        ),
         (53, 0, 10, 43),
         "policy reached in 53 input-by-edge cases, covering 13 distinct edge types"
     );
     assert_eq!(
-        (inactive_holdout.pairs, inactive_holdout.wins,
-         inactive_holdout.losses, inactive_holdout.ties),
+        (
+            inactive_holdout.pairs,
+            inactive_holdout.wins,
+            inactive_holdout.losses,
+            inactive_holdout.ties
+        ),
         (107, 0, 0, 107),
         "19 other holdout edge types never execute the policy opcode"
     );

@@ -34,17 +34,47 @@ fn mix_seed(seed: u64) -> u64 {
 fn code_for_seed(seed: u64) -> Vec<Op> {
     let mut state = mix_seed(seed);
     let mut nodes = vec![
-        Op::Const { dst: 1, value: 8, next: 1 },
-        Op::Const { dst: 2, value: 7, next: 2 },
-        Op::Const { dst: 3, value: 9, next: 3 },
+        Op::Const {
+            dst: 1,
+            value: 8,
+            next: 1,
+        },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 2,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 3,
+        },
     ];
     for index in 3..GENOME_END {
         let next = index + 1;
         let op = match random(&mut state) % 8 {
-            0 => Op::Read { dst: 0, address: 2, next },
-            1 => Op::Write { address: 3, value: 0, next },
-            2 => Op::Add { dst: 0, lhs: 0, rhs: 1, next },
-            3 => Op::Sub { dst: 0, lhs: 0, rhs: 1, next },
+            0 => Op::Read {
+                dst: 0,
+                address: 2,
+                next,
+            },
+            1 => Op::Write {
+                address: 3,
+                value: 0,
+                next,
+            },
+            2 => Op::Add {
+                dst: 0,
+                lhs: 0,
+                rhs: 1,
+                next,
+            },
+            3 => Op::Sub {
+                dst: 0,
+                lhs: 0,
+                rhs: 1,
+                next,
+            },
             4 => Op::Const {
                 dst: 0,
                 value: (random(&mut state) % 8) as i64,
@@ -57,10 +87,18 @@ fn code_for_seed(seed: u64) -> Vec<Op> {
                 } else {
                     3 + (sample % (index - 3) as u64) as usize
                 };
-                Op::Branch { test: 0, nonzero: back, zero: next }
+                Op::Branch {
+                    test: 0,
+                    nonzero: back,
+                    zero: next,
+                }
             }
             6 => Op::DrawCompute { amount: 1, next },
-            _ => Op::PatchNext { node: 1, target: 0, next },
+            _ => Op::PatchNext {
+                node: 1,
+                target: 0,
+                next,
+            },
         };
         nodes.push(op);
     }
@@ -93,7 +131,8 @@ fn ambient_plan(initial: &World) -> Result<(Vec<EpochAction>, World), Box<dyn Er
     let mut plan = Vec::new();
     for epoch in 0..EPOCHS {
         if epoch > 0 {
-            let supply = predicted.available_compute_pool()
+            let supply = predicted
+                .available_compute_pool()
                 .checked_add(8)
                 .ok_or("ambient pool addition overflow")?;
             let action = EpochAction {
@@ -109,9 +148,11 @@ fn ambient_plan(initial: &World) -> Result<(Vec<EpochAction>, World), Box<dyn Er
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1).unwrap_or_else(|| "cl1-study81-stochastic-native-edits.sqlite".into());
-    let revision = env::var("CL1_SOURCE_REVISION")
-        .unwrap_or_else(|_| "unverified-local-checkout".into());
+    let path = env::args()
+        .nth(1)
+        .unwrap_or_else(|| "cl1-study81-stochastic-native-edits.sqlite".into());
+    let revision =
+        env::var("CL1_SOURCE_REVISION").unwrap_or_else(|_| "unverified-local-checkout".into());
     let mut lab = Laboratory::open(&path)?;
     let mut worlds = 0_u64;
     let mut unique_code = std::collections::BTreeSet::new();
@@ -139,7 +180,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             )?;
             let run = output.first().ok_or("missing original Study81 run")?;
             if run.world != predicted || !lab.verify_epoch_replay(run.id)? {
-                return Err(format!("full original native snapshot replay failed: {seed}/{mode}").into());
+                return Err(
+                    format!("full original native snapshot replay failed: {seed}/{mode}").into(),
+                );
             }
             let actual_attempts: usize = run.attempts_by_epoch.iter().sum();
             if run.world.total_compute_inventory()
@@ -150,7 +193,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             worlds += 1;
         }
         if (seed - FIRST_SEED + 1).is_multiple_of(32) {
-            println!("Study81 native source replay: {} / {SEEDS} untouched genomes", seed - FIRST_SEED + 1);
+            println!(
+                "Study81 native source replay: {} / {SEEDS} untouched genomes",
+                seed - FIRST_SEED + 1
+            );
         }
     }
     if worlds != SEEDS * MODES.len() as u64 || unique_code.len() != SEEDS as usize {

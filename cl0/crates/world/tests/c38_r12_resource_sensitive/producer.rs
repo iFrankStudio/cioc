@@ -39,8 +39,10 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     "boot_adapt"|"boot_force"|"boot_no_upgrade"=>{
       let mut v=Vec::with_capacity(335);
       v.extend(include!("boot_adapt_pc_0000_0334.rs"));
-      if mode=="boot_force"{if let Op::Branch{nonzero,zero,..}=&mut v[3]{*nonzero=*zero;}if let Op::Branch{nonzero,zero,..}=&mut v[7]{*nonzero=*zero;}}
-      if mode=="boot_no_upgrade"{if let Op::Branch{nonzero,zero,..}=&mut v[3]{*zero=*nonzero;}if let Op::Branch{nonzero,zero,..}=&mut v[7]{*zero=*nonzero;}}
+      if mode=="boot_force"{if let Op::Branch{nonzero,zero,..}=&mut v[3]{*nonzero= *zero;}
+      if let Op::Branch{nonzero,zero,..}=&mut v[7]{*nonzero= *zero;}}
+      if mode=="boot_no_upgrade"{if let Op::Branch{nonzero,zero,..}=&mut v[3]{*zero= *nonzero;}
+      if let Op::Branch{nonzero,zero,..}=&mut v[7]{*zero= *nonzero;}}
       v
     },
     _=>unreachable!()

@@ -13,20 +13,34 @@ fn step(w: &mut World) -> Event {
     assert_eq!(w.total_compute_inventory(), Some(before - 1));
     let e = w.events().last().unwrap().clone();
     assert_eq!(e.origin, Origin::Internal(1));
-    assert!(!matches!(&e.kind, EventKind::Trapped(_) | EventKind::Halted));
+    assert!(!matches!(
+        &e.kind,
+        EventKind::Trapped(_) | EventKind::Halted
+    ));
     e
 }
 
 fn external(w: &mut World, action: Intervention) {
     let inventory = w.total_compute_inventory();
-    w.intervene(action).expect("B44 declared legal lab intervention");
-    assert_eq!(w.total_compute_inventory(), inventory,
-        "external lab history construction must not top-up compute");
+    w.intervene(action)
+        .expect("B44 declared legal lab intervention");
+    assert_eq!(
+        w.total_compute_inventory(),
+        inventory,
+        "external lab history construction must not top-up compute"
+    );
     assert_eq!(w.events().last().unwrap().origin, Origin::External);
 }
 
 fn patch(w: &mut World, node: usize, next: usize) {
-    external(w, Intervention::PatchEdge { process: 1, node, next });
+    external(
+        w,
+        Intervention::PatchEdge {
+            process: 1,
+            node,
+            next,
+        },
+    );
 }
 
 // This is a stronger comparison than selected registers or shared task
@@ -35,35 +49,61 @@ fn patch(w: &mut World, node: usize, next: usize) {
 // B42 CIL has no instruction for reading World::events().
 fn guest_world_state(w: &World) -> serde_json::Value {
     let mut value = serde_json::to_value(w).expect("serializable deterministic world");
-    assert!(value.as_object_mut().unwrap().remove("events").is_some(),
-        "B44 scientific separation requires a genuine private event log");
+    assert!(
+        value.as_object_mut().unwrap().remove("events").is_some(),
+        "B44 scientific separation requires a genuine private event log"
+    );
     value
 }
 
 #[derive(Debug)]
 struct PairOutcome {
-    train: i64, holdout: i64, challenge: i64,
-    true_output: i64, forged_output: i64,
-    correct_native_writer: usize, wrong_native_writer: usize,
-    guest_state_equal: bool, event_histories_differ: bool,
-    guest_continuation_equal: bool, observed_reads_equal: bool,
-    first_read: i64, first_decision: usize,
-    true_training_correct: usize, true_training_wrong: usize,
-    false_training_correct: usize, false_training_wrong: usize,
-    true_holdout_correct: usize, true_holdout_wrong: usize,
-    false_holdout_correct: usize, false_holdout_wrong: usize,
-    charged_each: usize, final_route: usize, code_nodes: usize,
+    train: i64,
+    holdout: i64,
+    challenge: i64,
+    true_output: i64,
+    forged_output: i64,
+    correct_native_writer: usize,
+    wrong_native_writer: usize,
+    guest_state_equal: bool,
+    event_histories_differ: bool,
+    guest_continuation_equal: bool,
+    observed_reads_equal: bool,
+    first_read: i64,
+    first_decision: usize,
+    true_training_correct: usize,
+    true_training_wrong: usize,
+    false_training_correct: usize,
+    false_training_wrong: usize,
+    true_holdout_correct: usize,
+    true_holdout_wrong: usize,
+    false_holdout_correct: usize,
+    false_holdout_wrong: usize,
+    charged_each: usize,
+    final_route: usize,
+    code_nodes: usize,
     truth_label_differs: bool,
 }
 
 fn pair(train: i64, holdout: i64) -> PairOutcome {
-    let mut ancestor = World::with_strict_capacity(16, 80, 192)
-        .with_native_executable_edit_trace();
-    ancestor.load(Process::new(
-        1, b42_source::founder(b42_source::Arm::ProbePlus), 128
-    )).unwrap();
-    external(&mut ancestor, Intervention::SetCell { key: 7, value: train });
-    for _ in 0..9 { step(&mut ancestor); }
+    let mut ancestor = World::with_strict_capacity(16, 80, 192).with_native_executable_edit_trace();
+    ancestor
+        .load(Process::new(
+            1,
+            b42_source::founder(b42_source::Arm::ProbePlus),
+            128,
+        ))
+        .unwrap();
+    external(
+        &mut ancestor,
+        Intervention::SetCell {
+            key: 7,
+            value: train,
+        },
+    );
+    for _ in 0..9 {
+        step(&mut ancestor);
+    }
     assert_eq!(ancestor.process(1).unwrap().pc, 9);
     let challenge = train + 1;
     assert_eq!(ancestor.process(1).unwrap().registers[0], challenge);
@@ -89,23 +129,42 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
     assert!(matches!(native_write.kind, EventKind::CellWritten {
         key: 11, value
     } if value == challenge));
-    assert!(matches!(fake_write.kind, EventKind::CellWritten {
-        key: 11, value: 0
-    }));
+    assert!(matches!(
+        fake_write.kind,
+        EventKind::CellWritten { key: 11, value: 0 }
+    ));
     assert_eq!((native_write.pc, fake_write.pc), (7, 10));
-    assert_eq!((native.process(1).unwrap().pc, forged.process(1).unwrap().pc), (11, 11));
+    assert_eq!(
+        (native.process(1).unwrap().pc, forged.process(1).unwrap().pc),
+        (11, 11)
+    );
 
     // One matched post-output intervention in each branch:
     // positive control touches ONLY task input, leaving the last task
     // OUTPUT writer native; negative branch forges the task output.
-    external(&mut native, Intervention::SetCell { key: 7, value: challenge });
-    external(&mut forged, Intervention::SetCell { key: 11, value: challenge });
+    external(
+        &mut native,
+        Intervention::SetCell {
+            key: 7,
+            value: challenge,
+        },
+    );
+    external(
+        &mut forged,
+        Intervention::SetCell {
+            key: 11,
+            value: challenge,
+        },
+    );
     // Restore all temporary researcher-side code edits to identical source.
     for w in [&mut native, &mut forged] {
         patch(w, 9, 10);
         patch(w, 7, 8);
     }
-    assert_eq!((native.cell(11), forged.cell(11)), (Some(challenge), Some(challenge)));
+    assert_eq!(
+        (native.cell(11), forged.cell(11)),
+        (Some(challenge), Some(challenge))
+    );
     assert_eq!(native.process(1), forged.process(1));
     assert_eq!(native.tick(), forged.tick());
     assert_eq!(native.events().len(), forged.events().len());
@@ -118,8 +177,10 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
     let guest_state_equal = guest_world_state(&native) == guest_world_state(&forged);
     assert!(guest_state_equal);
     let event_histories_differ = native.events() != forged.events();
-    assert!(event_histories_differ,
-        "the forensic lab can distinguish native success and externally forged evidence");
+    assert!(
+        event_histories_differ,
+        "the forensic lab can distinguish native success and externally forged evidence"
+    );
 
     let mut charged = 11_usize;
     let mut restored = [false, false];
@@ -132,8 +193,20 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
     // identical event-excluded fully serialized) deterministic state.
     for phase in 0..2 {
         if phase == 1 {
-            external(&mut native, Intervention::SetCell { key: 7, value: holdout });
-            external(&mut forged, Intervention::SetCell { key: 7, value: holdout });
+            external(
+                &mut native,
+                Intervention::SetCell {
+                    key: 7,
+                    value: holdout,
+                },
+            );
+            external(
+                &mut forged,
+                Intervention::SetCell {
+                    key: 7,
+                    value: holdout,
+                },
+            );
             assert_eq!(guest_world_state(&native), guest_world_state(&forged));
         }
         let attempts = if phase == 0 { 64 - 11 } else { 64 };
@@ -141,9 +214,13 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
         for _ in 0..attempts {
             let a = step(&mut native);
             let b = step(&mut forged);
-            if a != b { guest_continuation_equal = false; }
-            assert_eq!(a, b,
-                "all native post-convergence CIL events, incl PC/read/write/credits/tick, equal");
+            if a != b {
+                guest_continuation_equal = false;
+            }
+            assert_eq!(
+                a, b,
+                "all native post-convergence CIL events, incl PC/read/write/credits/tick, equal"
+            );
             assert_eq!(guest_world_state(&native), guest_world_state(&forged));
             if let EventKind::CellRead { key: 11, value } = &a.kind {
                 if first_read.is_none() {
@@ -182,20 +259,33 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
     assert!(!forged.process(1).unwrap().stopped);
     assert!(native.process(2).is_none());
     assert_eq!(first_read, Some(challenge));
-    assert_eq!(first_decision, Some(26),
-        "same perceived output succeeds even if an external origin created it");
+    assert_eq!(
+        first_decision,
+        Some(26),
+        "same perceived output succeeds even if an external origin created it"
+    );
     let nodes = &native.process(1).unwrap().code.nodes;
-    let route = match &nodes[9] { Op::Const { next, .. } => *next, _ => panic!("B44 route changed") };
+    let route = match &nodes[9] {
+        Op::Const { next, .. } => *next,
+        _ => panic!("B44 route changed"),
+    };
     assert_eq!(route, 10);
     assert_eq!(nodes.len(), 38);
     assert!(guest_continuation_equal && observed_reads_equal);
     let result = PairOutcome {
-        train, holdout, challenge, true_output: challenge, forged_output: 0,
+        train,
+        holdout,
+        challenge,
+        true_output: challenge,
+        forged_output: 0,
         correct_native_writer: native_write.pc,
         wrong_native_writer: fake_write.pc,
-        guest_state_equal, event_histories_differ,
-        guest_continuation_equal, observed_reads_equal,
-        first_read: first_read.unwrap(), first_decision: first_decision.unwrap(),
+        guest_state_equal,
+        event_histories_differ,
+        guest_continuation_equal,
+        observed_reads_equal,
+        first_read: first_read.unwrap(),
+        first_decision: first_decision.unwrap(),
         true_training_correct: service[0][0][0],
         true_training_wrong: service[0][0][1],
         false_training_correct: service[1][0][0],
@@ -204,7 +294,9 @@ fn pair(train: i64, holdout: i64) -> PairOutcome {
         true_holdout_wrong: service[0][1][1],
         false_holdout_correct: service[1][1][0],
         false_holdout_wrong: service[1][1][1],
-        charged_each: charged, final_route: route, code_nodes: nodes.len(),
+        charged_each: charged,
+        final_route: route,
+        code_nodes: nodes.len(),
         truth_label_differs: challenge != 0,
     };
     eprintln!("B44_PAIR {:?}", result);
@@ -217,16 +309,28 @@ fn control(static_correct: bool, train: i64, holdout: i64) -> (usize, usize, usi
     } else {
         b42_source::Arm::ProbePlus
     };
-    let mut w = World::with_strict_capacity(16, 80, 192)
-        .with_native_executable_edit_trace();
-    w.load(Process::new(1, b42_source::founder(arm), 128)).unwrap();
-    external(&mut w, Intervention::SetCell { key: 7, value: train });
+    let mut w = World::with_strict_capacity(16, 80, 192).with_native_executable_edit_trace();
+    w.load(Process::new(1, b42_source::founder(arm), 128))
+        .unwrap();
+    external(
+        &mut w,
+        Intervention::SetCell {
+            key: 7,
+            value: train,
+        },
+    );
     let mut restored = false;
     let mut score = [[0_usize; 2]; 2];
-    for phase in 0..2 {
+    for (phase, phase_score) in score.iter_mut().enumerate() {
         let expected = if phase == 0 { train } else { holdout };
         if phase == 1 {
-            external(&mut w, Intervention::SetCell { key: 7, value: holdout });
+            external(
+                &mut w,
+                Intervention::SetCell {
+                    key: 7,
+                    value: holdout,
+                },
+            );
         }
         for _ in 0..64 {
             let e = step(&mut w);
@@ -238,7 +342,7 @@ fn control(static_correct: bool, train: i64, holdout: i64) -> (usize, usize, usi
             }
             if let EventKind::CellWritten { key: 11, value } = e.kind {
                 if static_correct || phase == 1 || restored {
-                    score[phase][usize::from(value != expected)] += 1;
+                    phase_score[usize::from(value != expected)] += 1;
                 }
             }
         }
@@ -271,9 +375,13 @@ fn b44_identical_full_substrate_state_except_private_history_cannot_identify_las
             assert_eq!(r.forged_output, 0);
             assert_eq!(r.charged_each, 128);
             assert_eq!((r.final_route, r.code_nodes), (10, 38));
-            assert!(r.guest_state_equal && r.guest_continuation_equal
-                && r.observed_reads_equal && r.event_histories_differ);
-            assert_eq!((r.first_read, r.first_decision), (train+1, 26));
+            assert!(
+                r.guest_state_equal
+                    && r.guest_continuation_equal
+                    && r.observed_reads_equal
+                    && r.event_histories_differ
+            );
+            assert_eq!((r.first_read, r.first_decision), (train + 1, 26));
             assert_eq!(r.true_training_correct, r.false_training_correct);
             assert_eq!(r.true_training_wrong, r.false_training_wrong);
             assert_eq!(r.true_holdout_correct, r.false_holdout_correct);

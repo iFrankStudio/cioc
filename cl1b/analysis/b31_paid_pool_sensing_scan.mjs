@@ -2,9 +2,9 @@
 // sensor and conditional executable mutation. NOT a native Rust result.
 import { readFileSync } from "node:fs";
 const text=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b31_pool_sensing.rs",import.meta.url),"utf8");
-const body=text.match(/fn founder\(arm:Arm\)->Vec<Op>\{([\s\S]*?)\n\}/)?.[1];
+const body=text.match(/fn founder\(arm:\s*Arm\)\s*->\s*Vec<Op>\s*\{([\s\S]*?)\n\}/)?.[1];
 if(!body)throw Error("B31 Rust native founder not found");
-const branches=[...body.matchAll(/Arm::(Sense|BlindThree|BlindFour)=>Op::(SenseComputePool|Const)\{([^}]*)\}/g)];
+const branches=[...body.matchAll(/Arm::(Sense|BlindThree|BlindFour)\s*=>\s*Op::(SenseComputePool|Const)\s*\{([^}]*)\}/g)];
 const all=[...body.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
  const op={kind:m[1]};
  for(const pair of m[2].matchAll(/(\w+)\s*:\s*(-?\d+)/g))op[pair[1]]=Number(pair[2]);

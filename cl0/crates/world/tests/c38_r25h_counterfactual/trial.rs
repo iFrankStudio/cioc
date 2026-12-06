@@ -41,6 +41,7 @@ fn step(w:&mut World,c:&mut Counters,xs:&[i64],a:i64,b:i64,reg:&str,price:i64){
     }
 }
 fn branch(w:&mut Value)->&mut Value{&mut w["processes"]["1"]["code"]["nodes"][466]["Branch"]}
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn fork(w:&World,c:&Counters,xs:&[i64],a:i64,b:i64,reg:&str,price:i64,ordinal:u64,schedule:&str,width:i64,totals:&mut [Sum;4]){
     assert_eq!(w.process(1).unwrap().pc,466);
     assert_eq!(c.steps%2,0);

@@ -13,22 +13,87 @@ enum Arm {
 
 fn founder() -> Vec<Op> {
     vec![
-        Op::Const { dst: 0, value: 6, next: 1 },
-        Op::Const { dst: 2, value: 12, next: 2 },
-        Op::ReadNext { dst: 1, node: 0, next: 3 },
-        Op::Write { address: 2, value: 1, next: 4 },
-        Op::Const { dst: 2, value: 7, next: 5 },
-        Op::Const { dst: 3, value: 9, next: 6 },
-        Op::Read { dst: 1, address: 2, next: 7 },
-        Op::Write { address: 3, value: 1, next: 8 },
-        Op::ReadNext { dst: 1, node: 0, next: 9 },
-        Op::Const { dst: 2, value: 12, next: 10 },
-        Op::Read { dst: 3, address: 2, next: 11 },
-        Op::Sub { dst: 1, lhs: 1, rhs: 3, next: 12 },
-        Op::Branch { test: 1, nonzero: 13, zero: 14 },
-        Op::PatchNext { node: 0, target: 3, next: 14 },
-        Op::Const { dst: 2, value: 7, next: 15 },
-        Op::Const { dst: 3, value: 9, next: 6 },
+        Op::Const {
+            dst: 0,
+            value: 6,
+            next: 1,
+        },
+        Op::Const {
+            dst: 2,
+            value: 12,
+            next: 2,
+        },
+        Op::ReadNext {
+            dst: 1,
+            node: 0,
+            next: 3,
+        },
+        Op::Write {
+            address: 2,
+            value: 1,
+            next: 4,
+        },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 5,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 6,
+        },
+        Op::Read {
+            dst: 1,
+            address: 2,
+            next: 7,
+        },
+        Op::Write {
+            address: 3,
+            value: 1,
+            next: 8,
+        },
+        Op::ReadNext {
+            dst: 1,
+            node: 0,
+            next: 9,
+        },
+        Op::Const {
+            dst: 2,
+            value: 12,
+            next: 10,
+        },
+        Op::Read {
+            dst: 3,
+            address: 2,
+            next: 11,
+        },
+        Op::Sub {
+            dst: 1,
+            lhs: 1,
+            rhs: 3,
+            next: 12,
+        },
+        Op::Branch {
+            test: 1,
+            nonzero: 13,
+            zero: 14,
+        },
+        Op::PatchNext {
+            node: 0,
+            target: 3,
+            next: 14,
+        },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 15,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 6,
+        },
     ]
 }
 
@@ -50,17 +115,11 @@ fn cl1b_b04_paid_native_checkpoint_restores_code_and_failed_controls_remain_visi
         assert_eq!(baseline.process(1).unwrap().credits, 105);
         assert_eq!(baseline.total_compute_inventory(), Some(105));
         assert!(
-            baseline
-                .events()
-                .iter()
-                .any(|event| {
-                    event.origin == Origin::Internal(1)
-                        && event.pc == 3
-                        && matches!(
-                            event.kind,
-                            EventKind::CellWritten { key: 12, value: 7 }
-                        )
-                }),
+            baseline.events().iter().any(|event| {
+                event.origin == Origin::Internal(1)
+                    && event.pc == 3
+                    && matches!(event.kind, EventKind::CellWritten { key: 12, value: 7 })
+            }),
             "original executable edge must be snapshotted by paid native CIL, not host"
         );
         assert_eq!(
@@ -111,14 +170,20 @@ fn cl1b_b04_paid_native_checkpoint_restores_code_and_failed_controls_remain_visi
             assert_eq!(actor.credits, 33);
             assert_eq!(world.total_compute_inventory(), Some(33));
             assert_eq!(world.remaining_credits(), 33);
-            assert!(after.iter().all(|event| event.origin == Origin::Internal(1)));
+            assert!(after
+                .iter()
+                .all(|event| event.origin == Origin::Internal(1)));
             assert_eq!(
                 world
                     .events()
                     .iter()
                     .filter(|event| event.origin == Origin::External)
                     .count(),
-                if matches!(arm, Arm::CheckpointCorrupted) { 4 } else { 3 }
+                if matches!(arm, Arm::CheckpointCorrupted) {
+                    4
+                } else {
+                    3
+                }
             );
             assert_eq!(
                 after
@@ -167,13 +232,12 @@ fn cl1b_b04_paid_native_checkpoint_restores_code_and_failed_controls_remain_visi
                 })
                 .count();
 
-            let (expected_output, expected_repairs, expected_suppress, final_edge) =
-                match arm {
-                    Arm::Sham => (8, vec![], 0, 7),
-                    Arm::Damage => (7, vec![(6, 8, 7)], 0, 7),
-                    Arm::PatchDisabled => (0, vec![], 8, 8),
-                    Arm::CheckpointCorrupted => (0, vec![], 0, 8),
-                };
+            let (expected_output, expected_repairs, expected_suppress, final_edge) = match arm {
+                Arm::Sham => (8, vec![], 0, 7),
+                Arm::Damage => (7, vec![(6, 8, 7)], 0, 7),
+                Arm::PatchDisabled => (0, vec![], 8, 8),
+                Arm::CheckpointCorrupted => (0, vec![], 0, 8),
+            };
             assert_eq!(output, vec![(7, input); expected_output], "{arm:?}");
             assert_eq!(repairs, expected_repairs, "{arm:?}");
             assert_eq!(suppressed, expected_suppress, "{arm:?}");

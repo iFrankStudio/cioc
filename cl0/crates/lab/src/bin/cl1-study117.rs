@@ -9,10 +9,14 @@ const GENOTYPES: u64 = 64;
 const EPOCHS: usize = 16;
 const QUOTA: usize = 250;
 const MODES: [&str; 8] = [
-    "native-cap4-source3", "disabled-cap4-source3",
-    "native-cap5-source3", "disabled-cap5-source3",
-    "native-cap4-source8", "disabled-cap4-source8",
-    "native-cap5-source8", "disabled-cap5-source8",
+    "native-cap4-source3",
+    "disabled-cap4-source3",
+    "native-cap5-source3",
+    "disabled-cap5-source3",
+    "native-cap4-source8",
+    "disabled-cap4-source8",
+    "native-cap5-source8",
+    "disabled-cap5-source8",
 ];
 
 fn splitmix64(state: &mut u64) -> u64 {
@@ -30,65 +34,221 @@ fn genome(seed: u64, latent: bool) -> (Vec<Op>, i64) {
     let delay = 1 + splitmix64(&mut rng) % 32;
     let grant = 320 + splitmix64(&mut rng) % 161;
     let mut nodes = vec![
-        Op::Const { dst: 2, value: 7, next: 1 },
-        Op::Const { dst: 3, value: 9, next: 2 },
-        Op::Read { dst: 0, address: 2, next: 3 },
-        Op::Write { address: 3, value: 0, next: 4 },
-        Op::Const { dst: 2, value: 1, next: 24 },
-        Op::Const { dst: 2, value: 11, next: 6 },
-        Op::Read { dst: 0, address: 2, next: 7 },
-        Op::Const { dst: 1, value: 4, next: 28 },
-        Op::PatchNext { node: 1, target: 0, next: 55 },
-        Op::Const { dst: 1, value: 0, next: 10 },
-        Op::Sub { dst: 3, lhs: 3, rhs: 3, next: 11 },
-        Op::Write { address: 2, value: 1, next: 12 },
-        Op::Const { dst: 2, value: 1, next: 13 },
-        Op::Const { dst: 1, value: 0, next: 14 },
-        Op::Const { dst: 3, value: 56, next: 15 },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 1,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 2,
+        },
+        Op::Read {
+            dst: 0,
+            address: 2,
+            next: 3,
+        },
+        Op::Write {
+            address: 3,
+            value: 0,
+            next: 4,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 24,
+        },
+        Op::Const {
+            dst: 2,
+            value: 11,
+            next: 6,
+        },
+        Op::Read {
+            dst: 0,
+            address: 2,
+            next: 7,
+        },
+        Op::Const {
+            dst: 1,
+            value: 4,
+            next: 28,
+        },
+        Op::PatchNext {
+            node: 1,
+            target: 0,
+            next: 55,
+        },
+        Op::Const {
+            dst: 1,
+            value: 0,
+            next: 10,
+        },
+        Op::Sub {
+            dst: 3,
+            lhs: 3,
+            rhs: 3,
+            next: 11,
+        },
+        Op::Write {
+            address: 2,
+            value: 1,
+            next: 12,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 13,
+        },
+        Op::Const {
+            dst: 1,
+            value: 0,
+            next: 14,
+        },
+        Op::Const {
+            dst: 3,
+            value: 56,
+            next: 15,
+        },
         Op::GraphNew { dst: 0, next: 16 },
-        Op::GraphCopyNode { graph: 0, source: 1, dst: 1, next: 17 },
-        Op::Add { dst: 1, lhs: 1, rhs: 2, next: 18 },
-        Op::Sub { dst: 3, lhs: 3, rhs: 2, next: 19 },
-        Op::Branch { test: 3, nonzero: 16, zero: 20 },
-        Op::Const { dst: 2, value: grant as i64, next: 21 },
-        Op::DrawCompute { amount: 2, next: 22 },
-        Op::GraphLaunch { graph: 0, credits: 2, dst: 3, next: 23 },
-        Op::Const { dst: 1, value: 0, next: 4 },
-        Op::Const { dst: 1, value: delay as i64, next: 25 },
-        Op::Const { dst: 2, value: 1, next: 26 },
-        Op::Sub { dst: 1, lhs: 1, rhs: 2, next: 27 },
-        Op::Branch { test: 1, nonzero: 26, zero: 5 },
-        Op::Const { dst: 2, value: 13, next: 53 },
+        Op::GraphCopyNode {
+            graph: 0,
+            source: 1,
+            dst: 1,
+            next: 17,
+        },
+        Op::Add {
+            dst: 1,
+            lhs: 1,
+            rhs: 2,
+            next: 18,
+        },
+        Op::Sub {
+            dst: 3,
+            lhs: 3,
+            rhs: 2,
+            next: 19,
+        },
+        Op::Branch {
+            test: 3,
+            nonzero: 16,
+            zero: 20,
+        },
+        Op::Const {
+            dst: 2,
+            value: grant as i64,
+            next: 21,
+        },
+        Op::DrawCompute {
+            amount: 2,
+            next: 22,
+        },
+        Op::GraphLaunch {
+            graph: 0,
+            credits: 2,
+            dst: 3,
+            next: 23,
+        },
+        Op::Const {
+            dst: 1,
+            value: 0,
+            next: 4,
+        },
+        Op::Const {
+            dst: 1,
+            value: delay as i64,
+            next: 25,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 26,
+        },
+        Op::Sub {
+            dst: 1,
+            lhs: 1,
+            rhs: 2,
+            next: 27,
+        },
+        Op::Branch {
+            test: 1,
+            nonzero: 26,
+            zero: 5,
+        },
+        Op::Const {
+            dst: 2,
+            value: 13,
+            next: 53,
+        },
     ];
     for start in [29_usize, 35, 41, 47] {
         if latent {
             // Human-authored latent processing module, NOT newly synthesized code.
             nodes.extend([
-                Op::Const { dst: 2, value: 7, next: start + 1 },
-                Op::Read { dst: 0, address: 2, next: start + 2 },
-                Op::Const { dst: 3, value: 10, next: start + 3 },
-                Op::Const { dst: 2, value: 1, next: start + 4 },
-                Op::Add { dst: 0, lhs: 0, rhs: 2, next: start + 5 },
-                Op::Write { address: 3, value: 0, next: 5 },
+                Op::Const {
+                    dst: 2,
+                    value: 7,
+                    next: start + 1,
+                },
+                Op::Read {
+                    dst: 0,
+                    address: 2,
+                    next: start + 2,
+                },
+                Op::Const {
+                    dst: 3,
+                    value: 10,
+                    next: start + 3,
+                },
+                Op::Const {
+                    dst: 2,
+                    value: 1,
+                    next: start + 4,
+                },
+                Op::Add {
+                    dst: 0,
+                    lhs: 0,
+                    rhs: 2,
+                    next: start + 5,
+                },
+                Op::Write {
+                    address: 3,
+                    value: 0,
+                    next: 5,
+                },
             ]);
         } else {
             // Equal-copy-cost, equal-length neutral no-op code control.
             for index in start..start + 6 {
-                nodes.push(Op::Const { dst: 0, value: 0, next: index });
+                nodes.push(Op::Const {
+                    dst: 0,
+                    value: 0,
+                    next: index,
+                });
             }
         }
     }
     // Actor-authored one-shot mutation authorization and subsequent disable.
-    nodes.push(Op::Read { dst: 3, address: 2, next: 54 });
-    nodes.push(Op::Branch { test: 3, nonzero: 8, zero: 55 });
-    nodes.push(Op::Const { dst: 2, value: 13, next: 9 });
+    nodes.push(Op::Read {
+        dst: 3,
+        address: 2,
+        next: 54,
+    });
+    nodes.push(Op::Branch {
+        test: 3,
+        nonzero: 8,
+        zero: 55,
+    });
+    nodes.push(Op::Const {
+        dst: 2,
+        value: 13,
+        next: 9,
+    });
     assert_eq!(nodes.len(), 56);
     (nodes, target)
 }
 
-fn initial_world(code: Vec<Op>, mode: &str, target: i64)
-    -> Result<World, Box<dyn Error>>
-{
+fn initial_world(code: Vec<Op>, mode: &str, target: i64) -> Result<World, Box<dyn Error>> {
     if !MODES.contains(&mode) {
         return Err("unregistered Study117 source/latent/ablation arm".into());
     }
@@ -104,18 +264,25 @@ fn initial_world(code: Vec<Op>, mode: &str, target: i64)
     world.load(Process::new(1, code.clone(), 500))?;
     world.load(Process::new(2, code, 500))?;
     let source = if mode.ends_with("source3") { 3 } else { 8 };
-    world.intervene(Intervention::SetCell { key: 7, value: source })?;
-    world.intervene(Intervention::SetCell { key: 11, value: target })?;
+    world.intervene(Intervention::SetCell {
+        key: 7,
+        value: source,
+    })?;
+    world.intervene(Intervention::SetCell {
+        key: 11,
+        value: target,
+    })?;
     world.intervene(Intervention::SetCell { key: 13, value: 1 })?;
     world.intervene(Intervention::SetComputePool { credits: 800 })?;
     Ok(world)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1)
+    let path = env::args()
+        .nth(1)
         .unwrap_or_else(|| "cl1-study117-original-native-dormant-buffer.sqlite".into());
-    let revision = env::var("CL1_SOURCE_REVISION")
-        .unwrap_or_else(|_| "unverified-local-checkout".into());
+    let revision =
+        env::var("CL1_SOURCE_REVISION").unwrap_or_else(|_| "unverified-local-checkout".into());
     let mut lab = Laboratory::open(&path)?;
     let mut code_hashes = BTreeSet::new();
     let mut target_seeds = BTreeSet::new();
@@ -136,8 +303,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let mut ambient_actions = Vec::new();
             for epoch in 0..EPOCHS {
                 if epoch > 0 {
-                    let credits = expected.available_compute_pool()
-                        .checked_add(400).ok_or("ambient public supply overflow")?;
+                    let credits = expected
+                        .available_compute_pool()
+                        .checked_add(400)
+                        .ok_or("ambient public supply overflow")?;
                     let action = EpochAction {
                         epoch,
                         action: Intervention::SetComputePool { credits },

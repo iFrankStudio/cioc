@@ -88,10 +88,7 @@ fn cl1b_b03a_self_computed_candidate_can_skip_instruction_without_function_loss(
             assert!(actor.stopped);
             assert_eq!(actor.id, 1);
             assert_eq!(actor.credits, 32 - attempts as u64);
-            assert_eq!(
-                world.total_compute_inventory(),
-                Some(32 - attempts as u64)
-            );
+            assert_eq!(world.total_compute_inventory(), Some(32 - attempts as u64));
             assert_eq!(attempts, if delta == 0 { 13 } else { 12 });
 
             match &actor.code.nodes[9] {

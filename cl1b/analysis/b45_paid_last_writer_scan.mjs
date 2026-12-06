@@ -28,11 +28,11 @@ if(founder.length!==38||staticFounder.length!==4||
    founder[27].kind!=='ReadNext'||founder[29].kind!=='PatchNext'||
    founder[33].kind!=='Write')
   throw Error('B45 native source selection drift');
-if(!test.includes('code[13] = Op::Branch { test: 1, nonzero: 14, zero: 38 };')||
-   !test.includes('Op::ReadLastWriter { dst: 3, address: 2, next: 39 }')||
-   !test.includes('Op::Const { dst: 2, value: 1, next: 40 }')||
-   !test.includes('Op::Sub { dst: 3, lhs: 3, rhs: 2, next: 41 }')||
-   !test.includes('Op::Branch { test: 3, nonzero: 14, zero: 26 }'))
+if(!/\bcode\b\s*\[\s*\b13\b\s*\]\s*=\s*\bOp\b\s*::\s*\bBranch\b\s*\{\s*\btest\b\s*:\s*\b1\b\s*,\s*\bnonzero\b\s*:\s*\b14\b\s*,\s*\bzero\b\s*:\s*\b38\b\s*,?\s*\}\s*;/.test(test)||
+   !/\bOp\b\s*::\s*\bReadLastWriter\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\baddress\b\s*:\s*\b2\b\s*,\s*\bnext\b\s*:\s*\b39\b\s*,?\s*\}/.test(test)||
+   !/\bOp\b\s*::\s*\bConst\b\s*\{\s*\bdst\b\s*:\s*\b2\b\s*,\s*\bvalue\b\s*:\s*\b1\b\s*,\s*\bnext\b\s*:\s*\b40\b\s*,?\s*\}/.test(test)||
+   !/\bOp\b\s*::\s*\bSub\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\blhs\b\s*:\s*\b3\b\s*,\s*\brhs\b\s*:\s*\b2\b\s*,\s*\bnext\b\s*:\s*\b41\b\s*,?\s*\}/.test(test)||
+   !/\bOp\b\s*::\s*\bBranch\b\s*\{\s*\btest\b\s*:\s*\b3\b\s*,\s*\bnonzero\b\s*:\s*\b14\b\s*,\s*\bzero\b\s*:\s*\b26\b\s*,?\s*\}/.test(test))
   throw Error('B45 CIL guard CIL source no longer matches independent interpreter');
 
 const arms=[

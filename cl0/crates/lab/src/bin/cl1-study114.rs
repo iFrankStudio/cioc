@@ -9,10 +9,14 @@ const GENOTYPES: u64 = 32;
 const EPOCHS: usize = 16;
 const QUOTA: usize = 250;
 const MODES: [&str; 8] = [
-    "native-core-source3", "disabled-core-source3",
-    "native-full-source3", "disabled-full-source3",
-    "native-core-source8", "disabled-core-source8",
-    "native-full-source8", "disabled-full-source8",
+    "native-core-source3",
+    "disabled-core-source3",
+    "native-full-source3",
+    "disabled-full-source3",
+    "native-core-source8",
+    "disabled-core-source8",
+    "native-full-source8",
+    "disabled-full-source8",
 ];
 
 fn splitmix64(state: &mut u64) -> u64 {
@@ -30,47 +34,176 @@ fn genome(seed: u64) -> (Vec<Op>, i64, i64, i64) {
     let delay = 1 + splitmix64(&mut rng) % 32;
     let grant = 320 + splitmix64(&mut rng) % 161;
     let mut nodes = vec![
-        Op::Const { dst: 2, value: 7, next: 1 },
-        Op::Const { dst: 3, value: 9, next: 2 },
-        Op::Read { dst: 0, address: 2, next: 3 },
-        Op::Write { address: 3, value: 0, next: 4 },
-        Op::Const { dst: 2, value: 1, next: 24 },
-        Op::Const { dst: 2, value: 11, next: 6 },
-        Op::Read { dst: 0, address: 2, next: 7 },
-        Op::Const { dst: 3, value: 12, next: 28 },
-        Op::PatchNext { node: 1, target: 0, next: 9 },
-        Op::Const { dst: 1, value: 55, next: 10 },
-        Op::Sub { dst: 1, lhs: 1, rhs: 0, next: 11 },
-        Op::Write { address: 2, value: 1, next: 12 },
-        Op::Const { dst: 2, value: 1, next: 13 },
-        Op::Const { dst: 1, value: 0, next: 14 },
-        Op::Const { dst: 3, value: 56, next: 15 },
+        Op::Const {
+            dst: 2,
+            value: 7,
+            next: 1,
+        },
+        Op::Const {
+            dst: 3,
+            value: 9,
+            next: 2,
+        },
+        Op::Read {
+            dst: 0,
+            address: 2,
+            next: 3,
+        },
+        Op::Write {
+            address: 3,
+            value: 0,
+            next: 4,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 24,
+        },
+        Op::Const {
+            dst: 2,
+            value: 11,
+            next: 6,
+        },
+        Op::Read {
+            dst: 0,
+            address: 2,
+            next: 7,
+        },
+        Op::Const {
+            dst: 3,
+            value: 12,
+            next: 28,
+        },
+        Op::PatchNext {
+            node: 1,
+            target: 0,
+            next: 9,
+        },
+        Op::Const {
+            dst: 1,
+            value: 55,
+            next: 10,
+        },
+        Op::Sub {
+            dst: 1,
+            lhs: 1,
+            rhs: 0,
+            next: 11,
+        },
+        Op::Write {
+            address: 2,
+            value: 1,
+            next: 12,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 13,
+        },
+        Op::Const {
+            dst: 1,
+            value: 0,
+            next: 14,
+        },
+        Op::Const {
+            dst: 3,
+            value: 56,
+            next: 15,
+        },
         Op::GraphNew { dst: 0, next: 16 },
-        Op::GraphCopyNode { graph: 0, source: 1, dst: 1, next: 17 },
-        Op::Add { dst: 1, lhs: 1, rhs: 2, next: 18 },
-        Op::Sub { dst: 3, lhs: 3, rhs: 2, next: 19 },
-        Op::Branch { test: 3, nonzero: 16, zero: 20 },
-        Op::Const { dst: 2, value: grant as i64, next: 21 },
-        Op::DrawCompute { amount: 2, next: 22 },
-        Op::GraphLaunch { graph: 0, credits: 2, dst: 3, next: 23 },
-        Op::Const { dst: 1, value: 0, next: 4 },
-        Op::Const { dst: 1, value: delay as i64, next: 25 },
-        Op::Const { dst: 2, value: 1, next: 26 },
-        Op::Sub { dst: 1, lhs: 1, rhs: 2, next: 27 },
-        Op::Branch { test: 1, nonzero: 26, zero: 5 },
-        Op::Read { dst: 1, address: 3, next: 8 },
+        Op::GraphCopyNode {
+            graph: 0,
+            source: 1,
+            dst: 1,
+            next: 17,
+        },
+        Op::Add {
+            dst: 1,
+            lhs: 1,
+            rhs: 2,
+            next: 18,
+        },
+        Op::Sub {
+            dst: 3,
+            lhs: 3,
+            rhs: 2,
+            next: 19,
+        },
+        Op::Branch {
+            test: 3,
+            nonzero: 16,
+            zero: 20,
+        },
+        Op::Const {
+            dst: 2,
+            value: grant as i64,
+            next: 21,
+        },
+        Op::DrawCompute {
+            amount: 2,
+            next: 22,
+        },
+        Op::GraphLaunch {
+            graph: 0,
+            credits: 2,
+            dst: 3,
+            next: 23,
+        },
+        Op::Const {
+            dst: 1,
+            value: 0,
+            next: 4,
+        },
+        Op::Const {
+            dst: 1,
+            value: delay as i64,
+            next: 25,
+        },
+        Op::Const {
+            dst: 2,
+            value: 1,
+            next: 26,
+        },
+        Op::Sub {
+            dst: 1,
+            lhs: 1,
+            rhs: 2,
+            next: 27,
+        },
+        Op::Branch {
+            test: 1,
+            nonzero: 26,
+            zero: 5,
+        },
+        Op::Read {
+            dst: 1,
+            address: 3,
+            next: 8,
+        },
     ];
     for index in 29..56 {
         // Dormant but fully real, inherited, charged-to-copy CIL nodes.
-        nodes.push(Op::Const { dst: 0, value: 0, next: index });
+        nodes.push(Op::Const {
+            dst: 0,
+            value: 0,
+            next: index,
+        });
     }
     assert_eq!(nodes.len(), 56);
-    (nodes, (site_draw % 29) as i64, (site_draw % 56) as i64, target)
+    (
+        nodes,
+        (site_draw % 29) as i64,
+        (site_draw % 56) as i64,
+        target,
+    )
 }
 
-fn initial_world(code: Vec<Op>, mode: &str, site: i64, target: i64)
-    -> Result<World, Box<dyn Error>>
-{
+fn initial_world(
+    code: Vec<Op>,
+    mode: &str,
+    site: i64,
+    target: i64,
+) -> Result<World, Box<dyn Error>> {
     if !MODES.contains(&mode) {
         return Err("unregistered Study114 source/site/ablation arm".into());
     }
@@ -84,18 +217,28 @@ fn initial_world(code: Vec<Op>, mode: &str, site: i64, target: i64)
     world.load(Process::new(1, code.clone(), 500))?;
     world.load(Process::new(2, code, 500))?;
     let source = if mode.ends_with("source3") { 3 } else { 8 };
-    world.intervene(Intervention::SetCell { key: 7, value: source })?;
-    world.intervene(Intervention::SetCell { key: 11, value: target })?;
-    world.intervene(Intervention::SetCell { key: 12, value: site })?;
+    world.intervene(Intervention::SetCell {
+        key: 7,
+        value: source,
+    })?;
+    world.intervene(Intervention::SetCell {
+        key: 11,
+        value: target,
+    })?;
+    world.intervene(Intervention::SetCell {
+        key: 12,
+        value: site,
+    })?;
     world.intervene(Intervention::SetComputePool { credits: 800 })?;
     Ok(world)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1)
+    let path = env::args()
+        .nth(1)
         .unwrap_or_else(|| "cl1-study114-original-native-dormant-buffer.sqlite".into());
-    let revision = env::var("CL1_SOURCE_REVISION")
-        .unwrap_or_else(|_| "unverified-local-checkout".into());
+    let revision =
+        env::var("CL1_SOURCE_REVISION").unwrap_or_else(|_| "unverified-local-checkout".into());
     let mut lab = Laboratory::open(&path)?;
     let mut code_hashes = BTreeSet::new();
     let mut worlds = 0_usize;
@@ -105,7 +248,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         let (code, core_site, full_site, target) = genome(seed);
         code_hashes.insert(hash_bytes(serde_json::to_string(&code)?.as_bytes()));
         for mode in MODES {
-            let site = if mode.contains("-core-") { core_site } else { full_site };
+            let site = if mode.contains("-core-") {
+                core_site
+            } else {
+                full_site
+            };
             let world = initial_world(code.clone(), mode, site, target)?;
             if world.process(1).unwrap().code != world.process(2).unwrap().code {
                 return Err(format!("initial founder code bytes differ: {seed}/{mode}").into());
@@ -114,8 +261,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let mut ambient_actions = Vec::new();
             for epoch in 0..EPOCHS {
                 if epoch > 0 {
-                    let credits = expected.available_compute_pool()
-                        .checked_add(400).ok_or("ambient public supply overflow")?;
+                    let credits = expected
+                        .available_compute_pool()
+                        .checked_add(400)
+                        .ok_or("ambient public supply overflow")?;
                     let action = EpochAction {
                         epoch,
                         action: Intervention::SetComputePool { credits },

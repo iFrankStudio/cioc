@@ -15,14 +15,14 @@ const protocolBytes=load('../studies/B56-F1d1k-G3P-120-world-first-mode-duplicat
 const graph=JSON.parse(graphBytes);
 const L=graph.labels;
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
-const text=rust.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone,Debug,Eq,PartialEq)]')[0];
+const text=rust.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone,\s*Debug,\s*Eq,\s*PartialEq\)\]/)[0];
 assert.ok(text?.includes('vec!['));
-const matched=[...text.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const matched=[...text.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(matched.length,180,'wrong original CIL node count');
 const wrap=(name,fields={})=>name==='Halt'?'Halt':{[name]:fields};
 const code=matched.map((m,i)=>{
  assert.equal(+m[3],i,'original Rust native pc comment mismatch');
- const fields=Object.fromEntries([...(m[2]??'').matchAll(/(\w+):(-?\d+)/g)]
+ const fields=Object.fromEntries([...(m[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(y=>[y[1],+y[2]]));
  return wrap(m[1],fields);
 });

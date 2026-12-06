@@ -1,6 +1,7 @@
 // B56-F0 independently replays every native paid CIL event and mutation.
 // Novelty is bounded actor-paid assembly from authored generic templates.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -31,9 +32,10 @@ const section=(a,b)=>{
   return rust.slice(i,j);
 };
 const src=section('fn build_assemble_founder()','fn build_static_founder(');
-const pre=section('fn build_static_founder(','#[derive(Clone,Copy,Debug)]');
+const pre=rust.split('fn build_static_founder(')[1]?.split(/#\[derive\(Clone,\s*Copy,\s*Debug\)\]/)[0];
+if(!pre)throw Error('B56 F0 static founder section missing');
 function assignments(s){
-  return [...s.matchAll(/code\[(\d+)\]=Op::([A-Za-z]+)\{([^}]+)\};/g)]
+  return [...s.matchAll(/code\[(\d+)\]\s*=\s*Op::([A-Za-z]+)\s*\{([^}]+)\}\s*;/g)]
     .map(m=>{
       const op={kind:m[2]};
       for(const a of m[3].matchAll(/(\w+)\s*:\s*(-?\d+)/g))
@@ -42,8 +44,8 @@ function assignments(s){
     });
 }
 const assign=assignments(src),staticAssign=assignments(pre);
-if(!src.includes('code.resize(102,Op::Halt)')||
-   !pre.includes('code.resize(126,Op::Halt)')||
+if(!hasRustFragment(src, 'code.resize(102,Op::Halt)')||
+   !hasRustFragment(pre, 'code.resize(126,Op::Halt)')||
    assign.length!==29||staticAssign.length!==18)
   throw Error('B56 F0 founder source inventory drift');
 const serial=op=>op.kind==='Halt'?'Halt':{
@@ -66,8 +68,8 @@ const staticGraph=periodic=>{
   while(x.length<126)x.push({kind:'Halt'});
   for(const [i,o] of staticAssign)if(i!==49)x[i]=o;
   const exp=periodic?
-    /if periodic\{\s*code\[49\]=Op::Const\{([^}]+)\};/:
-    /\}else\{\s*code\[49\]=Op::Const\{([^}]+)\};/;
+    /if periodic\s*\{\s*code\[49\]\s*=\s*Op::Const\s*\{([^}]+)\}\s*;/:
+    /\}\s*else\s*\{\s*code\[49\]\s*=\s*Op::Const\s*\{([^}]+)\}\s*;/;
   const m=pre.match(exp);
   if(!m)throw Error('B56 source literal static branch missing');
   const op={kind:'Const'};

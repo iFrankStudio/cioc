@@ -5,7 +5,7 @@ fn c38_r23_native_error_gate(){
             for width in [7,28]{for price in [6,100]{
                 for schedule in ["spread","grouped","burst"]{let horizon=84;let reward=480;let initial=100000;
                     for mode in ["direct","memo","table_repair","cheap_cool","event","event_on","event_off"]{
-                        let r=trial(mode,a,b,reg,price,reward,initial,width,horizon,schedule);
+                        let r=trial(mode,(a,b),reg,(price,reward,initial),(width,horizon),schedule);
                         assert_eq!(r.correct,horizon);assert_eq!(r.bad,0);
                         if reg!="local"{assert_eq!(r.query_service,258);assert_eq!(r.verify_service,266);}
                         assert_eq!(r.producer as i64-initial as i64,reward*r.sales as i64-price*r.probes as i64-r.own_steps as i64);

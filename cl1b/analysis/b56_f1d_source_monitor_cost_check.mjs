@@ -2,22 +2,23 @@
 // B56-F1d prospective source-extracted cost falsifier.
 // Static path verification only; NOT a native world execution or replay.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import assert from 'node:assert/strict';
 
 const file = new URL('../../cl0/crates/world/tests/cl1b_b56_f1c_pilot_ordered_trial.rs', import.meta.url);
 const src = fs.readFileSync(file, 'utf8');
-const section = src.split('fn build_two()->Vec<Op>{')[1]?.split('fn build_static(')[0];
+const section = src.split(/fn build_two\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('fn build_static(')[0];
 assert.ok(section, 'Missing original F1c builder');
 const ops = new Map();
-for (const m of section.matchAll(/code\[(\d+)\]=Op::(\w+)\{([^}]+)\};/g)) {
-  const attrs = Object.fromEntries([...m[3].matchAll(/(\w+):(-?\d+)/g)].map(a => [a[1], Number(a[2])]));
+for (const m of section.matchAll(/code\[(\d+)\]\s*=\s*Op::(\w+)\s*\{([^}]+)\}\s*;/g)) {
+  const attrs = Object.fromEntries([...m[3].matchAll(/(\w+)\s*:\s*(-?\d+)/g)].map(a => [a[1], Number(a[2])]));
   ops.set(Number(m[1]), { op:m[2], ...attrs });
 }
 for (const n of [98,99,100,101,110,136,137,138,139,140,141,142,144,145,146,147,148]) {
   assert.ok(ops.has(n), `Missing source node ${n}`);
 }
-assert.match(section, /code\[94\]=Op::Const\{dst:1,value:2,next:95\}/);
-assert.match(section, /code\[95\]=Op::PatchNext\{node:1,target:3,next:102\}/);
+assert.ok(hasRustFragment(section, 'code[94]=Op::Const{dst:1,value:2,next:95}'));
+assert.ok(hasRustFragment(section, 'code[95]=Op::PatchNext{node:1,target:3,next:102}'));
 // Native CloneNode copies founder nodes35 (Const20) and36 (Read20),
 // and paid PatchNext connects both cloned Reads to the shared branch98.
 const founder = fs.readFileSync(new URL('../../cl0/crates/world/tests/cl1b_b51c_paid_search_retention.rs', import.meta.url), 'utf8');

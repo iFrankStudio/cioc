@@ -29,7 +29,7 @@ fn c39_r22l_prospective_reserve_policy_ablation(){
  }}
  assert_eq!(candidates.len(),3739);
  let pool:Vec<_>=candidates.iter().filter(|p|p.len()==5&&!prior.contains(p)).cloned().collect();
- let mut seed=0xC39_22C_20261205_u64;let mut chosen=Vec::new();
+ let mut seed=0x00C3_922C_2026_1205_u64;let mut chosen=Vec::new();
  while chosen.len()<13{seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;let p=pool[(seed%(pool.len()as u64))as usize].clone();if !chosen.contains(&p){chosen.push(p);}}
  let schedules=[vec![0,1,0,2,1,2,0],vec![3,4,5,6,3,4,5],vec![7,8,9,10,11,12,7]];
  let streams:Vec<Vec<Vec<i64>>>=schedules.iter().map(|s|s.iter().map(|&i|chosen[i].clone()).collect()).collect();
@@ -108,7 +108,9 @@ fn c39_r22l_prospective_reserve_policy_ablation(){
    let reserve_before=w.cell(342).unwrap();let budget_before=w.cell(340).unwrap();let start=total;let mut queries=Vec::new();let mut status=None;let(mut hits,mut scans,mut stores,mut checks,mut exposed)=(0_u64,0_u64,0_u64,0_u64,0_u64);let mut reserve_crossed=false;
    while total-start<32_000_000&&total<initial{
     let pc=w.process(1).unwrap().pc;
-    if pc==1803{hits+=1;}if pc==2098{stores+=1;}if pc==2187{checks+=1;}
+    if pc==1803{hits+=1;}
+    if pc==2098{stores+=1;}
+    if pc==2187{checks+=1;}
     if pc==2192{exposed+=1;}
     if pc==2211&&w.process(1).unwrap().registers[2]!=0{reserve_crossed=true;}
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory(),Some(initial-total));
@@ -128,7 +130,8 @@ fn c39_r22l_prospective_reserve_policy_ablation(){
      for a in -15_i64..=15{for x in -15_i64..=15{for y in -15_i64..=15{errors+=u64::from(eval(&selected,[a,x,y])!=target(p,[a,x,y]));}}}
      if hits==0{assert_eq!(scans,3739);}
      if errors==0{correct+=1;if hits>0{recognized+=1;}}
-     for n in 0..=5usize{for k in 0..6_usize.pow(n as u32){let q:Vec<i64>=(0..n).map(|i|(k/6_usize.pow((n-i-1)as u32)%6)as i64).collect();if !q.windows(2).all(|w|{let(a,b)=(w[0],w[1]);!((a==0&&b==1)||(a==1&&b==0)||(a==2&&b<4&&b!=2)||(a==3&&b<4&&b!=3))}){continue;}if !TRAIN.iter().chain(queries.iter()).all(|v|eval(&q,*v)==target(p,*v)){continue;}for a in -9..=9{for x in -9..=9{for y in -9..=9{assert_eq!(eval(&q,[a,x,y]),eval(&selected,[a,x,y]));}}}}}
+     for n in 0..=5usize{for k in 0..6_usize.pow(n as u32){let q:Vec<i64>=(0..n).map(|i|(k/6_usize.pow((n-i-1)as u32)%6)as i64).collect();if !q.windows(2).all(|w|{let(a,b)=(w[0],w[1]);!((a==0&&b==1)||(a==1&&b==0)||(a==2&&b<4&&b!=2)||(a==3&&b<4&&b!=3))}){continue;}
+     if !TRAIN.iter().chain(queries.iter()).all(|v|eval(&q,*v)==target(p,*v)){continue;}for a in -9..=9{for x in -9..=9{for y in -9..=9{assert_eq!(eval(&q,[a,x,y]),eval(&selected,[a,x,y]));}}}}}
     }else if s==4{yields+=1;}
    }
    println!("R22L RESULT initial={initial} stream={si} mode={mode} reserve_before={reserve_before} reserve_after={} reserve_crossed={reserve_crossed} budget_before={budget_before} budget_after={} epoch={epoch} status={status:?} steps={} remaining={} scans={scans} hits={hits} stores={stores} checks={checks} threshold_exposure={exposed} queries={queries:?} selected={selected:?} errors={errors}",w.cell(342).unwrap(),w.cell(340).unwrap(),total-start,initial-total);

@@ -5,12 +5,12 @@ import {readFileSync} from "node:fs";
 import {simulateB39} from "./b39_temporal_task_evidence_scan.mjs";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b40_postwrite_recheck.rs",import.meta.url),"utf8");
 const required=[
- "Op::Const{dst:2,value:7,next:13}",
- "Op::Read{dst:0,address:2,next:14}",
- "Op::Const{dst:2,value:11,next:6}",
- "*next=12",
+ /Op::Const\s*\{\s*dst:\s*2,\s*value:\s*7,\s*next:\s*13\s*,?\s*\}/,
+ /Op::Read\s*\{\s*dst:\s*0,\s*address:\s*2,\s*next:\s*14\s*,?\s*\}/,
+ /Op::Const\s*\{\s*dst:\s*2,\s*value:\s*11,\s*next:\s*6\s*,?\s*\}/,
+ /\*next\s*=\s*12\b/,
 ];
-for(const term of required)if(!source.includes(term))
+for(const term of required)if(!term.test(source))
  throw Error("B40 native source's post-write recheck CIL extension changed: "+term);
 const cases=[];
 for(const [old,newValue] of [[0,17],[17,0]])

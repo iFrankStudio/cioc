@@ -1,6 +1,6 @@
 //! C39-R22b: same-PID recognition evidence memory across task epochs.
-use cl0_world::{EventKind,Intervention,Op,Process,World};
-const CREDIT:u64=64_000_000;
+use cl0_world::{EventKind, Intervention, Op, Process, World};
+const CREDIT: u64 = 64_000_000;
 // Keep this integration target and its test names stable. Study bodies
 // and frozen graph fragments are in c39_multislot/.
 include!("c39_multislot/actor.rs");

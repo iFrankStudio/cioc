@@ -17,7 +17,53 @@ fn state(reg:&str,i:usize,a:i64)->(i64,i64,i64,i64){
 }
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s*x+b+d+c*x*(x-1)/2+(if x==e{7}else{0})+(if reg=="alias"&&i>=16&&x>=9{11}else{0})}
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,liquidity_stop:bool,trap:bool,repairs:u64,data_peak:usize,diagnostics:u64,rebuilds:u64,false_rebuilds:u64,upgraded:bool,upgrade_at:usize,upgrade_credit:u64,senses:u64,low_checks:u64,linear:u64,quadratic:u64,down:u64,failed:u64,alternate:u64,alias_bad:u64}
+struct Row {
+    #[allow(dead_code)] // Historical Debug report field.
+    steps:u64,
+    probes:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    sales:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    peak:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    liquidity_stop:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    repairs:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    data_peak:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    diagnostics:u64,
+    rebuilds:u64,
+    false_rebuilds:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    upgraded:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    upgrade_at:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    upgrade_credit:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    senses:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    low_checks:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    linear:u64,
+    quadratic:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    down:u64,
+    failed:u64,
+    alternate:u64,
+    alias_bad:u64,
+}
+#[allow(clippy::too_many_arguments)] // Preserve the historical experiment matrix.
 fn trial(mode:&str,a:i64,b:i64,reg:&str,schedule:&str,price:i64,reward:i64,initial:u64)->Row{
     let mut w=World::with_strict_capacity(48,512,560);
     let code=producer(mode,price);

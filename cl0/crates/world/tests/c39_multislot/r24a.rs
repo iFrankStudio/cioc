@@ -109,7 +109,8 @@ fn c39_r24a_self_funded_learning_budget(){
     assert!(w.step());total+=1;assert_eq!(w.total_compute_inventory().unwrap()+pending,initial-total);
     let ev=w.events().last().unwrap().clone();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
     if ev.process==1{
-     seller_steps+=1;if ev.pc==1803{hits+=1;}if ev.pc==2193&&w.process(1).unwrap().pc==1906{crossed=true;}
+     seller_steps+=1;if ev.pc==1803{hits+=1;}
+     if ev.pc==2193&&w.process(1).unwrap().pc==1906{crossed=true;}
      if ev.pc==2188{assert!(!training&&sleeping);assert!(status.is_some(),"wake must follow this epoch's publication");assert_eq!(wakes-prev_wakes,0);assert_eq!(customer_pre,Some(0));assert_eq!(w.process(id).unwrap().credits,1);assert_eq!(before-w.process(1).unwrap().credits,2);wakes+=1;}
     }else{
      assert!(!training);assert_eq!(ev.process,id);buyer_steps+=1;

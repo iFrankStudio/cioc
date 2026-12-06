@@ -10,7 +10,7 @@ const rustPath=new URL('../../cl0/crates/world/tests/cl1b_b51c_paid_search_reten
 const rust=fs.readFileSync(rustPath,'utf8');
 const file='cl1b-ci-evidence/b51c_native_steps.jsonl';
 
-const source=rust.match(/fn founder\(\)->Vec<Op>\{[\s\S]*?\bvec!\[([\s\S]*?)\n    \]/)?.[1];
+const source=rust.match(/fn founder\(\)\s*->\s*Vec<Op>\s*\{[\s\S]*?\bvec!\[([\s\S]*?)\n    \]/)?.[1];
 if(!source)throw Error('B51c cannot parse native founder instruction literal');
 const parse=raw=>[...raw.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}|Op::Halt\b/g)].map(m=>{
   const instr={kind:m[1]??'Halt'};
@@ -25,11 +25,11 @@ if(founder.length!==72||founder[0].kind!=='Add'||
    founder[50].kind!=='PatchNext'||founder[71].kind!=='Halt')
   throw Error('B51c actual source geometry does not match frozen preregistration');
 for(const clause of [
-  'const BUDGET:usize=1300','const CAP:usize=192',
-  'const TRAIN:[i64;2]=[5,-3]','const HELD:[i64;3]=[11,-7,0]',
-  'process.pc=3;', 'with_native_executable_edit_trace()',
-  'with_native_patchnext_disabled()'
-])if(!rust.includes(clause))throw Error('B51c unregistered native protocol change '+clause);
+  /const\s+BUDGET:\s*usize\s*=\s*1300\b/,/const\s+CAP:\s*usize\s*=\s*192\b/,
+  /const\s+TRAIN:\s*\[i64;\s*2\]\s*=\s*\[5,\s*-3\s*,?\s*\]/,/const\s+HELD:\s*\[i64;\s*3\]\s*=\s*\[11,\s*-7,\s*0\s*,?\s*\]/,
+  /process\.pc\s*=\s*3\s*;/, /with_native_executable_edit_trace\(\)/,
+  /with_native_patchnext_disabled\(\)/
+])if(!clause.test(rust))throw Error('B51c unregistered native protocol change '+clause);
 
 const TRAIN=[5,-3],HELD=[11,-7,0],BUDGET=1300;
 const safe=v=>{

@@ -14,14 +14,14 @@ const FROZEN_BYTES=load('../studies/B56-F1d1k-G3Q-C0-frozen-exact-164-node-origi
 const PROTOCOL_BYTES=load('../studies/B56-F1d1k-G3Q-C0-original-PID1-paid-64-rule-coverage-preregistration.md');
 const frozen=JSON.parse(FROZEN_BYTES);
 const SHA=b=>crypto.createHash('sha256').update(b).digest('hex');
-const body=originalRust.split('fn founder()->Vec<Op>{')[1]?.split('fn source_fingerprint')[0];
+const body=originalRust.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('fn source_fingerprint')[0];
 assert.ok(body?.includes('vec!['),'original CIL source missing from Rust literal');
-const matches=[...body.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const matches=[...body.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(matches.length,164,'original native CIL source is not 164 instructions');
 const nativeOp=(name,fields={})=>name==='Halt'?'Halt':{[name]:fields};
 const code=matches.map((m,pc)=>{
  assert.equal(Number(m[3]),pc,'Rust native source PC comment mismatch');
- const args=Object.fromEntries([...(m[2]??'').matchAll(/(\w+):(-?\d+)/g)]
+ const args=Object.fromEntries([...(m[2]??'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  return nativeOp(m[1],args);
 });

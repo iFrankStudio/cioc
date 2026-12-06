@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const source=readFileSync(new URL("../../cl0/crates/world/tests/cl1b_b29_mutation_rule_siblings.rs",import.meta.url),"utf8");
-const body=source.match(/fn founder\(initial: i64,delta: i64, flip: bool\) -> Vec<Op> \{[\s\S]*?vec!\[([\s\S]*?)\n    \]/)?.[1];
+const body=source.match(/fn founder\(initial: i64,\s*delta: i64, flip: bool\) -> Vec<Op> \{[\s\S]*?vec!\[([\s\S]*?)\n    \]/)?.[1];
 if(!body)throw Error("B29 native founder missing");
 const all=[...body.matchAll(/Op::([A-Za-z]+)\s*\{([^}]*)\}/g)].map(m=>{
  const o={kind:m[1]};

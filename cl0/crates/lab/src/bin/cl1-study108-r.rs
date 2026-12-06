@@ -11,7 +11,9 @@ const EPOCHS: usize = 4;
 const QUOTA: usize = 500;
 
 fn births(world: &World) -> usize {
-    world.events().iter()
+    world
+        .events()
+        .iter()
         .filter(|e| {
             e.origin == Origin::Internal(e.process)
                 && matches!(e.kind, EventKind::GraphLaunched { .. })
@@ -22,10 +24,12 @@ fn births(world: &World) -> usize {
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().collect();
     if args.len() != 4 {
-        return Err("usage: cl1-study108-r original.sqlite continuation.sqlite summary.json".into());
+        return Err(
+            "usage: cl1-study108-r original.sqlite continuation.sqlite summary.json".into(),
+        );
     }
-    let source_revision = env::var("CL1_SOURCE_REVISION")
-        .unwrap_or_else(|_| "unverified-local-checkout".into());
+    let source_revision =
+        env::var("CL1_SOURCE_REVISION").unwrap_or_else(|_| "unverified-local-checkout".into());
     let conn = Connection::open_with_flags(&args[1], OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut lab = Laboratory::open(&args[2])?;
     let mut statement = conn.prepare(
@@ -48,18 +52,28 @@ fn main() -> Result<(), Box<dyn Error>> {
         if revision != ORIGINAL || hash_bytes(original_json.as_bytes()) != original_sha {
             return Err(format!("original Study108 source/SHA mismatch: {label}").into());
         }
-        let (seed_part, mode) = label.strip_prefix("seed=").ok_or("incorrect original label")?
-            .split_once('/').ok_or("incorrect original condition")?;
+        let (seed_part, mode) = label
+            .strip_prefix("seed=")
+            .ok_or("incorrect original label")?
+            .split_once('/')
+            .ok_or("incorrect original condition")?;
         let seed: u64 = seed_part.parse()?;
         if !(6_200_000..6_200_032).contains(&seed)
-            || !["native-edit-source3", "patch-disabled-source3",
-                 "native-edit-source8", "patch-disabled-source8"].contains(&mode)
+            || ![
+                "native-edit-source3",
+                "patch-disabled-source3",
+                "native-edit-source8",
+                "patch-disabled-source8",
+            ]
+            .contains(&mode)
         {
             return Err(format!("unregistered original state: {label}").into());
         }
         let prior_epochs: Vec<usize> = serde_json::from_str(&attempt_json)?;
         if prior_epochs != vec![250; 8] {
-            return Err(format!("original run had not reached exact 2000 attempts: {label}").into());
+            return Err(
+                format!("original run had not reached exact 2000 attempts: {label}").into(),
+            );
         }
         let original: World = serde_json::from_str(&original_json)?;
         if original.total_compute_inventory() != Some(1400) {
@@ -78,24 +92,36 @@ fn main() -> Result<(), Box<dyn Error>> {
         )?;
         let run = results.first().ok_or("missing continuation")?;
         if run.initial_sha256 != original_sha || !lab.verify_epoch_replay(run.id)? {
-            return Err(format!("Study108-R original-SHA linked continuation failed: {label}").into());
+            return Err(
+                format!("Study108-R original-SHA linked continuation failed: {label}").into(),
+            );
         }
         let charged: usize = run.attempts_by_epoch.iter().sum();
         if charged > 1400 || run.attempts_by_epoch.last() != Some(&0) {
-            return Err(format!("not naturally terminal before final recorded epoch: {label}").into());
+            return Err(
+                format!("not naturally terminal before final recorded epoch: {label}").into(),
+            );
         }
         let mut probe = run.world.clone();
         if probe.step() {
             return Err(format!("resource-censored actor remains runnable: {label}").into());
         }
         if run.world.total_compute_inventory() != Some(1400 - charged as u64)
-            || run.world.events().iter().filter(|e| e.origin == Origin::External).count() != 5
+            || run
+                .world
+                .events()
+                .iter()
+                .filter(|e| e.origin == Origin::External)
+                .count()
+                != 5
         {
             return Err(format!("continued resource/host conservation failed: {label}").into());
         }
         let after = births(&run.world);
         if after < before
-            || by_world.insert((seed, mode.to_owned()), (before, after)).is_some()
+            || by_world
+                .insert((seed, mode.to_owned()), (before, after))
+                .is_some()
         {
             return Err(format!("invalid/duplicated original child genealogy: {label}").into());
         }
@@ -117,9 +143,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut pairs = Vec::new();
     for seed in 6_200_000..6_200_032 {
         for source in [3, 8] {
-            let enabled = by_world.get(&(seed, format!("native-edit-source{source}")))
+            let enabled = by_world
+                .get(&(seed, format!("native-edit-source{source}")))
                 .ok_or("missing enabled original run")?;
-            let disabled = by_world.get(&(seed, format!("patch-disabled-source{source}")))
+            let disabled = by_world
+                .get(&(seed, format!("patch-disabled-source{source}")))
                 .ok_or("missing disabled original run")?;
             pairs.push(json!({
                 "seed": seed, "source": source,
@@ -132,22 +160,34 @@ fn main() -> Result<(), Box<dyn Error>> {
             }));
         }
     }
-    if pairs.iter().filter(|r| r["original_fixed_2000_birth_delta"].as_i64() == Some(1)).count() != 2 {
+    if pairs
+        .iter()
+        .filter(|r| r["original_fixed_2000_birth_delta"].as_i64() == Some(1))
+        .count()
+        != 2
+    {
         return Err("original Study108 +1 original outcome no longer matches archive".into());
     }
-    let winner: Vec<_> = pairs.iter().filter(|r| r["seed"].as_u64() == Some(6_200_017)).cloned().collect();
-    fs::write(&args[3], serde_json::to_vec_pretty(&json!({
-        "status": "POST_OUTCOME_RETROSPECTIVE_NO_NEW_CIL_GENOMES",
-        "original_revision": ORIGINAL,
-        "continuation_source_revision": source_revision,
-        "new_genotype_units": 0,
-        "original_worlds": 128,
-        "new_exact_replayed_epochs": 512,
-        "additional_charged_native_attempts": charged_added,
-        "all64_original_paired_birth_differences_at_terminal": pairs,
-        "previously_known_positive_seed6200017": winner,
-        "all128_verified_world_chains": all,
-    }))?)?;
+    let winner: Vec<_> = pairs
+        .iter()
+        .filter(|r| r["seed"].as_u64() == Some(6_200_017))
+        .cloned()
+        .collect();
+    fs::write(
+        &args[3],
+        serde_json::to_vec_pretty(&json!({
+            "status": "POST_OUTCOME_RETROSPECTIVE_NO_NEW_CIL_GENOMES",
+            "original_revision": ORIGINAL,
+            "continuation_source_revision": source_revision,
+            "new_genotype_units": 0,
+            "original_worlds": 128,
+            "new_exact_replayed_epochs": 512,
+            "additional_charged_native_attempts": charged_added,
+            "all64_original_paired_birth_differences_at_terminal": pairs,
+            "previously_known_positive_seed6200017": winner,
+            "all128_verified_world_chains": all,
+        }))?,
+    )?;
     println!("Study108-R original-world continuation verified: old_worlds=128 new_genotypes=0 continuation_epochs=512 extra_attempts={charged_added} previous_seed6200017_terminal={winner:?} [RETROSPECTIVE NOT ADAPTATION]");
     Ok(())
 }

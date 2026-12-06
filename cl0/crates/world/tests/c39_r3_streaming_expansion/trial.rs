@@ -3,7 +3,28 @@ fn evaluate(r:&[usize],v:[i64;3])->i64{let [mut a,x,y]=v;for &d in r{a=match d{0
 fn target(n:usize,k:usize,v:[i64;3])->i64{if n>0{return evaluate(&recipe(n,k),v)}let [a,x,y]=v;match k{0=>a+x*y,1=>(a+x+y).abs()%2,2=>a*a+x-y,3=>if a>5{x-y}else{a+3*x},_=>unreachable!()}}
 fn set(w:&mut World,key:i64,value:i64){w.intervene(Intervention::SetCell{key,value}).unwrap();}
 #[derive(Debug)]
-struct Row{steps:u64,training:u64,production:u64,peak:usize,clones:usize,patches:usize,correct:usize,outputs:usize,selected:Vec<usize>,expansions:usize,status:&'static str,candidates:usize}
+struct Row {
+    #[allow(dead_code)] // Historical Debug evidence field.
+    steps:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    training:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    production:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    peak:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    clones:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    patches:usize,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    outputs:usize,
+    selected:Vec<usize>,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    expansions:usize,
+    status:&'static str,
+    candidates:usize,
+}
 fn trial(mode:&str,n:usize,k:usize)->Row{
  let original=actor(mode);let initial=original.len();let mut w=World::with_strict_capacity(128,512,640).with_native_executable_edit_trace();
  w.load(Process::new(1,original.clone(),CREDIT)).unwrap();

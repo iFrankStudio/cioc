@@ -3,6 +3,7 @@
 // dynamic graph descriptors, two process states, credit and storage accounting.
 // This is a narrow GENERIC ENCODER feasibility replay, NOT autonomous invention.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -14,15 +15,15 @@ const graph=fs.readFileSync(new URL('../../cl0/crates/world/src/runtime/graph.rs
 const manifest=fs.readFileSync(new URL(
  '../studies/B56-F1d1d-paid-graph-encode-novel-branch-structural-feasibility-manifest-v1.md',import.meta.url));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-const contract=src.split('const DESCRIPTORS:[[i64;5];7]=[')[1]?.split('];')[0];
-if(!contract||!src.includes('let mut c=vec![Op::GraphNew{dst:0,next:1}];')||
- !src.includes('c[17]=Op::Halt')||
- !src.includes('desc[0][2]=arm.bit()')||
- !kernel.includes('include!("runtime/graph.rs");')||
- !graph.includes('let candidate = Op::decode_instruction(words)?;')||
+const contract=src.split(/const\s+DESCRIPTORS:\s*\[\[i64;\s*5\];\s*7\]\s*=\s*\[/)[1]?.split('];')[0];
+if(!contract||!hasRustFragment(src, 'let mut c=vec![Op::GraphNew{dst:0,next:1}];')||
+ !hasRustFragment(src, 'c[17]=Op::Halt')||
+ !hasRustFragment(src, 'desc[0][2]=arm.bit()')||
+ !hasRustFragment(kernel, 'include!("runtime/graph.rs");')||
+ !hasRustFragment(graph, 'let candidate = Op::decode_instruction(words)?;')||
  !/self\.processes\s*\.insert\(child_id, Process::new\(child_id, object.nodes, requested\)\)/.test(graph))
  throw Error('F1d1d source/kernel graph encoder or identity semantics changed');
-const rows=[...contract.matchAll(/\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/g)]
+const rows=[...contract.matchAll(/\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,?\s*\]/g)]
  .map(m=>m.slice(1).map(Number));
 assert.equal(rows.length,7);
 assert.deepEqual(rows[1],[5,1,2,3,0],'exact Branch(test1) data descriptor drift');

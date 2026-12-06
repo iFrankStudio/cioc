@@ -4,6 +4,7 @@
 // that all actor-paid rewiring/compression schemes are impossible or viable.
 // This is an analytic observer, not an additional native actor experiment.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 import assert from 'node:assert/strict';
@@ -22,19 +23,19 @@ assert.equal(pilot.native_worlds_replayed,48);
 assert.equal(pilot.by_arm.A_TRUTH_TWO.worlds,8);
 assert.equal(pilot.by_arm.A_TRUTH_TWO.clones,48,'six real source clones per truthful F1c world');
 
-const maker=f1c.split('fn build_two()->Vec<Op>{')[1]?.split('fn build_static(fourth:bool)')[0];
-const base=b51c.split('pub(crate) fn founder()->Vec<Op>{')[1]?.split('\n    ]')[0];
-if(!maker||!base||!maker.includes('code.resize(162,Op::Halt)')||
- !maker.includes('assert_eq!(code.len(),162)')||
- !f1c.includes('World::with_strict_capacity(16,180,300)'))
+const maker=f1c.split(/fn build_two\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('fn build_static(')[0];
+const base=b51c.split(/pub\(crate\)\s+fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('\n    ]')[0];
+if(!maker||!base||!hasRustFragment(maker, 'code.resize(162,Op::Halt)')||
+ !hasRustFragment(maker, 'assert_eq!(code.len(),162)')||
+ !hasRustFragment(f1c, 'World::with_strict_capacity(16,180,300)'))
  throw Error('F1c actual native founder/capacity source grammar changed');
-const founderOps=[...base.matchAll(/Op::(\w+)(?:\{([^}]+)\})?/g)].map((m,i)=>({pc:i,kind:m[1],args:m[2]||''}));
+const founderOps=[...base.matchAll(/Op::(\w+)(?:\s*\{([^}]+)\})?/g)].map((m,i)=>({pc:i,kind:m[1],args:m[2]||''}));
 assert.equal(founderOps.length,72);
 assert.equal(founderOps[35].kind,'Const');
 assert.equal(founderOps[36].kind,'Read');
 assert.equal(founderOps[71].kind,'Halt');
 const f1graph=Array.from({length:162},(_,pc)=>pc<72?founderOps[pc]:{pc,kind:'Halt',args:''});
-const f1assign=[...maker.matchAll(/code\[(\d+)\]=Op::(\w+)\{([^}]+)\};/g)];
+const f1assign=[...maker.matchAll(/code\[(\d+)\]\s*=\s*Op::(\w+)\s*\{([^}]+)\}\s*;/g)];
 assert.equal(f1assign.length,90,'original F1c source assignments');
 for(const m of f1assign){
  const pc=Number(m[1]);
@@ -47,7 +48,7 @@ assert.equal(f1graph[136].kind,'Const','live F1c FOURTH counter entry');
 assert.equal(f1graph[2].kind,'Write');
 assert.equal(f1graph[50].kind,'PatchNext');
 const b53nodes=new Map();
-for(const m of b53.matchAll(/Op::(\w+)\{([^}\n]+)\},?\s*\/\/\s*(\d+)/g)){
+for(const m of b53.matchAll(/Op::(\w+)\s*\{([^}]+)\},?\s*\/\/\s*(\d+)/g)){
  const pc=Number(m[3]);b53nodes.set(pc,{pc,kind:m[1],args:m[2]});
 }
 assert.equal(b53nodes.size,32);
@@ -60,9 +61,9 @@ assert.equal(overlaps.length,18,'verbatim B53 index collisions changed');
 assert.ok(overlaps.some(x=>x.pc===110&&x.f1c==='Const'&&x.b53==='Sub'));
 assert.ok(overlaps.some(x=>x.pc===111&&x.f1c==='Read'&&x.b53==='Branch'));
 for(const marker of ['Op::PatchNext','Op::PatchConst','Op::CloneNode']){
- assert.ok(maker.includes(marker),'F1c mutation vocabulary changed');
+ assert.ok(hasRustFragment(maker, marker),'F1c mutation vocabulary changed');
 }
-assert.ok(!maker.includes('Op::Delete')&&!base.includes('Op::Delete'),
+assert.ok(!hasRustFragment(maker, 'Op::Delete')&&!hasRustFragment(base, 'Op::Delete'),
  'F1c original source unexpectedly has native paid cell deletion');
 const originalClones=6;
 const afterClones=162+originalClones;
@@ -70,13 +71,13 @@ const appendRoom=180-afterClones;
 const b53Distinct=nonce.length+checker.length;
 assert.deepEqual([afterClones,appendRoom,b53Distinct-afterClones],[168,12,-143]); // protects against off-by-one
 assert.equal(b53Distinct-appendRoom,13,'verbatim B53 append node deficit');
-const parsedKeys=f1c.match(/const KEYS:\[i64;16\]=\[([^\]]+)\]/)?.[1]
- .split(',').map(x=>Number(x.trim()));
+const parsedKeys=f1c.match(/const\s+KEYS:\s*\[i64;\s*16\]\s*=\s*\[([^\]]+)\]/)?.[1]
+ .split(',').filter(x=>x.trim()).map(x=>Number(x.trim()));
 assert.ok(parsedKeys&&parsedKeys.length===16);
 assert.equal(new Set(parsedKeys).size,16);
 assert.deepEqual(parsedKeys,[7,11,20,21,22,24,25,27,28,29,30,31,40,41,42,43]);
 const borrowed=[20,26,27,28,29];
-assert.ok(borrowed.every(k=>b53.includes('value:'+k)));
+assert.ok(borrowed.every(k=>hasRustFragment(b53, 'value:'+k)));
 const union=[...new Set([...parsedKeys,...borrowed])].sort((a,b)=>a-b);
 assert.equal(union.length,17,'registered-key union changed');
 const conflicts={
@@ -87,7 +88,7 @@ const conflicts={
   110:'F1c executable Const source node / B53 executable Sub source node'
 };
 for(const [pc,needle] of [[72,'value:27'],[136,'value:28'],[110,'value:29'],[77,'value:40']])
- assert.ok(f1graph[pc].args.includes(needle),'source conflict anchor drift '+pc);
+ assert.ok(hasRustFragment(f1graph[pc].args, needle),'source conflict anchor drift '+pc);
 
 // The native JSONL is independently replayed by the earlier F1c observer.
 // Here independently scan SOURCE-PINNED live-cell and occupancy snapshots,

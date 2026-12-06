@@ -14,14 +14,14 @@ const specBuffer=load('../studies/B56-F1d1i-frozen-exact-source-v1.json');
 const manifestBuffer=load('../studies/B56-F1d1i-frozen-157-node-phase-shift-and-fallback-manifest-v1.md');
 const spec=JSON.parse(specBuffer);
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
-const span=rust.split('fn founder()->Vec<Op>{')[1]?.split('#[derive(Copy,Clone,Debug,PartialEq,Eq)]')[0];
+const span=rust.split(/fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split(/#\[derive\(Copy,\s*Clone,\s*Debug,\s*PartialEq,\s*Eq\)\]/)[0];
 assert.ok(span?.includes('vec!['),'native source literal extraction missing');
-const sourceRows=[...span.matchAll(/Op::([A-Za-z]+)(?:\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
+const sourceRows=[...span.matchAll(/Op::([A-Za-z]+)(?:\s*\{([^}]+)\})?,\s*\/\/ pc (\d+)/g)];
 assert.equal(sourceRows.length,157,'original F1d1i CIL node count must remain 157');
 const op=(kind,attrs={})=>kind==='Halt'?'Halt':{[kind]:attrs};
 const code=sourceRows.map((m,i)=>{
  assert.equal(Number(m[3]),i,'source PC comments drift '+i);
- const args=Object.fromEntries([...(m[2]||'').matchAll(/(\w+):(-?\d+)/g)]
+ const args=Object.fromEntries([...(m[2]||'').matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
    .map(x=>[x[1],Number(x[2])]));
  return op(m[1],args);
 });

@@ -11,7 +11,45 @@ fn state(reg:&str,i:usize,a:i64)->(i64,i64,i64,i64){
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s*x+b+d+c*x*(x-1)/2+(if x==e{7}else{0})+(if reg=="alias"&&i>=42&&x>=9{11}else{0})}
 
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,trap:bool,data_peak:usize,diagnostics:u64,rebuilds:u64,bad:u64,distinct:usize,query_service:u64,verify_service:u64,own_steps:u64,skips:u64,permits:u64,blocks:u64,reused:u64,failed:u64,domain_bad:u64,arithmetic:u64,arithmetic_reject:u64}
+struct Row {
+    #[allow(dead_code)] // Historical Debug evidence field.
+    steps:u64,
+    probes:u64,
+    sales:u64,
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    peak:usize,
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    data_peak:usize,
+    diagnostics:u64,
+    rebuilds:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    bad:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    distinct:usize,
+    query_service:u64,
+    verify_service:u64,
+    own_steps:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    skips:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    permits:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    blocks:u64,
+    reused:u64,
+    failed:u64,
+    #[allow(dead_code)] // Historical Debug evidence field.
+    domain_bad:u64,
+    arithmetic:u64,
+    arithmetic_reject:u64,
+}
+#[allow(clippy::too_many_arguments)] // Preserve the frozen positional experiment matrix.
 fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i64,horizon:usize,schedule:&str)->Row{
     let mut w=World::with_strict_capacity(128,512,640);
     let p0=producer(mode,price,width);
@@ -30,7 +68,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
     let(mut steps,mut probes,mut sales,mut rejected,mut correct)=(0_u64,0,0,0,0_usize);
     let(mut diagnostics,mut rebuilds,mut bad)=(0_u64,0_u64,0_u64);let mut trap=false;
     let(mut service,mut query_service,mut verify_service,mut own_steps)=(0_u64,0_u64,0_u64,0_u64);
-    let mut request=0_i64;let(mut skips,mut permits,mut blocks)=(0_u64,0_u64,0_u64);
+    let mut request=0_i64;let(skips,mut permits,blocks)=(0_u64,0_u64,0_u64);
     let(mut reused,mut failed,mut domain_bad)=(0_u64,0_u64,0_u64);
     let(mut arithmetic,mut arithmetic_reject)=(0_u64,0_u64);
     let mut peak=w.occupied_units();let mut data_peak=w.used_cells();
@@ -58,7 +96,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
             if matches!(&ev.kind,EventKind::CellWritten{key:76,value:2}){reused+=2;}
         }
         if p.stopped{assert_eq!(ev.process,1);assert!(matches!(&ev.kind,EventKind::Trapped(s) if s=="insufficient process compute"));trap=true;break;}
-        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){if (mode=="experience_arbitrary"&&pc0==469|| (mode=="experience_arbitrary_compact"||mode=="experience_arbitrary_gate")&&pc0==441){assert_eq!(w.cell(16),Some(0),"holdout must query f(0)");}probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
+        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){if mode=="experience_arbitrary"&&pc0==469|| (mode=="experience_arbitrary_compact"||mode=="experience_arbitrary_gate")&&pc0==441{assert_eq!(w.cell(16),Some(0),"holdout must query f(0)");}probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
         if ev.process==2&&matches!(q.code.nodes[bc0],Op::TransferCompute{..}){sales+=1;assert_eq!(bc-q.credits,reward as u64+1);assert_eq!(p.credits-pc,reward as u64);}
         if ev.process==2&&matches!(&ev.kind,EventKind::CellWritten{key:11,value:0})&&w.cell(10)==Some(2){rejected+=1;}
         if (mode=="cheap_cool"||mode.starts_with("experience"))&&ev.process==1{

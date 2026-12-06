@@ -79,9 +79,7 @@ fn service_outputs(events: &[Event]) -> Vec<(usize, i64)> {
     events
         .iter()
         .filter_map(|e| match (&e.origin, &e.kind) {
-            (Origin::Internal(1), EventKind::CellWritten { key: 9, value }) => {
-                Some((e.pc, *value))
-            }
+            (Origin::Internal(1), EventKind::CellWritten { key: 9, value }) => Some((e.pc, *value)),
             _ => None,
         })
         .collect()
@@ -90,8 +88,7 @@ fn service_outputs(events: &[Event]) -> Vec<(usize, i64)> {
 #[test]
 fn cl1b_b02_single_native_actor_recovers_a_corrupted_edge_with_paid_cil() {
     for input in [-13, 0, 7, 23, 101] {
-        let mut base =
-            World::with_strict_capacity(16, 32, 64).with_native_executable_edit_trace();
+        let mut base = World::with_strict_capacity(16, 32, 64).with_native_executable_edit_trace();
         base.load(Process::new(1, founder(), 100)).unwrap();
         base.intervene(Intervention::SetCell {
             key: 7,
@@ -174,12 +171,11 @@ fn cl1b_b02_single_native_actor_recovers_a_corrupted_edge_with_paid_cil() {
                 })
                 .count();
 
-            let (expected_outputs, expected_repairs, expected_suppressed, final_edge) =
-                match arm {
-                    Arm::Sham => (5, vec![], 0, 4),
-                    Arm::Damage => (4, vec![(3, 5, 4)], 0, 4),
-                    Arm::Suppressed => (0, vec![], 5, 5),
-                };
+            let (expected_outputs, expected_repairs, expected_suppressed, final_edge) = match arm {
+                Arm::Sham => (5, vec![], 0, 4),
+                Arm::Damage => (4, vec![(3, 5, 4)], 0, 4),
+                Arm::Suppressed => (0, vec![], 5, 5),
+            };
             assert_eq!(
                 outputs,
                 vec![(4, input); expected_outputs],
