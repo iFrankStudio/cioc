@@ -1,0 +1,33 @@
+// Frozen producer graphs: preserve each mode's absolute PC addresses.
+fn producer(mode:&str,price:i64)->Vec<Op>{
+    match mode{
+    "direct"=>{
+        let mut code=Vec::with_capacity(39);
+        code.extend(include!("../c38_frozen_shared/direct_pc_0000_0038_4ca66a02.rs"));
+        code
+    },
+    "table_repair"=>{
+        let mut code=Vec::with_capacity(99);
+        code.extend(include!("../c38_frozen_shared/table_repair_pc_0000_0098_6fb7372a.rs"));
+        code
+    },
+    "memo"=>{
+        let mut code=Vec::with_capacity(87);
+        code.extend(include!("../c38_frozen_shared/memo_pc_0000_0086_bdb901ef.rs"));
+        code
+    },
+    "cheap_cool"=>{
+        let mut code=Vec::with_capacity(279);
+        code.extend(include!("../c38_frozen_shared/cheap_cool_pc_0000_0278_8ebab168.rs"));
+        code
+    },
+    "econ_adapt"|"econ_reverse"|"econ_on"|"econ_off"=>{
+      let first=if mode=="econ_reverse"{1}else{0};
+      let mut v=Vec::with_capacity(352);
+      v.extend(include!("econ_adapt_pc_0000_0351.rs"));
+      if mode=="econ_on"||mode=="econ_off"{v[342]=Op::Const{dst:1,value:if mode=="econ_on"{1}else{0},next:343};}
+      v
+    },
+    _=>unreachable!()
+    }
+}

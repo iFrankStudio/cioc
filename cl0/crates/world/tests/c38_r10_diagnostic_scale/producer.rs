@@ -8,22 +8,22 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "unchecked"=>{
         let mut code=Vec::with_capacity(92);
-        code.extend(include!("unchecked_pc_0000_0091.rs"));
+        code.extend(include!("../c38_frozen_shared/unchecked_pc_0000_0091_ecf34bc1.rs"));
         code
     },
     "validated"=>{
         let mut code=Vec::with_capacity(120);
-        code.extend(include!("validated_pc_0000_0119.rs"));
+        code.extend(include!("../c38_frozen_shared/validated_pc_0000_0119_c7a5e6ef.rs"));
         code
     },
     "relearn"=>{
         let mut code=Vec::with_capacity(118);
-        code.extend(include!("relearn_pc_0000_0117.rs"));
+        code.extend(include!("../c38_frozen_shared/relearn_pc_0000_0117_c40471b9.rs"));
         code
     },
     "table_drop"=>{
         let mut code=Vec::with_capacity(93);
-        code.extend(include!("table_drop_pc_0000_0092.rs"));
+        code.extend(include!("../c38_frozen_shared/table_drop_pc_0000_0092_f4a7584b.rs"));
         code
     },
     "table_repair"=>{
@@ -33,17 +33,17 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "table_off"=>{
         let mut code=Vec::with_capacity(99);
-        code.extend(include!("table_off_pc_0000_0098.rs"));
+        code.extend(include!("../c38_frozen_shared/table_off_pc_0000_0098_6fc6bb2c.rs"));
         code
     },
     "lazy"=>{
         let mut code=Vec::with_capacity(115);
-        code.extend(include!("lazy_pc_0000_0114.rs"));
+        code.extend(include!("../c38_frozen_shared/lazy_pc_0000_0114_a7e30037.rs"));
         code
     },
     "lazy_off"=>{
         let mut code=Vec::with_capacity(115);
-        code.extend(include!("lazy_off_pc_0000_0114.rs"));
+        code.extend(include!("../c38_frozen_shared/lazy_off_pc_0000_0114_4993ed8d.rs"));
         code
     },
     "memo"=>{
@@ -53,12 +53,12 @@ fn producer(mode:&str,price:i64)->Vec<Op>{
     },
     "bank2"=>{
         let mut code=Vec::with_capacity(136);
-        code.extend(include!("bank2_pc_0000_0135.rs"));
+        code.extend(include!("../c38_frozen_shared/bank2_pc_0000_0135_02282712.rs"));
         code
     },
     "bank4"=>{
         let mut code=Vec::with_capacity(144);
-        code.extend(include!("bank4_pc_0000_0143.rs"));
+        code.extend(include!("../c38_frozen_shared/bank4_pc_0000_0143_a4adb92d.rs"));
         code
     },
     "diagnose"=>{
