@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 12: B56 same-PID frozen founder parser compatibility.
+# Round 13: B56 capacity/closure and paid encoder source audits.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

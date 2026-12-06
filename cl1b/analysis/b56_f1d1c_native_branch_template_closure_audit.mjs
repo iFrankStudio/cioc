@@ -2,6 +2,7 @@
 // F1d1c: a frozen-founder instruction-template closure certificate.
 // Exact F1c 192k native history + kernel semantics, no NEW native actor.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 import assert from 'node:assert/strict';
@@ -21,34 +22,34 @@ const hashes=Object.fromEntries(Object.entries(files).map(([k,v])=>
 const b51c=files.b51c.toString('utf8'),f1c=files.f1c.toString('utf8');
 const b53=files.b53.toString('utf8'),kernel=files.kernel.toString('utf8');
 const edges=files.kernel_edges.toString('utf8'),instructions=files.kernel_instructions.toString('utf8');
-assert.ok(kernel.includes('include!("opcode/encode_and_edges.rs");')&&
- kernel.includes('include!("runtime/instructions.rs");'),'Audited implementation modules are not wired into the kernel');
-const f1cMaker=f1c.split('fn build_two()->Vec<Op>{')[1]?.split('fn build_static(fourth:bool)')[0];
-const b51cMaker=b51c.split('pub(crate) fn founder()->Vec<Op>{')[1]?.split('\n    ]')[0];
-if(!f1cMaker||!b51cMaker||!f1cMaker.includes('code.resize(162,Op::Halt)'))
+assert.ok(hasRustFragment(kernel, 'include!("opcode/encode_and_edges.rs");')&&
+ hasRustFragment(kernel, 'include!("runtime/instructions.rs");'),'Audited implementation modules are not wired into the kernel');
+const f1cMaker=f1c.split(/fn build_two\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('fn build_static(')[0];
+const b51cMaker=b51c.split(/pub\(crate\)\s+fn founder\(\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('\n    ]')[0];
+if(!f1cMaker||!b51cMaker||!hasRustFragment(f1cMaker, 'code.resize(162,Op::Halt)'))
  throw Error('Original F1c founder grammar changed');
-const parent=[...b51cMaker.matchAll(/Op::(\w+)(?:\{([^}]+)\})?/g)];
+const parent=[...b51cMaker.matchAll(/Op::(\w+)(?:\s*\{([^}]+)\})?/g)];
 assert.equal(parent.length,72);
 const branches=[
  ...parent.map((m,i)=>({pc:i,kind:m[1],args:m[2]}))
   .filter(x=>x.kind==='Branch').map(x=>{
-    const m=x.args.match(/^test:(\d+),nonzero:(\d+),zero:(\d+)$/);
+    const m=x.args.match(/^\s*test:\s*(\d+),\s*nonzero:\s*(\d+),\s*zero:\s*(\d+)\s*,?\s*$/);
     if(!m)throw Error('B51c branch source drift '+x.pc);
     return {pc:x.pc,test:Number(m[1]),nonzero:Number(m[2]),zero:Number(m[3])};
   }),
- ...[...f1cMaker.matchAll(/code\[(\d+)\]=Op::Branch\{test:(\d+),nonzero:(\d+),zero:(\d+)\};/g)]
+ ...[...f1cMaker.matchAll(/code\[(\d+)\]\s*=\s*Op::Branch\s*\{\s*test:\s*(\d+),\s*nonzero:\s*(\d+),\s*zero:\s*(\d+)\s*,?\s*\}\s*;/g)]
   .map(m=>({pc:Number(m[1]),test:Number(m[2]),nonzero:Number(m[3]),zero:Number(m[4])}))
 ].sort((a,b)=>a.pc-b.pc);
 assert.deepEqual(branches.map(x=>x.pc),
  [23,44,47,61,64,74,98,106,117,120,123,144,152]);
 assert.ok(branches.every(x=>x.test===3),'F1c already has other Branch registers');
 const allOriginalBranchTests=[...new Set(branches.map(x=>x.test))];
-const b53Branches=[...b53.matchAll(/Op::Branch\{test:(\d+),nonzero:(\d+),zero:(\d+)\},?\s*\/\/\s*(\d+)/g)]
+const b53Branches=[...b53.matchAll(/Op::Branch\s*\{\s*test:\s*(\d+),\s*nonzero:\s*(\d+),\s*zero:\s*(\d+)\s*,?\s*\},?\s*\/\/\s*(\d+)/g)]
  .map(m=>({pc:Number(m[4]),test:Number(m[1]),nonzero:Number(m[2]),zero:Number(m[3])}));
 assert.ok(b53Branches.some(x=>x.pc===111&&x.test===1));
 assert.ok(b53Branches.some(x=>x.pc===117&&x.test===1));
 assert.ok(b53Branches.some(x=>x.pc===120&&x.test===3));
-assert.ok(b51cMaker.includes('Op::Sub{dst:3,lhs:1,rhs:3,next:61}'),
+assert.ok(hasRustFragment(b51cMaker, 'Op::Sub{dst:3,lhs:1,rhs:3,next:61}'),
  'B51c paid Sub60 r3 destination disappeared');
 
 // Kernel proof: no overlooked mutation operation reachable from the original
