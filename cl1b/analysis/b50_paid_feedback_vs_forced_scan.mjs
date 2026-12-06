@@ -22,11 +22,11 @@ if(original.length!==38||compact.length!==4||original[12].kind!=='Sub'||
    original[29].kind!=='PatchNext'||original[37].kind!=='Halt')
   throw Error('B50 B42 founder shape changed');
 for(const rule of [
-  'nodes[12]=Op::Sub{dst:1,lhs:0,rhs:0,next:13}',
-  'nodes[12]=Op::Const{dst:1,value:1,next:13}',
-  'nodes[16]=Op::Branch{test:1,nonzero:26,zero:17}',
-  'World::with_strict_capacity(16,80,192)','for _ in 0..48'
-])if(!b50.includes(rule))throw Error('B50 native arm/schedule changed: '+rule);
+  /\bnodes\b\s*\[\s*\b12\b\s*\]\s*=\s*\bOp\b\s*::\s*\bSub\b\s*\{\s*\bdst\b\s*:\s*\b1\b\s*,\s*\blhs\b\s*:\s*\b0\b\s*,\s*\brhs\b\s*:\s*\b0\b\s*,\s*\bnext\b\s*:\s*\b13\b\s*,?\s*\}/,
+  /\bnodes\b\s*\[\s*\b12\b\s*\]\s*=\s*\bOp\b\s*::\s*\bConst\b\s*\{\s*\bdst\b\s*:\s*\b1\b\s*,\s*\bvalue\b\s*:\s*\b1\b\s*,\s*\bnext\b\s*:\s*\b13\b\s*,?\s*\}/,
+  /\bnodes\b\s*\[\s*\b16\b\s*\]\s*=\s*\bOp\b\s*::\s*\bBranch\b\s*\{\s*\btest\b\s*:\s*\b1\b\s*,\s*\bnonzero\b\s*:\s*\b26\b\s*,\s*\bzero\b\s*:\s*\b17\b\s*,?\s*\}/,
+  /\bWorld\b\s*::\s*\bwith_strict_capacity\b\s*\(\s*\b16\b\s*,\s*\b80\b\s*,\s*\b192\b\s*\)/,/\bfor\b\s*\b_\b\s*\bin\b\s*\b0\b\s*\.\.\s*\b48\b/
+])if(!rule.test(b50))throw Error('B50 native arm/schedule changed: '+rule);
 const sequences=[[0,2,-1],[-1,-1,3],[5,0,5],[-7,4,0],[1,1,-2],[19,-3,-1]];
 const arms=['True','BlindNever','ForcedClone','Static'];
 const plans=[];

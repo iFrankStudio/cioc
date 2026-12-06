@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 6: B40-B42 observer source contracts; retain C14 baseline diagnostic.
+# Round 7: B45-B50 exact source token contracts.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

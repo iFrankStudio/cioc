@@ -31,14 +31,14 @@ if(b42Graph.length!==38||staticGraph.length!==4||
    b42Graph[33].kind!=='Write')
   throw Error('B49 B42 source/ISA shape changed');
 for(const pattern of [
-  'Arm::BlindSelf => nodes[12]=Op::Sub{dst:1,lhs:0,rhs:0,next:13}',
-  'Arm::BlindZero => nodes[12]=Op::Sub{dst:1,lhs:0,rhs:3,next:13}',
-  'if shift { nodes.push(Op::Const{dst:3,value:0,next:0}); }',
-  'World::with_strict_capacity(16,80,192)',
-  'for attempt in 0..48',
-  'EventKind::ExecutableEdgePatched{node,before,after}',
+  /\bArm\b\s*::\s*\bBlindSelf\b\s*=>\s*(?:\{\s*)?\bnodes\b\s*\[\s*\b12\b\s*\]\s*=\s*\bOp\b\s*::\s*\bSub\b\s*\{\s*\bdst\b\s*:\s*\b1\b\s*,\s*\blhs\b\s*:\s*\b0\b\s*,\s*\brhs\b\s*:\s*\b0\b\s*,\s*\bnext\b\s*:\s*\b13\b\s*,?\s*\}/,
+  /\bArm\b\s*::\s*\bBlindZero\b\s*=>\s*(?:\{\s*)?\bnodes\b\s*\[\s*\b12\b\s*\]\s*=\s*\bOp\b\s*::\s*\bSub\b\s*\{\s*\bdst\b\s*:\s*\b1\b\s*,\s*\blhs\b\s*:\s*\b0\b\s*,\s*\brhs\b\s*:\s*\b3\b\s*,\s*\bnext\b\s*:\s*\b13\b\s*,?\s*\}/,
+  /\bif\b\s*\bshift\b\s*\{\s*\bnodes\b\s*\.\s*\bpush\b\s*\(\s*\bOp\b\s*::\s*\bConst\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\bvalue\b\s*:\s*\b0\b\s*,\s*\bnext\b\s*:\s*\b0\b\s*,?\s*\}\s*\)\s*;\s*,?\s*\}/,
+  /\bWorld\b\s*::\s*\bwith_strict_capacity\b\s*\(\s*\b16\b\s*,\s*\b80\b\s*,\s*\b192\b\s*\)/,
+  /\bfor\b\s*\battempt\b\s*\bin\b\s*\b0\b\s*\.\.\s*\b48\b/,
+  /\bEventKind\b\s*::\s*\bExecutableEdgePatched\b\s*\{\s*\bnode\b\s*,\s*\bbefore\b\s*,\s*\bafter\b\s*,?\s*\}/,
 ]){
-  if(!b49.includes(pattern))throw Error('B49 registered CIL/tracing policy drift: '+pattern);
+  if(!pattern.test(b49))throw Error('B49 registered CIL/tracing policy drift: '+pattern);
 }
 const OLD=[
   [23,0,-1],[-9,17,23],[1,-9,0],[0,23,17],

@@ -28,25 +28,24 @@ if(original.length!==38||staticCode.length!==4||original[7].kind!=='Write'
   throw Error('B46 original source/ISA drift');
 
 const guard={
-  branch:'code[13] = Op::Branch {test: 1, nonzero: 14, zero: 38};',
-  read:'Op::ReadLastWriter {dst: 3, address: 2, next: 39}',
-  number:'Op::Const {dst: 2, value: 1, next: 40}',
-  compare:'Op::Sub {dst: 3, lhs: 3, rhs: 2, next: 41}',
-  decide:'Op::Branch {test: 3, nonzero: 14, zero: 26}'
+  branch:/\bcode\b\s*\[\s*\b13\b\s*\]\s*=\s*\bOp\b\s*::\s*\bBranch\b\s*\{\s*\btest\b\s*:\s*\b1\b\s*,\s*\bnonzero\b\s*:\s*\b14\b\s*,\s*\bzero\b\s*:\s*\b38\b\s*,?\s*\}\s*;/,
+  read:/\bOp\b\s*::\s*\bReadLastWriter\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\baddress\b\s*:\s*\b2\b\s*,\s*\bnext\b\s*:\s*\b39\b\s*,?\s*\}/,
+  number:/\bOp\b\s*::\s*\bConst\b\s*\{\s*\bdst\b\s*:\s*\b2\b\s*,\s*\bvalue\b\s*:\s*\b1\b\s*,\s*\bnext\b\s*:\s*\b40\b\s*,?\s*\}/,
+  compare:/\bOp\b\s*::\s*\bSub\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\blhs\b\s*:\s*\b3\b\s*,\s*\brhs\b\s*:\s*\b2\b\s*,\s*\bnext\b\s*:\s*\b41\b\s*,?\s*\}/,
+  decide:/\bOp\b\s*::\s*\bBranch\b\s*\{\s*\btest\b\s*:\s*\b3\b\s*,\s*\bnonzero\b\s*:\s*\b14\b\s*,\s*\bzero\b\s*:\s*\b26\b\s*,?\s*\}/
 };
 for(const [name,definition] of Object.entries(guard)){
-  if(!b45.includes(definition.replace('test: 1, nonzero: 14, zero: 38','test: 1, nonzero: 14, zero: 38').replace('code[13] = Op::Branch {test:','code[13] = Op::Branch { test:'))&&
-     !b46.includes(definition))
+  if(!definition.test(b45)&&!definition.test(b46))
     throw Error('B46 source guard not matched to B45: '+name);
 }
 for(const definition of [
-  'code[11] = Op::Read {dst: 1, address: 2, next: 42};',
-  'Op::Write {address: 2, value: 3, next: 12}',
-  'Op::Write {address: 2, value: 0, next: 12}',
-  'Op::Const {dst: 3, value: 0, next: 12}',
-  'Intervention::PatchEdge{',
-  'process:1,node:11,next:12'
-])if(!b46.includes(definition))throw Error('B46 source interposer changed: '+definition);
+  /\bcode\b\s*\[\s*\b11\b\s*\]\s*=\s*\bOp\b\s*::\s*\bRead\b\s*\{\s*\bdst\b\s*:\s*\b1\b\s*,\s*\baddress\b\s*:\s*\b2\b\s*,\s*\bnext\b\s*:\s*\b42\b\s*,?\s*\}\s*;/,
+  /\bOp\b\s*::\s*\bWrite\b\s*\{\s*\baddress\b\s*:\s*\b2\b\s*,\s*\bvalue\b\s*:\s*\b3\b\s*,\s*\bnext\b\s*:\s*\b12\b\s*,?\s*\}/,
+  /\bOp\b\s*::\s*\bWrite\b\s*\{\s*\baddress\b\s*:\s*\b2\b\s*,\s*\bvalue\b\s*:\s*\b0\b\s*,\s*\bnext\b\s*:\s*\b12\b\s*,?\s*\}/,
+  /\bOp\b\s*::\s*\bConst\b\s*\{\s*\bdst\b\s*:\s*\b3\b\s*,\s*\bvalue\b\s*:\s*\b0\b\s*,\s*\bnext\b\s*:\s*\b12\b\s*,?\s*\}/,
+  /\bIntervention\b\s*::\s*\bPatchEdge\b\s*\{/,
+  /\bprocess\b\s*:\s*\b1\b\s*,\s*\bnode\b\s*:\s*\b11\b\s*,\s*\bnext\b\s*:\s*\b12\b/
+])if(!definition.test(b46))throw Error('B46 source interposer changed: '+definition);
 
 const arms=[
   'NativeWrong','NativeEcho','NopSpoof','OutsideLateWrong',
