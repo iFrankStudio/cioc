@@ -378,7 +378,7 @@ fn case(
                 before: 42,
                 after: 77,
             } => {
-                assert!(trial && trial_outputs >= 2 && trial_outputs % 2 == 0);
+                assert!(trial && trial_outputs >= 2 && trial_outputs.is_multiple_of(2));
                 trial = false;
                 retained += 1;
                 choices.push([w.cell(22).unwrap(), w.cell(21).unwrap()]);

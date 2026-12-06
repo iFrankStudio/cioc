@@ -739,8 +739,8 @@ impl Ecology {
     }
 }
 fn target(idx: usize, service_before: usize, ecology: Ecology) -> (i64, i64) {
-    let base = if idx % 2 == 0 { (1, -2) } else { (-1, -3) };
-    let shift = if idx % 2 == 0 { (-1, 3) } else { (1, 2) };
+    let base = if idx.is_multiple_of(2) { (1, -2) } else { (-1, -3) };
+    let shift = if idx.is_multiple_of(2) { (-1, 3) } else { (1, 2) };
     if ecology == Ecology::EarlyShiftReturn && (2..24).contains(&service_before) {
         shift
     } else {
@@ -763,7 +763,7 @@ fn case(out: &mut BufWriter<File>, id: usize, seed: i64, ecology: Ecology, arm: 
             ecology.name(),
             arm.name(),
             target(idx, 0, Ecology::Stationary),
-            if idx % 2 == 0 { (-1, 3) } else { (1, 2) },
+            if idx.is_multiple_of(2) { (-1, 3) } else { (1, 2) },
             if idx < 2 { "A_THEN_B" } else { "B_THEN_A" },
             BUDGET,
             code,
@@ -915,7 +915,7 @@ fn case(out: &mut BufWriter<File>, id: usize, seed: i64, ecology: Ecology, arm: 
                 before: 42,
                 after,
             } if !retained && [30, 110, 120].contains(&after) => {
-                assert!(training && training_writes >= 2 && training_writes % 2 == 0);
+                assert!(training && training_writes >= 2 && training_writes.is_multiple_of(2));
                 training = false;
                 retained = true;
                 input = HELD[idx % HELD.len()];

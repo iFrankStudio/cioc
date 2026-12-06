@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 15: exact historical C14 rejection sentinel; continue workspace after other failures.
+# Round 16: targeted B52/B56 and C38 historical lint cleanup.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

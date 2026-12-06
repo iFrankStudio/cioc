@@ -1,7 +1,27 @@
 fn set(w:&mut World,key:i64,value:i64){w.intervene(Intervention::SetCell{key,value}).unwrap();}
 fn target(x:i64,a:i64,b:i64,e:i64)->i64{a*x+b+if x==e{7}else{0}}
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,liquidity_stop:bool,trap:bool,repairs:u64}
+struct Row {
+    #[allow(dead_code)] // Historical Debug report field.
+    steps:u64,
+    probes:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    sales:u64,
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    peak:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    liquidity_stop:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    repairs:u64,
+}
 fn trial(mode:&str,a:i64,b:i64,e:i64,price:i64,reward:i64,initial:u64)->Row{
     let mut w=World::with_strict_capacity(32,512,400);
     let code=producer(mode,price);

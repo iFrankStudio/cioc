@@ -11,7 +11,60 @@ fn state(reg:&str,i:usize,a:i64)->(i64,i64,i64,i64){
 fn target(x:i64,a:i64,b:i64,reg:&str,i:usize)->i64{let(e,d,s,c)=state(reg,i,a);s*x+b+d+c*x*(x-1)/2+(if x==e{7}else{0})+(if reg=="alias"&&i>=42&&x>=9{11}else{0})}
 
 #[derive(Debug)]
-struct Row{steps:u64,probes:u64,sales:u64,rejected:u64,correct:usize,peak:usize,producer:u64,buyer:u64,trap:bool,data_peak:usize,diagnostics:u64,rebuilds:u64,bad:u64,distinct:usize,query_service:u64,verify_service:u64,own_steps:u64,skips:u64,permits:u64,blocks:u64,reused:u64,failed:u64,domain_bad:u64,arithmetic:u64,arithmetic_reject:u64,recovery_opportunities:u64,recovery_blocks:u64,density_opportunities:u64,density_blocks:u64,span_opportunities:u64,span_blocks:u64,span_disagree:u64,budget_opportunities:u64,budget_blocks:u64,budget_deficit:u64,cache_hits:u64,cache_misses:u64,cache_deletes:u64}
+struct Row {
+    #[allow(dead_code)] // Historical Debug report field.
+    steps:u64,
+    probes:u64,
+    sales:u64,
+    rejected:u64,
+    correct:usize,
+    #[allow(dead_code)] // Historical Debug report field.
+    peak:usize,
+    producer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    buyer:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    trap:bool,
+    #[allow(dead_code)] // Historical Debug report field.
+    data_peak:usize,
+    diagnostics:u64,
+    rebuilds:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    bad:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    distinct:usize,
+    query_service:u64,
+    verify_service:u64,
+    own_steps:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    skips:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    permits:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    blocks:u64,
+    reused:u64,
+    failed:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    domain_bad:u64,
+    arithmetic:u64,
+    arithmetic_reject:u64,
+    recovery_opportunities:u64,
+    recovery_blocks:u64,
+    density_opportunities:u64,
+    density_blocks:u64,
+    span_opportunities:u64,
+    span_blocks:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    span_disagree:u64,
+    budget_opportunities:u64,
+    budget_blocks:u64,
+    #[allow(dead_code)] // Historical Debug report field.
+    budget_deficit:u64,
+    cache_hits:u64,
+    cache_misses:u64,
+    cache_deletes:u64,
+}
+#[allow(clippy::too_many_arguments)] // Preserve the historical experiment matrix.
 fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i64,horizon:usize,schedule:&str)->Row{
     let mut w=World::with_strict_capacity(128,512,640);
     let p0=producer(mode,price,width);
@@ -33,7 +86,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
     let(mut steps,mut probes,mut sales,mut rejected,mut correct)=(0_u64,0,0,0,0_usize);
     let(mut diagnostics,mut rebuilds,mut bad)=(0_u64,0_u64,0_u64);let mut trap=false;
     let(mut service,mut query_service,mut verify_service,mut own_steps)=(0_u64,0_u64,0_u64,0_u64);
-    let mut request=0_i64;let(mut skips,mut permits,mut blocks)=(0_u64,0_u64,0_u64);
+    let mut request=0_i64;let(skips,mut permits,blocks)=(0_u64,0_u64,0_u64);
     let(mut reused,mut failed,mut domain_bad)=(0_u64,0_u64,0_u64);
     let(mut arithmetic,mut arithmetic_reject)=(0_u64,0_u64);
     let(mut recovery_opportunities,mut recovery_blocks)=(0_u64,0_u64);
@@ -49,7 +102,17 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
         assert_eq!(w.total_compute_inventory(),Some(initial+B-steps));assert_eq!(w.available_compute_pool(),0);
         peak=peak.max(w.occupied_units());data_peak=data_peak.max(w.used_cells());assert!(peak<=640);
         let ev=w.events().last().unwrap();
-        if ev.process==1{own_steps+=1;if mode=="experience_arbitrary_lazy"||mode=="experience_arbitrary_direct"{let lookup=if mode.ends_with("_lazy"){420}else{420};if pc0==lookup{if p.registers[1]!=0{cache_hits+=1;}else{cache_misses+=1;}}if matches!(p0[pc0],Op::Delete{..}){cache_deletes+=1;}if let EventKind::CellWritten{key,value}= &ev.kind {if *key>=104&&*key<=103+width{assert!(*value>0&&*value<2000000);}}}if mode.starts_with("experience_arbitrary_budget"){if let EventKind::CellWritten{key:221,value}= &ev.kind {match pc0{460=>budget_state-=1,465=>budget_state+=1,473=>budget_state=2,476=>budget_state=0,_=>panic!("unexpected budget write")};assert_eq!(*value,budget_state);}if pc0==470{budget_opportunities+=1;assert_eq!(p.registers[3]!=0,budget_state>0);if budget_state>0{budget_deficit+=1;}let block=p.pc==474;assert!(!(last_budget_block&&block));if block{budget_blocks+=1;}last_budget_block=block;}}if mode.starts_with("experience_arbitrary_span"){if pc0==458{prior_balance=latest_balance;latest_balance=w.cell(220).unwrap();assert_eq!(w.cell(221),Some(prior_balance));}if pc0==470{span_opportunities+=1;assert_eq!(p.registers[2]!=0,p.registers[1]<prior_balance);assert_eq!(p.registers[3]!=0,p.registers[1]<latest_balance);if p.registers[2]!=p.registers[3]{span_disagree+=1;}if p.pc==456{span_blocks+=1;}}}if mode.starts_with("experience_arbitrary_density"){if pc0==203{older=newer;newer=correct as i64;}if pc0==471{density_opportunities+=1;assert_eq!(w.cell(222),Some(correct as i64));assert_eq!(w.cell(221),Some(older));assert_eq!(w.cell(220),Some(newer));assert_eq!(p.registers[3]!=0,correct as i64-older<=4);if p.pc==456{density_blocks+=1;}}}if mode.starts_with("experience_arbitrary_recovery")&&pc0==466{recovery_opportunities+=1;if p.pc==469{recovery_blocks+=1;}}}
+        if ev.process==1{own_steps+=1;if mode=="experience_arbitrary_lazy"||mode=="experience_arbitrary_direct"{let lookup=420;if pc0==lookup{if p.registers[1]!=0{cache_hits+=1;}else{cache_misses+=1;}}
+        if matches!(p0[pc0],Op::Delete{..}){cache_deletes+=1;}
+        if let EventKind::CellWritten{key,value}= &ev.kind {if *key>=104&&*key<=103+width{assert!(*value>0&&*value<2000000);}}}
+        if mode.starts_with("experience_arbitrary_budget"){if let EventKind::CellWritten{key:221,value}= &ev.kind {match pc0{460=>budget_state-=1,465=>budget_state+=1,473=>budget_state=2,476=>budget_state=0,_=>panic!("unexpected budget write")};assert_eq!(*value,budget_state);}
+        if pc0==470{budget_opportunities+=1;assert_eq!(p.registers[3]!=0,budget_state>0);if budget_state>0{budget_deficit+=1;}let block=p.pc==474;assert!(!(last_budget_block&&block));if block{budget_blocks+=1;}last_budget_block=block;}}
+        if mode.starts_with("experience_arbitrary_span"){if pc0==458{prior_balance=latest_balance;latest_balance=w.cell(220).unwrap();assert_eq!(w.cell(221),Some(prior_balance));}
+        if pc0==470{span_opportunities+=1;assert_eq!(p.registers[2]!=0,p.registers[1]<prior_balance);assert_eq!(p.registers[3]!=0,p.registers[1]<latest_balance);if p.registers[2]!=p.registers[3]{span_disagree+=1;}
+        if p.pc==456{span_blocks+=1;}}}
+        if mode.starts_with("experience_arbitrary_density"){if pc0==203{older=newer;newer=correct as i64;}
+        if pc0==471{density_opportunities+=1;assert_eq!(w.cell(222),Some(correct as i64));assert_eq!(w.cell(221),Some(older));assert_eq!(w.cell(220),Some(newer));assert_eq!(p.registers[3]!=0,correct as i64-older<=4);if p.pc==456{density_blocks+=1;}}}
+        if mode.starts_with("experience_arbitrary_recovery")&&pc0==466{recovery_opportunities+=1;if p.pc==469{recovery_blocks+=1;}}}
         if ev.process==2{
             if bc0==3{service=0;request=w.cell(10).unwrap();}
             if bc0>=3{service+=1;}
@@ -66,7 +129,7 @@ fn trial(mode:&str,a:i64,b:i64,reg:&str,price:i64,reward:i64,initial:u64,width:i
             if matches!(&ev.kind,EventKind::CellWritten{key:76,value:2}){reused+=2;}
         }
         if p.stopped{assert_eq!(ev.process,1);assert!(matches!(&ev.kind,EventKind::Trapped(s) if s=="insufficient process compute"));trap=true;break;}
-        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){if (mode=="experience_arbitrary"&&pc0==469|| (mode=="experience_arbitrary_compact"||mode=="experience_arbitrary_gate"||mode.starts_with("experience_arbitrary_recovery")||mode.starts_with("experience_arbitrary_density")||mode.starts_with("experience_arbitrary_span")||mode.starts_with("experience_arbitrary_budget"))&&pc0==441||mode=="experience_arbitrary_lazy"&&pc0==397||mode=="experience_arbitrary_direct"&&pc0==397){assert_eq!(w.cell(16),Some(0),"holdout must query f(0)");}probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
+        if ev.process==1&&matches!(p0[pc0],Op::TransferCompute{..}){if mode=="experience_arbitrary"&&pc0==469|| (mode=="experience_arbitrary_compact"||mode=="experience_arbitrary_gate"||mode.starts_with("experience_arbitrary_recovery")||mode.starts_with("experience_arbitrary_density")||mode.starts_with("experience_arbitrary_span")||mode.starts_with("experience_arbitrary_budget"))&&pc0==441||mode=="experience_arbitrary_lazy"&&pc0==397||mode=="experience_arbitrary_direct"&&pc0==397{assert_eq!(w.cell(16),Some(0),"holdout must query f(0)");}probes+=1;assert_eq!(pc-p.credits,price as u64+1);assert_eq!(q.credits-bc,price as u64);}
         if ev.process==2&&matches!(q.code.nodes[bc0],Op::TransferCompute{..}){sales+=1;assert_eq!(bc-q.credits,reward as u64+1);assert_eq!(p.credits-pc,reward as u64);}
         if ev.process==2&&matches!(&ev.kind,EventKind::CellWritten{key:11,value:0})&&w.cell(10)==Some(2){rejected+=1;}
         if (mode=="cheap_cool"||mode.starts_with("experience"))&&ev.process==1{
