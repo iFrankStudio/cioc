@@ -7,3 +7,7 @@ Promoted source `7638787445ecd98f874b9f2d0f58055d74f090c7`: 167 observed Actions
 - CL-1 Study123 [47647269199](https://github.com/iFrankStudio/cioc/actions/runs/47647269199): native corpus generation completed; independent audit rejected with `ValueError: child transfer mismatch` at analyze_study123.py:173. Baseline replay on exact pre-format ed9e1599045a286e6c11e1848db967d753d52c42 has been registered, no relaxation of audit or genome selection. Cause unresolved until baseline evidence is inspected.
 
 Hold new native CL-1B studies pending post-promotion disposition. B3/B4 NOT MET.
+
+## Follow-up disposition
+
+C14 exact archived rejection compatibility [47649478736](https://github.com/iFrankStudio/cioc/actions/runs/47649478736) and focused replay [47649478683](https://github.com/iFrankStudio/cioc/actions/runs/47649478683) passed. Study123 [47649478654](https://github.com/iFrankStudio/cioc/actions/runs/47649478654), exact pre-format source ed9e1599045a286e6c11e1848db967d753d52c42, independently reproduced the same child transfer mismatch, audit exit 1. The defect predates formatting; its scientific cause remains unresolved and the historical audit remains failed. No changes to CL-1 hypotheses, corpus, or acceptance. CL-0 long workspace job 47647271275 still running at this inspection; do not claim complete post-promotion pass. Proceed with frozen-log resource accounting only; new native policies still gated.
