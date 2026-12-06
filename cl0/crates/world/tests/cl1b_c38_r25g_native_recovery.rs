@@ -438,34 +438,46 @@ fn target(x: i64, a: i64, b: i64, reg: &str, i: usize) -> i64 {
 
 #[derive(Debug)]
 struct Row {
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     steps: u64,
     probes: u64,
     sales: u64,
     rejected: u64,
     correct: usize,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     peak: usize,
     producer: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     buyer: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     trap: bool,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     data_peak: usize,
     diagnostics: u64,
     rebuilds: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     bad: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     distinct: usize,
     query_service: u64,
     verify_service: u64,
     own_steps: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     skips: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     permits: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     blocks: u64,
     reused: u64,
     failed: u64,
+    #[allow(dead_code)] // Preserved in the historical trial Debug row.
     domain_bad: u64,
     arithmetic: u64,
     arithmetic_reject: u64,
     recovery_opportunities: u64,
     recovery_blocks: u64,
 }
+#[allow(clippy::too_many_arguments)] // Preserve the registered positional experiment matrix.
 fn trial(
     mode: &str,
     a: i64,
@@ -557,7 +569,7 @@ fn trial(
     let (mut service, mut query_service, mut verify_service, mut own_steps) =
         (0_u64, 0_u64, 0_u64, 0_u64);
     let mut request = 0_i64;
-    let (mut skips, mut permits, mut blocks) = (0_u64, 0_u64, 0_u64);
+    let (skips, mut permits, blocks) = (0_u64, 0_u64, 0_u64);
     let (mut reused, mut failed, mut domain_bad) = (0_u64, 0_u64, 0_u64);
     let (mut arithmetic, mut arithmetic_reject) = (0_u64, 0_u64);
     let (mut recovery_opportunities, mut recovery_blocks) = (0_u64, 0_u64);
@@ -635,11 +647,11 @@ fn trial(
             break;
         }
         if ev.process == 1 && matches!(p0[pc0], Op::TransferCompute { .. }) {
-            if (mode == "experience_arbitrary" && pc0 == 469
+            if mode == "experience_arbitrary" && pc0 == 469
                 || (mode == "experience_arbitrary_compact"
                     || mode == "experience_arbitrary_gate"
                     || mode.starts_with("experience_arbitrary_recovery"))
-                    && pc0 == 441)
+                    && pc0 == 441
             {
                 assert_eq!(w.cell(16), Some(0), "holdout must query f(0)");
             }

@@ -122,6 +122,7 @@ fn drain(w: &mut World) -> usize {
 }
 #[derive(Debug)]
 struct ResultTrace {
+    #[allow(dead_code)] // Retained in the historical B32_NATIVE Debug evidence.
     arm: Arm,
     packets: Vec<u64>,
     service_writes: usize,
@@ -132,6 +133,7 @@ struct ResultTrace {
     service_edge: usize,
     edge_edits: usize,
     suppressed: usize,
+    #[allow(dead_code)] // Retained in the historical B32_NATIVE Debug evidence.
     steps_by_packet: Vec<usize>,
 }
 fn trial(arm: Arm, packets: &[u64]) -> ResultTrace {
@@ -168,8 +170,7 @@ fn trial(arm: Arm, packets: &[u64]) -> ResultTrace {
         steps_by_packet.push(steps);
         charged += steps;
     }
-    let edge = match &w.process(1).unwrap().code.nodes[if arm == Arm::StaticThree { 4 } else { 4 }]
-    {
+    let edge = match &w.process(1).unwrap().code.nodes[4] {
         Op::Write { next, .. } => *next,
         _ => panic!("B32 service instruction must remain Write"),
     };

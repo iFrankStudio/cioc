@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 13: B56 capacity/closure and paid encoder source audits.
+# Round 14: targeted lint cleanup and C14 fail-closed provenance diagnostics.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

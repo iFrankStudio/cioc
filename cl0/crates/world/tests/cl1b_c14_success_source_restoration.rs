@@ -223,7 +223,11 @@ fn trial(
                 step < paid && feedback == 1,
                 "paid sample cannot predate feedback"
             );
-            assert!(last_pc173.unwrap() < last_pc52.unwrap() && last_pc52.unwrap() < step);
+            assert!(
+                matches!((last_pc173, last_pc52), (Some(source), Some(write)) if source < write && write < step),
+                "C14 unattested success record: case={name} arm={arm} mode={mode} paid={paid} service={step} pc173={last_pc173:?} pc52={last_pc52:?} cell41={:?}",
+                world.cell(41)
+            );
             let current = world.cell(41).unwrap();
             assert!(matches!(&e.kind,EventKind::CellWritten{key:44,value}
                 if *value==current));
