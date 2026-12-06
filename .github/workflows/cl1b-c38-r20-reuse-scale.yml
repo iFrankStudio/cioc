@@ -5,6 +5,12 @@ on:
     paths:
       - '.github/workflows/cl1b-c38-r20-reuse-scale.yml'
       - 'cl0/crates/world/tests/cl1b_c38_r20_native_reuse_scale.rs'
+      - 'cl0/crates/world/tests/c38_r20_reuse_scale/**'
+      - 'cl0/crates/world/tests/c38_frozen_shared/buyer_594c124af393.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/cheap_cool_pc_0000_0278_b4294eae.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/direct_pc_0000_0038_4ca66a02.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/memo_pc_0000_0086_bdb901ef.rs'
+      - 'cl0/crates/world/tests/c38_frozen_shared/table_repair_pc_0000_0098_52af7960.rs'
   workflow_dispatch:
 permissions:
   contents: read

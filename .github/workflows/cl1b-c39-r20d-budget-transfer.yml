@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/cl1b-c39-r20d-budget-transfer.yml'
       - 'cl0/crates/world/tests/cl1b_c39_r20d_native_budget_transfer.rs'
+      - 'cl0/crates/world/tests/c39_r20d_budget_transfer/**'
+      - 'cl0/crates/world/tests/c39_r20cd_shared/**'
+      - 'cl0/crates/world/tests/c39_r21jk_shared/actor_pc_0000_0449.rs'
   workflow_dispatch:
 permissions:
   contents: read
