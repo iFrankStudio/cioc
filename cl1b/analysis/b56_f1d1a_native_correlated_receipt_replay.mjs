@@ -1,6 +1,7 @@
 // B56-F1d1a: independent source-extracted entire native microcalibration
 // CIL reexecution. Direct preassembled sensors, NOT B3/B4 or self-invention.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -30,10 +31,10 @@ assert.equal(meta[4],manifestSha);
 assert.equal(meta[5],manifest.length);
 assert.deepEqual(meta.slice(6),[128,500,16,180,300]);
 if(process.env.GITHUB_SHA)assert.equal(meta[3],process.env.GITHUB_SHA,'exact original source SHA');
-if(!rust.includes('fn f1d1_source(every:bool)->Vec<Op>')||
-   !rust.includes('with_strict_capacity(16,180,300)')||
-   !rust.includes('proc.pc=70;')||
-   !rust.includes('let mut c=vec![Op::Halt;168];'))
+if(!hasRustFragment(rust, 'fn f1d1_source(every:bool)->Vec<Op>')||
+   !hasRustFragment(rust, 'with_strict_capacity(16,180,300)')||
+   !hasRustFragment(rust, 'proc.pc=70;')||
+   !hasRustFragment(rust, 'let mut c=vec![Op::Halt;168];'))
  throw Error('F1d1a native implementation resource/protocol drift');
 for(const s of [
  'Op::Const{dst:2,value:26,next:107}',
@@ -42,7 +43,7 @@ for(const s of [
  'Op::Branch{test:1,nonzero:121,zero:118}',
  'Op::Read{dst:3,address:2,next:120}',
 ]){
- if(!b53.includes(s)||!rust.includes('c['+({ 
+ if(!hasRustFragment(b53, s)||!hasRustFragment(rust, 'c['+({ 
  'Op::Const{dst:2,value:26,next:107}':106,
  'Op::Read{dst:1,address:2,next:108}':107,
  'Op::Branch{test:1,nonzero:121,zero:112}':111,
@@ -55,22 +56,22 @@ for(const s of [
  'code[136]=Op::Const{dst:2,value:28,next:137}',
  'code[144]=Op::Branch{test:3,nonzero:110,zero:145}',
  'code[147]=Op::Write{address:2,value:1,next:148}',
-])if(!f1c.includes(s))throw Error('F1c source-provenance invariant changed: '+s);
-const block=rust.split('fn f1d1_source(every:bool)->Vec<Op>{')[1]?.split('\nfn f1d1_cells(')[0];
+])if(!hasRustFragment(f1c, s))throw Error('F1c source-provenance invariant changed: '+s);
+const block=rust.split(/fn f1d1_source\(every:\s*bool\)\s*->\s*Vec<Op>\s*\{/)[1]?.split('\nfn f1d1_cells(')[0];
 if(!block)throw Error('F1d1a source graph block missing');
 const sourceOps=new Map();
-for(const match of block.matchAll(/c\[(\d+)\]=Op::([A-Z][A-Za-z]+)\{([^{}\n]*)\};/g)){
+for(const match of block.matchAll(/c\[(\d+)\]\s*=\s*Op::([A-Z][A-Za-z]+)\s*\{([^{}]*)\}\s*;/g)){
  const attrs=Object.fromEntries([...match[3].matchAll(/(\w+)\s*:\s*(-?\d+)/g)]
   .map(x=>[x[1],Number(x[2])]));
  const op={kind:match[2],...attrs};
  if(sourceOps.has(Number(match[1])))throw Error('duplicate CIL op '+match[1]);
  sourceOps.set(Number(match[1]),op);
 }
-if(!block.includes('c[2]=Op::Write{address:2,value:0,next:if every{106}else{136}};')||
-   !block.includes('c[148]=Op::Const{dst:2,value:20,next:106};')||
-   !block.includes('c[136]=Op::Const{dst:2,value:40,next:137};')||
-   !block.includes('c[120]=Op::Branch{test:3,nonzero:70,zero:99};')||
-   !block.includes('c[123]=Op::Write{address:2,value:3,next:70};')||
+if(!hasRustFragment(block, 'c[2]=Op::Write{address:2,value:0,next:if every{106}else{136}};')||
+   !hasRustFragment(block, 'c[148]=Op::Const{dst:2,value:20,next:106};')||
+   !hasRustFragment(block, 'c[136]=Op::Const{dst:2,value:40,next:137};')||
+   !hasRustFragment(block, 'c[120]=Op::Branch{test:3,nonzero:70,zero:99};')||
+   !hasRustFragment(block, 'c[123]=Op::Write{address:2,value:3,next:70};')||
    sourceOps.size<35)
  throw Error('F1d1a paid source extraction/aliasing/terminal drift '+sourceOps.size);
 function graph(every){

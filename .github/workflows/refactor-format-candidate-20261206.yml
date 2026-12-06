@@ -1,5 +1,5 @@
 name: CL-1B refactor closeout formatting candidate
-# Round 10: explicit B53/B54 protocol patterns; retain B51d-B55 replay coverage.
+# Round 11: B56 F0-F1d1a exact source contracts.
 on:
   push:
     branches: [cl1b-refactor-format-candidate-20261206]

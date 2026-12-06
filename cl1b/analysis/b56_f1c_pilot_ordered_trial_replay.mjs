@@ -1,6 +1,7 @@
 // B56-F1c-PILOT: independent Rust-source-parsed CIL VM for two paid-assembled
 // native monitor paths. Narrow fixed-order feasibility only, not full F1.
 import fs from 'node:fs';
+import {hasRustFragment} from './rust_source_fragment.mjs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
@@ -29,10 +30,11 @@ function slice(a,b){
   if(i<0||j<0)throw Error('Cannot source-parse Rust '+a+'/'+b);
   return rust.slice(i,j);
 }
-const maker=slice('fn build_two()->Vec<Op>','fn build_static(fourth:bool)');
-const staticMaker=slice('fn build_static(fourth:bool)','#[derive(Copy,Clone)]');
+const maker=slice('fn build_two()','fn build_static(');
+const staticMaker=rust.split('fn build_static(')[1]?.split(/#\[derive\(Copy,\s*Clone\)\]/)[0];
+if(!staticMaker)throw Error('B56 static founder section missing');
 function parse(s){
-  return [...s.matchAll(/code\[(\d+)\]=Op::([A-Za-z]+)\{([^}]+)\};/g)]
+  return [...s.matchAll(/code\[(\d+)\]\s*=\s*Op::([A-Za-z]+)\s*\{([^}]+)\}\s*;/g)]
     .map(m=>{
       const op={kind:m[2]};
       for(const x of m[3].matchAll(/(\w+)\s*:\s*(-?\d+)/g))op[x[1]]=Number(x[2]);
@@ -40,9 +42,9 @@ function parse(s){
     });
 }
 const actorLiteral=parse(maker),fixedLiteral=parse(staticMaker);
-if(!maker.includes('code.resize(162,Op::Halt)')||
-   !maker.includes('code[50]=Op::PatchNext{node:2,target:3,next:72}')||
-   !staticMaker.includes('code.resize(126,Op::Halt)')||
+if(!hasRustFragment(maker, 'code.resize(162,Op::Halt)')||
+   !hasRustFragment(maker, 'code[50]=Op::PatchNext{node:2,target:3,next:72}')||
+   !hasRustFragment(staticMaker, 'code.resize(126,Op::Halt)')||
    actorLiteral.length!==90 ||fixedLiteral.length!==18)
   throw Error('B56 F1c pilot source compiler grammar inventory changed');
 function actorGraph(){
@@ -67,7 +69,7 @@ function staticGraph(fourth){
   const exact=fourth?
     'if fourth{code[49]=Op::Const{dst:3,value:110,next:50};}':
     'else{code[49]=Op::Const{dst:3,value:120,next:50};}';
-  if(!staticMaker.includes(exact))throw Error('Source-authored static comparator drift');
+  if(!hasRustFragment(staticMaker, exact))throw Error('Source-authored static comparator drift');
   code[49]={kind:'Const',dst:3,value,next:50};
   return code;
 }
