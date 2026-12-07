@@ -1,0 +1,43 @@
+name: CL-1B R24N-E interleaved order holdout
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24ne-interleaved-order.yml'
+      - 'cl1b/analysis/r24ne_interleaved_order.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched interleaved holdout
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24ne"
+          python3 cl1b/analysis/r24ne_interleaved_order.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24ne/pilot.patch"
+      - name: Run sixteen matched lives on held-out demand order
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24ne/native.log"
+      - name: Audit conservation, correctness, and order
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24ne_interleaved_order.py audit "$RUNNER_TEMP/r24ne/native.log" | tee "$RUNNER_TEMP/r24ne/audit.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24ne-order-${{ github.sha }}
+          path: ${{ runner.temp }}/r24ne/
