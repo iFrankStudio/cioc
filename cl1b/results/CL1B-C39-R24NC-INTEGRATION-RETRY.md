@@ -1,0 +1,5 @@
+# R24N-C first integration retry
+
+Initial native run [47761093887](https://github.com/iFrankStudio/cioc/actions/runs/47761093887), job 146435474536, compiled and executed; arm 0 easy-first epochs 0–8 completed, including a genuine cap-refusal save at epoch 8 (1529 fresh markers, remaining 10,091,182). At next entry the observer asserted `crossed` for a preservation write of VALID=1. This was not a new slot publication. The partial run is not a completed matched experiment. Source b1564b78407e2eb958251e5c47e61a7bc9a1ad5e; raw failed run retained.
+
+Retry keeps the actor graph, budgets, evidence and native law identical. The host observer now attributes save publication only to the statically emitted save routine PC range; verifies that all 201 slot cells were written once by that routine after a native cap refusal, and separately admits preservation writes at the entry or restore path. No runtime treatment or outcome threshold changed. Full-denominator audit remains required. Focused routing run [47761093947](https://github.com/iFrankStudio/cioc/actions/runs/47761093947) succeeded after registering both component targets. No B3/B4 claim.
