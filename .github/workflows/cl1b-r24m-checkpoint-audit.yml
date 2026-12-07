@@ -1,0 +1,45 @@
+name: CL-1B R24M checkpoint dependency audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24m-checkpoint-audit.yml'
+      - 'cl1b/analysis/r24m_checkpoint_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize frozen pilot and dependency observer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24m-checkpoint"
+          python3 cl1b/analysis/r24m_checkpoint_audit.py instrument
+          test "$(git diff --name-only)" = 'cl0/crates/world/tests/c39_multislot/r24k.rs'
+          git diff --check
+          git diff > "$RUNNER_TEMP/r24m-checkpoint/observer.patch"
+      - name: Observe exact checkpoint states and suffix reads
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          export R24M_FRONTIER_LOG="$RUNNER_TEMP/r24m-checkpoint/frontier.txt"
+          export R24M_CHECKPOINT_LOG="$RUNNER_TEMP/r24m-checkpoint/checkpoints.txt"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24m-checkpoint/native.log"
+      - name: Audit exact replay and observed live dependencies
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24m_checkpoint_audit.py audit "$RUNNER_TEMP/r24m-checkpoint/native.log" "$RUNNER_TEMP/r24m-checkpoint/frontier.txt" "$RUNNER_TEMP/r24m-checkpoint/checkpoints.txt" | tee "$RUNNER_TEMP/r24m-checkpoint/audit.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24m-checkpoint-${{ github.sha }}
+          path: ${{ runner.temp }}/r24m-checkpoint/
