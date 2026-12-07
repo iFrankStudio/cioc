@@ -1,0 +1,49 @@
+name: CL-1B R24N-H bounded feedback revalidation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nh-feedback-revalidation.yml'
+      - 'cl1b/analysis/r24nh_feedback_revalidation.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [transient, persistent]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R24NH_FAULT: ${{ matrix.fault }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched revalidation pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nh"
+          python3 cl1b/analysis/r24nh_feedback_revalidation.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nh/pilot.patch"
+      - name: Run twenty-four matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nh/native.log"
+      - name: Audit revalidation and full denominator
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nh_feedback_revalidation.py audit "$RUNNER_TEMP/r24nh/native.log" "$R24NH_FAULT" | tee "$RUNNER_TEMP/r24nh/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nh-${{ matrix.fault }}-${{ github.sha }}
+          path: ${{ runner.temp }}/r24nh/
