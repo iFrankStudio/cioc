@@ -152,7 +152,7 @@ def audit(path, mode):
         frozen=json.loads(Path("cl1b/results/CL1B-C39-R24NH-INITIAL-RUN.json").read_text())["records"]["transient"]
         actual=[x for x in lines if x.startswith(("R24NH SALE ","R24NH CENSORED ","R24NH FULL ","R24NH LIFE "))]
         import re
-        assert sorted(re.sub(r" status=-?\d+","",x) for x in actual)==sorted(frozen),"observer-only retry changed transient outcome"
+        assert sorted(re.sub(r" status=-?\d+","",x.rstrip()) for x in actual)==sorted(frozen),"observer-only retry changed transient outcome"
     print(json.dumps({"status":"ACCOUNTING_PASS_NOT_SCIENTIFIC_ACCEPTANCE","summary":summary,"lives":lives,"full":full,"requests":rows,"censored":lost},indent=2))
 
 if __name__=="__main__":

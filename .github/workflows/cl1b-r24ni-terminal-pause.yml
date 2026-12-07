@@ -1,0 +1,49 @@
+name: CL-1B R24N-I bounded terminal pause
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24ni-terminal-pause.yml'
+      - 'cl1b/analysis/r24ni_terminal_pause.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [persistent, recovering]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R24NI_FAULT: ${{ matrix.fault }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched terminal-pause pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24ni"
+          python3 cl1b/analysis/r24ni_terminal_pause.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24ni/pilot.patch"
+      - name: Run twenty-eight matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24ni/native.log"
+      - name: Audit terminal pause and full denominator
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24ni_terminal_pause.py audit "$RUNNER_TEMP/r24ni/native.log" "$R24NI_FAULT" | tee "$RUNNER_TEMP/r24ni/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24ni-${{ matrix.fault }}-${{ github.sha }}
+          path: ${{ runner.temp }}/r24ni/
