@@ -82,3 +82,5 @@ cl1b_c19a_paid_live_source_calibration	.github/workflows/cl1b-c19a-paid-live-sou
 cl1b_c19b_paid_live_source_heldout	.github/workflows/cl1b-c19b-paid-live-source-native.yml
 cl1b_c20_paid_ticket_spend_native	.github/workflows/cl1b-c20-known-paid-ticket-native.yml
 cl1b_c21_paid_ticket_spend_new_heldout	.github/workflows/cl1b-c21-new-heldout-paid-ticket-native.yml
+cl1b_c39_r24n_continuation_component	.github/workflows/cl1b-r24n-continuation-component.yml
+cl1b_c39_r24nb_variable_continuation	.github/workflows/cl1b-r24nb-variable-continuation.yml
