@@ -51,6 +51,22 @@ PATCHES=[
   [
     "R24NF LIFE arm=",
     "R24NH LIFE arm="
+  ],
+  [
+    "assert!(*v==1||*v==4);if *v==1{",
+    "assert!(matches!((ev.pc,*v),(809,1)|(812,-1)|(1617,2)|(1653,3)|(1908,4)),\"unexpected native terminal pc={} status={} arm={arm} stream={stream} advance={advance} epoch={epoch}\",ev.pc,*v);if *v==1{"
+  ],
+  [
+    "else{assert_eq!(status,Some(4));refusals+=1;fallback+=cold[index];}",
+    "else{assert!(matches!(status,Some(-1|2|3|4)));refusals+=1;fallback+=cold[index];}"
+  ],
+  [
+    "R24NH SALE arm={arm}",
+    "R24NH SALE arm={arm} status={}"
+  ],
+  [
+    "w.cell(3002).unwrap(),cold[index],w.process(1).unwrap().credits);",
+    "status.unwrap(),w.cell(3002).unwrap(),cold[index],w.process(1).unwrap().credits);"
   ]
 ]
 HELPER_PATCHES=[
@@ -116,6 +132,8 @@ def audit(path, mode):
                 assert all(int(x[f])==0 for f in ("restored","mismatch","feedback_mismatch","replay_queries"))
             if int(x["restored"]): assert int(x["restored_ordinal"])>=1
             if int(x["saved"]) or int(x["feedback_mismatch"]): assert x["sold"]=="false"
+            assert int(x["status"]) in (-1,1,2,3,4)
+            assert (int(x["status"])==1)==(x["sold"]=="true")
             assert int(x["deferred"]) in (0,1)
             if int(x["deferred"]):
                 assert k[0]==5 and int(x["feedback_mismatch"])==1 and int(x["restored"])==0 and int(x["saved"])==0
@@ -130,6 +148,11 @@ def audit(path, mode):
             else: assert int(x["kept_depth"])==int(x["rejected_depth"])==0
         hard=[x for x in rr if x["target"]=="1"]
         summary.append({"key":k,"planned":22,"hard_planned":10,"hard_sales":sum(x["sold"]=="true" for x in hard),"sales":n("sales"),"kept":sum(int(x["kept"]) for x in rr),"deferred":sum(int(x["deferred"]) for x in rr),"feedback_mismatches":sum(int(x["feedback_mismatch"]) for x in rr),"noisy_responses":sum(int(x["noisy"]) for x in rr),"seller_net":n("seller_net"),"world_spent":n("world_spent"),"full_adjusted_world_saving":int(fm[k]["full_adjusted_world_saving"]),"stranded":n("stranded"),"unarrived":int(fm[k]["unserved"])})
+    if mode=="transient":
+        frozen=json.loads(Path("cl1b/results/CL1B-C39-R24NH-INITIAL-RUN.json").read_text())["records"]["transient"]
+        actual=[x for x in lines if x.startswith(("R24NH SALE ","R24NH CENSORED ","R24NH FULL ","R24NH LIFE "))]
+        import re
+        assert sorted(re.sub(r" status=-?\d+","",x) for x in actual)==sorted(frozen),"observer-only retry changed transient outcome"
     print(json.dumps({"status":"ACCOUNTING_PASS_NOT_SCIENTIFIC_ACCEPTANCE","summary":summary,"lives":lives,"full":full,"requests":rows,"censored":lost},indent=2))
 
 if __name__=="__main__":
