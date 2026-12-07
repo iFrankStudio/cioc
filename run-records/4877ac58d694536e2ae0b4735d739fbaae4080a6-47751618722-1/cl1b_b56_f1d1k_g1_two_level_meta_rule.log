@@ -1,0 +1,10 @@
+[1m[92m   Compiling[0m cl0-world v0.1.0 (/home/runner/work/cioc/cioc/cl0/crates/world)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+[1m[92m     Running[0m tests/cl1b_b56_f1d1k_g1_two_level_meta_rule.rs (target/debug/build/cl0-world/be4c446c7c873c8e/out/cl1b_b56_f1d1k_g1_two_level_meta_rule-be4c446c7c873c8e)
+
+running 1 test
+B56_F1D1K_G1_TWO_LEVEL_NATIVE {"B3":false,"B4":false,"allowed_data_keys":14,"cyberlife":false,"full_Hk_met":false,"new_meta_semantics_self_invented":false,"original_CIL_nodes":178,"shift_negative_transfer":true,"source_unchanged":true,"strict_native_PID1_worlds":160,"targeted_false_feedback_changes_future_rule_executions":true,"three_composed_rule_programs_in_one_PID":true,"truth_repeated_task_phase1_benefit":true,"two_meta_opcodes_dynamically_fetched":true,"unsolved_task_remains_wrong":true}
+test b56_f1d1k_g1_two_level_fetched_actor_paid_meta_rule_composition ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
