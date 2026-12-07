@@ -1,0 +1,43 @@
+name: CL-1B R24N-D continuation opportunity horizon
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nd-continuation-horizon.yml'
+      - 'cl1b/analysis/r24nd_continuation_horizon.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize prospective horizon pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nd"
+          python3 cl1b/analysis/r24nd_continuation_horizon.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nd/pilot.patch"
+      - name: Run sixteen matched lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nd/native.log"
+      - name: Audit all opportunity denominators
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nd_continuation_horizon.py audit "$RUNNER_TEMP/r24nd/native.log" | tee "$RUNNER_TEMP/r24nd/pilot.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nd-native-${{ github.sha }}
+          path: ${{ runner.temp }}/r24nd/
