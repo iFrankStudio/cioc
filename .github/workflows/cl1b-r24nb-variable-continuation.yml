@@ -1,0 +1,32 @@
+name: CL-1B R24N-B variable continuation component
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nb-variable-continuation.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nb_variable_continuation.rs'
+      - 'cl0/crates/world/tests/c39_multislot/r24n_continuation.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run bounded variable-evidence component
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nb"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nb_variable_continuation -- --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nb/native.log"
+          test "$(grep -c '^R24NB arm=' "$RUNNER_TEMP/r24nb/native.log")" = 33
+          test "$(grep -c '^R24NB INVALID ' "$RUNNER_TEMP/r24nb/native.log")" = 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nb-variable-${{ github.sha }}
+          path: ${{ runner.temp }}/r24nb/

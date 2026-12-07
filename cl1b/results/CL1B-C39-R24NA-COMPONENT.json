@@ -1,0 +1,16 @@
+{
+  "source": "a64bcd9905080840cf355d89ebfacb74d1619864",
+  "run": 47758091738,
+  "job": 146425935366,
+  "records": [
+    "R24NA arm=0 context=0 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229",
+    "R24NA arm=0 context=1 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229",
+    "R24NA arm=0 context=2 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229",
+    "R24NA arm=1 context=0 result=1 queries=3 restored=41 slot_cells=149 graph_nodes=1590 steps=1574 closing=18426",
+    "R24NA arm=1 context=1 result=3 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=1350 closing=18650",
+    "R24NA arm=1 context=2 result=4 queries=2 restored=0 slot_cells=149 graph_nodes=1590 steps=1392 closing=18608",
+    "R24NA arm=2 context=0 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229",
+    "R24NA arm=2 context=1 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229",
+    "R24NA arm=2 context=2 result=2 queries=0 restored=0 slot_cells=149 graph_nodes=1590 steps=771 closing=19229"
+  ]
+}
