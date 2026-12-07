@@ -1,0 +1,21 @@
+[1m[92m   Compiling[0m cl0-world v0.1.0 (/home/runner/work/cioc/cioc/cl0/crates/world)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+[1m[92m     Running[0m tests/cl1b_b24_online_request_edit.rs (target/debug/build/cl0-world/b7848e481d1d3d53/out/cl1b_b24_online_request_edit-b7848e481d1d3d53)
+
+running 1 test
+B24_NATIVE Trial { arm: Enabled, schedule: [5, 4, 4], service_writes: 2, policy_changes: [(4, 3), (3, 2)], attempted_patches: 2, suppressed: 0, pc: 3, literal: 2, final_pool: 4, final_local: 0, charged_attempts: 38 }
+B24_NATIVE Trial { arm: Disabled, schedule: [5, 4, 4], service_writes: 2, policy_changes: [], attempted_patches: 2, suppressed: 2, pc: 4, literal: 4, final_pool: 3, final_local: 0, charged_attempts: 39 }
+B24_NATIVE Trial { arm: StaticThree, schedule: [5, 4, 4], service_writes: 1, policy_changes: [], attempted_patches: 1, suppressed: 1, pc: 3, literal: 3, final_pool: 9, final_local: 0, charged_attempts: 33 }
+B24_NATIVE Trial { arm: Enabled, schedule: [5, 5, 5], service_writes: 2, policy_changes: [(4, 3), (3, 2)], attempted_patches: 2, suppressed: 0, pc: 3, literal: 2, final_pool: 6, final_local: 0, charged_attempts: 38 }
+B24_NATIVE Trial { arm: Disabled, schedule: [5, 5, 5], service_writes: 3, policy_changes: [], attempted_patches: 3, suppressed: 3, pc: 4, literal: 4, final_pool: 0, final_local: 0, charged_attempts: 44 }
+B24_NATIVE Trial { arm: StaticThree, schedule: [5, 5, 5], service_writes: 1, policy_changes: [], attempted_patches: 1, suppressed: 1, pc: 3, literal: 3, final_pool: 11, final_local: 0, charged_attempts: 33 }
+B24_NATIVE Trial { arm: Enabled, schedule: [4, 4, 4], service_writes: 2, policy_changes: [(4, 3), (3, 2)], attempted_patches: 2, suppressed: 0, pc: 3, literal: 2, final_pool: 3, final_local: 0, charged_attempts: 38 }
+B24_NATIVE Trial { arm: Disabled, schedule: [4, 4, 4], service_writes: 2, policy_changes: [], attempted_patches: 2, suppressed: 2, pc: 4, literal: 4, final_pool: 2, final_local: 0, charged_attempts: 39 }
+B24_NATIVE Trial { arm: StaticThree, schedule: [4, 4, 4], service_writes: 1, policy_changes: [], attempted_patches: 1, suppressed: 1, pc: 3, literal: 3, final_pool: 8, final_local: 0, charged_attempts: 33 }
+B24_NATIVE Trial { arm: Enabled, schedule: [3, 3, 3, 3], service_writes: 2, policy_changes: [(4, 3), (3, 2)], attempted_patches: 2, suppressed: 0, pc: 3, literal: 2, final_pool: 3, final_local: 0, charged_attempts: 38 }
+B24_NATIVE Trial { arm: Disabled, schedule: [3, 3, 3, 3], service_writes: 2, policy_changes: [], attempted_patches: 2, suppressed: 2, pc: 4, literal: 4, final_pool: 2, final_local: 0, charged_attempts: 39 }
+B24_NATIVE Trial { arm: StaticThree, schedule: [3, 3, 3, 3], service_writes: 1, policy_changes: [], attempted_patches: 1, suppressed: 1, pc: 3, literal: 3, final_pool: 8, final_local: 0, charged_attempts: 33 }
+test b24_native_runtime_derived_request_edit_can_help_then_deadlock_without_resource_observability ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
