@@ -1,0 +1,238 @@
+{
+  "source": "f9fbb6fd59765d4b080bfa02f36d9136f970ef35",
+  "run": 47855930356,
+  "job": 146756751682,
+  "analysis": "matched offline trajectory; not new native evidence",
+  "audit": [
+    {
+      "stream": 0,
+      "advance": 0,
+      "deferral_epoch": 6,
+      "successful_revalidation_epoch": 8,
+      "resumed_ordinal": 1529,
+      "first_hard_sale": [
+        null,
+        null
+      ],
+      "epoch13_opening_credits": [
+        2293725,
+        2167553
+      ],
+      "epoch13_world_cost": [
+        1870918,
+        1769394
+      ],
+      "epoch13_new_save": [
+        0,
+        1
+      ],
+      "later_protection": [
+        {
+          "epoch": 14,
+          "target": 1,
+          "old_depth": 3494,
+          "new_depth": 0
+        },
+        {
+          "epoch": 16,
+          "target": 1,
+          "old_depth": 3494,
+          "new_depth": 807
+        },
+        {
+          "epoch": 18,
+          "target": 1,
+          "old_depth": 3494,
+          "new_depth": 807
+        },
+        {
+          "epoch": 20,
+          "target": 1,
+          "old_depth": 3494,
+          "new_depth": 0
+        },
+        {
+          "epoch": 21,
+          "target": 1,
+          "old_depth": 3494,
+          "new_depth": 0
+        }
+      ],
+      "changed_sales": [
+        {
+          "epoch": 13,
+          "target": 3,
+          "discard": true,
+          "defer": false
+        },
+        {
+          "epoch": 19,
+          "target": 3,
+          "discard": true,
+          "defer": false
+        }
+      ],
+      "closing_credits": [
+        393420,
+        265731
+      ]
+    },
+    {
+      "stream": 1,
+      "advance": 0,
+      "deferral_epoch": 5,
+      "successful_revalidation_epoch": 7,
+      "resumed_ordinal": 1529,
+      "first_hard_sale": [
+        20,
+        null
+      ],
+      "epoch13_opening_credits": [
+        2294123,
+        2167951
+      ],
+      "epoch13_world_cost": [
+        1870918,
+        1769770
+      ],
+      "epoch13_new_save": [
+        0,
+        1
+      ],
+      "later_protection": [
+        {
+          "epoch": 14,
+          "target": 1,
+          "old_depth": 3495,
+          "new_depth": 0
+        },
+        {
+          "epoch": 16,
+          "target": 1,
+          "old_depth": 3495,
+          "new_depth": 807
+        },
+        {
+          "epoch": 18,
+          "target": 1,
+          "old_depth": 3495,
+          "new_depth": 807
+        },
+        {
+          "epoch": 20,
+          "target": 1,
+          "old_depth": 3495,
+          "new_depth": 0
+        },
+        {
+          "epoch": 21,
+          "target": 1,
+          "old_depth": 3495,
+          "new_depth": 0
+        }
+      ],
+      "changed_sales": [
+        {
+          "epoch": 13,
+          "target": 3,
+          "discard": true,
+          "defer": false
+        },
+        {
+          "epoch": 19,
+          "target": 3,
+          "discard": true,
+          "defer": false
+        },
+        {
+          "epoch": 20,
+          "target": 1,
+          "discard": true,
+          "defer": false
+        },
+        {
+          "epoch": 21,
+          "target": 1,
+          "discard": true,
+          "defer": false
+        }
+      ],
+      "closing_credits": [
+        12392523,
+        265753
+      ]
+    },
+    {
+      "stream": 1,
+      "advance": 2000000,
+      "deferral_epoch": 5,
+      "successful_revalidation_epoch": 7,
+      "resumed_ordinal": 1529,
+      "first_hard_sale": [
+        16,
+        14
+      ],
+      "epoch13_opening_credits": [
+        4294123,
+        4167951
+      ],
+      "epoch13_world_cost": [
+        1870917,
+        1870917
+      ],
+      "epoch13_new_save": [
+        0,
+        0
+      ],
+      "later_protection": [],
+      "changed_sales": [
+        {
+          "epoch": 14,
+          "target": 1,
+          "discard": false,
+          "defer": true
+        }
+      ],
+      "closing_credits": [
+        26388607,
+        34387096
+      ]
+    },
+    {
+      "stream": 1,
+      "advance": 5000000,
+      "deferral_epoch": 5,
+      "successful_revalidation_epoch": 7,
+      "resumed_ordinal": 1529,
+      "first_hard_sale": [
+        16,
+        14
+      ],
+      "epoch13_opening_credits": [
+        7294123,
+        7167951
+      ],
+      "epoch13_world_cost": [
+        1870917,
+        1870917
+      ],
+      "epoch13_new_save": [
+        0,
+        0
+      ],
+      "later_protection": [],
+      "changed_sales": [
+        {
+          "epoch": 14,
+          "target": 1,
+          "discard": false,
+          "defer": true
+        }
+      ],
+      "closing_credits": [
+        29388608,
+        37387096
+      ]
+    }
+  ]
+}
