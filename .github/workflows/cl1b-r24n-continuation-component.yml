@@ -1,0 +1,30 @@
+name: CL-1B R24N-A native continuation component
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24n-continuation-component.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24n_continuation_component.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run isolated component and negative controls
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24na"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24n_continuation_component -- --nocapture 2>&1 | tee "$RUNNER_TEMP/r24na/native.log"
+          test "$(grep -c '^R24NA arm=' "$RUNNER_TEMP/r24na/native.log")" = 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24na-component-${{ github.sha }}
+          path: ${{ runner.temp }}/r24na/
