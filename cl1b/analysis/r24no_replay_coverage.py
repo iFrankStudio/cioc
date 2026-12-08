@@ -19,7 +19,7 @@ def append_trace():
 
 def coverage(path,mode,pattern="stationary"):
     assert mode in ("persistent","recovering")
-    assert pattern in ("stationary","migrating")
+    assert pattern in ("stationary","migrating","reverting")
     base=l.prior.prior.prior.prior.prior.prior.previous.base
     rows=[]
     queries=defaultdict(list)
@@ -47,7 +47,9 @@ def coverage(path,mode,pattern="stationary"):
         for q in qq:
             assert len(tuple(map(int,q["input"].split(","))))==3
             assert int(q["observed"])-int(q["truth"])==int(q["noisy"]=="true")
-            fault_input="-9,1,-9" if pattern=="migrating" and int(x["epoch"])>=16 else "9,1,-6"
+            epoch=int(x["epoch"])
+            moved=(pattern=="migrating" and epoch>=16) or (pattern=="reverting" and 16<=epoch<24)
+            fault_input="-9,1,-9" if moved else "9,1,-6"
             expected_noise=x["fault_epoch"]=="true" and q["input"]==fault_input
             assert (q["noisy"]=="true")==expected_noise
     lives=defaultdict(list)
