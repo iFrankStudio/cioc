@@ -35,7 +35,8 @@ def instrument():
     p=d.HELPER
     p.write_text(d.change(p.read_text(),HELPER_PATCHES))
 
-def audit(path, mode):
+def audit(path, mode, recovery_epoch=16):
+    assert mode in ('persistent', 'recovering') and 0 <= recovery_epoch <= 46
     lines=Path(path).read_text().splitlines()
     parse=prior.prior.prior.prior.prior.prior.previous.base.fields
     key=prior.prior.prior.prior.prior.prior.previous.base.key
@@ -76,7 +77,7 @@ def audit(path, mode):
             if int(x["deferred"]):
                 assert k[0] in (5,6,7,8) and int(x["feedback_mismatch"])==1 and int(x["restored"])==0 and int(x["saved"])==0
             if int(x["feedback_mismatch"]): assert int(x["restored"])==0
-            designated=x["target"]=="1" and int(x["epoch"])>=(6 if k[1]==0 else 5) and (mode=="persistent" or int(x["epoch"])<16)
+            designated=x["target"]=="1" and int(x["epoch"])>=(6 if k[1]==0 else 5) and (mode=="persistent" or int(x["epoch"])<recovery_epoch)
             assert x["fault_epoch"]==str(designated).lower()
             assert int(x["noisy"]) in (0,1)
             if int(x["noisy"]): assert designated and x["target"]=="1"
@@ -107,8 +108,11 @@ def audit(path, mode):
                     latched=True
                 if int(x["saved"]):
                     latched=False
-        summary.append({"key":k,"planned":46,"hard_planned":18,"first_hard_sale":next((int(x["epoch"]) for x in hard if x["sold"]=="true"),None),"suffix_hard_sales":sum(x["sold"]=="true" and int(x["epoch"])>=22 for x in hard),"suffix_hard_attempted":sum(int(x["epoch"])>=22 for x in hard),"suffix_hard_censored":sum(int(x["epoch"])>=22 and streams[k[1]][int(x["epoch"])]==1 for x in cc),"hard_sales":sum(x["sold"]=="true" for x in hard),"sales":n("sales"),"kept":sum(int(x["kept"]) for x in rr),"terminal_conflicts":sum(int(x["terminal_conflict"]) for x in rr),"paused":sum(int(x["paused"]) for x in rr),"terminal_marked":sum(int(x["terminal_marked"]) for x in rr),"deferred":sum(int(x["deferred"]) for x in rr),"feedback_mismatches":sum(int(x["feedback_mismatch"]) for x in rr),"noisy_responses":sum(int(x["noisy"]) for x in rr),"seller_net":n("seller_net"),"world_spent":n("world_spent"),"full_adjusted_world_saving":int(fm[k]["full_adjusted_world_saving"]),"stranded":n("stranded"),"unarrived":int(fm[k]["unserved"])})
-    print(json.dumps({"status":"ACCOUNTING_PASS_NOT_SCIENTIFIC_ACCEPTANCE","summary":summary,"lives":lives,"full":full,"requests":rows,"censored":lost},indent=2))
+        clean_epochs=[i for i,t in enumerate(streams[k[1]]) if t==1 and mode=="recovering" and i>=recovery_epoch]
+        clean_rows=[x for x in hard if int(x["epoch"]) in clean_epochs]
+        first_clean_sale=next((int(x["epoch"]) for x in clean_rows if x["sold"]=="true"),None)
+        summary.append({"key":k,"post_recovery_hard_planned":len(clean_epochs),"post_recovery_hard_completed":len(clean_rows),"post_recovery_hard_sales":sum(x["sold"]=="true" for x in clean_rows),"first_clean_sale_epoch":first_clean_sale,"clean_opportunities_to_sale":None if first_clean_sale is None else clean_epochs.index(first_clean_sale)+1,"clean_search_markers":sum(int(x["markers"]) for x in clean_rows),"planned":46,"hard_planned":18,"first_hard_sale":next((int(x["epoch"]) for x in hard if x["sold"]=="true"),None),"suffix_hard_sales":sum(x["sold"]=="true" and int(x["epoch"])>=22 for x in hard),"suffix_hard_attempted":sum(int(x["epoch"])>=22 for x in hard),"suffix_hard_censored":sum(int(x["epoch"])>=22 and streams[k[1]][int(x["epoch"])]==1 for x in cc),"hard_sales":sum(x["sold"]=="true" for x in hard),"sales":n("sales"),"kept":sum(int(x["kept"]) for x in rr),"terminal_conflicts":sum(int(x["terminal_conflict"]) for x in rr),"paused":sum(int(x["paused"]) for x in rr),"terminal_marked":sum(int(x["terminal_marked"]) for x in rr),"deferred":sum(int(x["deferred"]) for x in rr),"feedback_mismatches":sum(int(x["feedback_mismatch"]) for x in rr),"noisy_responses":sum(int(x["noisy"]) for x in rr),"seller_net":n("seller_net"),"world_spent":n("world_spent"),"full_adjusted_world_saving":int(fm[k]["full_adjusted_world_saving"]),"stranded":n("stranded"),"unarrived":int(fm[k]["unserved"])})
+    print(json.dumps({"status":"ACCOUNTING_PASS_NOT_SCIENTIFIC_ACCEPTANCE","mode":mode,"recovery_epoch":recovery_epoch if mode=="recovering" else None,"summary":summary,"lives":lives,"full":full,"requests":rows,"censored":lost},indent=2))
 
 
 
