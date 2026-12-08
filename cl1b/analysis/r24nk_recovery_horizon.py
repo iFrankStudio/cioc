@@ -1,0 +1,86 @@
+"""R24N-K: extend the identical prefix with recurring paid clean opportunities."""
+import json
+import sys
+from pathlib import Path
+import r24nj_terminal_history as j
+from r24nj_terminal_history import prior
+
+SUFFIX=[0,0,1]*8
+OLD=" let streams=[[0_usize,0,0,0,1,0,1,0,1,2,1,0,1,3,1,0,1,2,1,3,1,1],[1_usize,0,0,0,0,1,0,1,0,2,1,0,1,3,1,0,1,2,1,3,1,1]];"
+TAIL=","+",".join(map(str,SUFFIX))
+NEW=OLD.replace("],[",TAIL+"],[").replace("]];",TAIL+"]];")
+
+def instrument():
+    j.instrument()
+    d=prior.prior.prior.prior.prior.prior
+    p=d.previous.base.SOURCE
+    patches=[(OLD,NEW),("assert_eq!(customers,22);","assert_eq!(customers,46);")]
+    patches += [("R24NJ "+tag+" arm=","R24NK "+tag+" arm=") for tag in ("SALE","CENSORED","FULL","LIFE")]
+    p.write_text(d.change(p.read_text(),patches))
+
+def audit(path, mode):
+    lines=Path(path).read_text().splitlines()
+    parse=prior.prior.prior.prior.prior.prior.previous.base.fields
+    key=prior.prior.prior.prior.prior.prior.previous.base.key
+    lives=[parse(x) for x in lines if x.startswith("R24NK LIFE ")]
+    full=[parse(x) for x in lines if x.startswith("R24NK FULL ")]
+    rows=[parse(x) for x in lines if x.startswith("R24NK SALE ")]
+    lost=[parse(x) for x in lines if x.startswith("R24NK CENSORED ")]
+    expected={(a,s,p) for a in range(8) for s,p in [(0,0),(1,0),(1,2000000),(1,5000000)]}
+    assert len(lives)==len(full)==32 and {key(x) for x in lives}=={key(x) for x in full}==expected
+    fm={key(x):x for x in full}
+    streams=[[0,0,0,0,1,0,1,0,1,2,1,0,1,3,1,0,1,2,1,3,1,1],[1,0,0,0,0,1,0,1,0,2,1,0,1,3,1,0,1,2,1,3,1,1]]
+    streams=[s+SUFFIX for s in streams]
+    summary=[]
+    for life in lives:
+        k=key(life)
+        n=lambda f:int(life[f])
+        rr=sorted((x for x in rows if key(x)==k),key=lambda x:int(x["epoch"]))
+        cc=[x for x in lost if key(x)==k]
+        assert len(rr)+len(cc)==n("attempted")
+        assert len(cc)==n("stranded")
+        assert sorted(int(x["epoch"]) for x in rr+cc)==list(range(n("attempted")))
+        assert n("attempted")+int(fm[k]["unserved"])==46
+        assert n("sales")==n("correct_sales")==sum(x["sold"]=="true" for x in rr)
+        assert n("refusals")==sum(x["sold"]=="false" for x in rr)
+        assert n("sales")+n("refusals")+n("stranded")==n("attempted")
+        assert n("seller_steps")+n("buyer_steps")==n("world_spent")
+        for x in rr:
+            assert int(x["target"])==streams[k[1]][int(x["epoch"])]
+            assert prior.prior.prior.prior.prior.prior.previous.base.opt(x["budget"]) in (None,2000000)
+            assert all(int(x[f]) in (0,1) for f in ("saved","restored","kept"))
+            if k[0] in (0,2):
+                assert all(int(x[f])==0 for f in ("restored","mismatch","feedback_mismatch","replay_queries"))
+            if int(x["restored"]): assert int(x["restored_ordinal"])>=1
+            if int(x["saved"]) or int(x["feedback_mismatch"]): assert x["sold"]=="false"
+            assert int(x["status"]) in (-1,1,2,3,4)
+            assert (int(x["status"])==1)==(x["sold"]=="true")
+            assert int(x["deferred"]) in (0,1)
+            if int(x["deferred"]):
+                assert k[0] in (5,6,7) and int(x["feedback_mismatch"])==1 and int(x["restored"])==0 and int(x["saved"])==0
+            if int(x["feedback_mismatch"]): assert int(x["restored"])==0
+            designated=x["target"]=="1" and int(x["epoch"])>=(6 if k[1]==0 else 5) and (mode=="persistent" or int(x["epoch"])<16)
+            assert x["fault_epoch"]==str(designated).lower()
+            assert int(x["noisy"]) in (0,1)
+            if int(x["noisy"]): assert designated and x["target"]=="1"
+            assert int(x["paused"]) in (0,1) and int(x["terminal_marked"]) in (0,1)
+            if int(x["paused"]): assert k[0] in (6,7) and int(x["restored"])==1 and int(x["status"])==4 and int(x["saved"])==0 and int(x["markers"])==1
+            if int(x["terminal_marked"]): assert int(x["status"])==3 and int(x["restored"])==1
+            assert int(x["terminal_conflict"]) in (0,1)
+            if int(x["terminal_conflict"]):
+                assert int(x["feedback_mismatch"])==1 and int(x["restored"])==0
+                if k[0]==7: assert int(x["deferred"])==0
+            if int(x["kept"]):
+                assert k[0] in (4,5,6,7) and x["sold"]=="false" and int(x["saved"])==0
+                assert int(x["kept_depth"])>int(x["rejected_depth"])
+            else: assert int(x["kept_depth"])==int(x["rejected_depth"])==0
+        hard=[x for x in rr if x["target"]=="1"]
+        summary.append({"key":k,"planned":46,"hard_planned":18,"first_hard_sale":next((int(x["epoch"]) for x in hard if x["sold"]=="true"),None),"suffix_hard_sales":sum(x["sold"]=="true" and int(x["epoch"])>=22 for x in hard),"suffix_hard_attempted":sum(int(x["epoch"])>=22 for x in hard),"suffix_hard_censored":sum(int(x["epoch"])>=22 and streams[k[1]][int(x["epoch"])]==1 for x in cc),"hard_sales":sum(x["sold"]=="true" for x in hard),"sales":n("sales"),"kept":sum(int(x["kept"]) for x in rr),"terminal_conflicts":sum(int(x["terminal_conflict"]) for x in rr),"paused":sum(int(x["paused"]) for x in rr),"terminal_marked":sum(int(x["terminal_marked"]) for x in rr),"deferred":sum(int(x["deferred"]) for x in rr),"feedback_mismatches":sum(int(x["feedback_mismatch"]) for x in rr),"noisy_responses":sum(int(x["noisy"]) for x in rr),"seller_net":n("seller_net"),"world_spent":n("world_spent"),"full_adjusted_world_saving":int(fm[k]["full_adjusted_world_saving"]),"stranded":n("stranded"),"unarrived":int(fm[k]["unserved"])})
+    print(json.dumps({"status":"ACCOUNTING_PASS_NOT_SCIENTIFIC_ACCEPTANCE","summary":summary,"lives":lives,"full":full,"requests":rows,"censored":lost},indent=2))
+
+
+
+if __name__=="__main__":
+    if sys.argv[1:]==["instrument"]: instrument()
+    elif len(sys.argv)==4 and sys.argv[1]=="audit" and sys.argv[3] in ("persistent","recovering"): audit(sys.argv[2],sys.argv[3])
+    else: raise SystemExit("usage: instrument | audit LOG MODE")
