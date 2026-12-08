@@ -1,0 +1,52 @@
+name: CL-1B R24N-P migrating feedback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24np-migrating-feedback.yml'
+      - 'cl1b/analysis/r24np_migrating_feedback.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [persistent, recovering]
+        pattern: [stationary, migrating]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: ${{ matrix.fault }}
+      R24NP_PATTERN: ${{ matrix.pattern }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched migrating-feedback pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24np"
+          python3 cl1b/analysis/r24np_migrating_feedback.py instrument "$R24NP_PATTERN"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24np/pilot.patch"
+      - name: Run thirty-six matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24np/native.log"
+      - name: Audit extended recovery opportunity denominator
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24np_migrating_feedback.py audit "$RUNNER_TEMP/r24np/native.log" "$R24NJ_FAULT" "$R24NP_PATTERN" | tee "$RUNNER_TEMP/r24np/audit.json"
+          python3 cl1b/analysis/r24np_migrating_feedback.py coverage "$RUNNER_TEMP/r24np/native.log" "$R24NJ_FAULT" "$R24NP_PATTERN" | tee "$RUNNER_TEMP/r24np/coverage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24np-${{ matrix.fault }}-${{ matrix.pattern }}-${{ github.sha }}
+          path: ${{ runner.temp }}/r24np/
