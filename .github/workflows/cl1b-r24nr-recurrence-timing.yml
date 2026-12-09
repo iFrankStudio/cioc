@@ -1,0 +1,53 @@
+name: CL-1B R24N-R recurrence timing
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nr-recurrence-timing.yml'
+      - 'cl1b/analysis/r24nr_recurrence_timing.py'
+      - 'cl1b/analysis/r24no_replay_coverage.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [recovering]
+        pattern: [migrating, return21, return24, return27]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: ${{ matrix.fault }}
+      R24NR_CASE: ${{ matrix.pattern }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched recurrence-timing pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nr"
+          python3 cl1b/analysis/r24nr_recurrence_timing.py instrument "$R24NR_CASE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nr/pilot.patch"
+      - name: Run thirty-six matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nr/native.log"
+      - name: Audit extended recovery opportunity denominator
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nr_recurrence_timing.py audit "$RUNNER_TEMP/r24nr/native.log" "$R24NJ_FAULT" "$R24NR_CASE" | tee "$RUNNER_TEMP/r24nr/audit.json"
+          python3 cl1b/analysis/r24nr_recurrence_timing.py coverage "$RUNNER_TEMP/r24nr/native.log" "$R24NJ_FAULT" "$R24NR_CASE" | tee "$RUNNER_TEMP/r24nr/coverage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nr-${{ matrix.fault }}-${{ matrix.pattern }}-${{ github.sha }}
+          path: ${{ runner.temp }}/r24nr/

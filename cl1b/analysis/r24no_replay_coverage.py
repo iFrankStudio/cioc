@@ -17,9 +17,10 @@ def append_trace():
     new='println!("R24NO QUERY arm={arm} stream={stream} advance={advance} epoch={epoch} target={index} seq={} replay={restoring} input={},{},{} truth={} observed={response} noisy={noise}",queries.len(),input[0],input[1],input[2],target(p,input));'+old
     p.write_text(d.change(p.read_text(),[(old,new)]))
 
-def coverage(path,mode,pattern="stationary"):
+def coverage(path,mode,pattern="stationary",revert_epoch=24):
     assert mode in ("persistent","recovering")
     assert pattern in ("stationary","migrating","reverting")
+    assert 16<revert_epoch<30
     base=l.prior.prior.prior.prior.prior.prior.previous.base
     rows=[]
     queries=defaultdict(list)
@@ -48,7 +49,7 @@ def coverage(path,mode,pattern="stationary"):
             assert len(tuple(map(int,q["input"].split(","))))==3
             assert int(q["observed"])-int(q["truth"])==int(q["noisy"]=="true")
             epoch=int(x["epoch"])
-            moved=(pattern=="migrating" and epoch>=16) or (pattern=="reverting" and 16<=epoch<24)
+            moved=(pattern=="migrating" and epoch>=16) or (pattern=="reverting" and 16<=epoch<revert_epoch)
             fault_input="-9,1,-9" if moved else "9,1,-6"
             expected_noise=x["fault_epoch"]=="true" and q["input"]==fault_input
             assert (q["noisy"]=="true")==expected_noise
@@ -80,6 +81,7 @@ def coverage(path,mode,pattern="stationary"):
                        "terminal_events":sum(int(x["terminal_marked"]) for x in rr),
                        "pauses":sum(int(x["paused"]) for x in rr)})
     print(json.dumps({"status":"PASSIVE_COVERAGE_ACCOUNTING_ONLY","mode":mode,"pattern":pattern,
+        "revert_epoch":revert_epoch if pattern=="reverting" else None,
         "completed":len(rows),"censored":len(censored),
         "query_records":sum(map(len,queries.values())),"lives":report},indent=2))
 
