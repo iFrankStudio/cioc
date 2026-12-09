@@ -1,0 +1,72 @@
+name: CL-1B R24N-T terminal conflict factorial
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nt-factorial.yml'
+      - 'cl1b/analysis/r24nt_factorial.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [migrating, return21, return24, return27]
+        variant: [control, flipped, '00', '01', '10', '11']
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize paid factorial
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nt"
+          python3 cl1b/analysis/r24nt_factorial.py instrument "$CASE" "$VARIANT"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nt/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nt/native.log"
+      - name: Accounting and decision audit
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nt_factorial.py audit "$RUNNER_TEMP/r24nt/native.log" "$CASE" "$VARIANT" > "$RUNNER_TEMP/r24nt/audit.json"
+          python3 cl1b/analysis/r24nr_recurrence_timing.py coverage "$RUNNER_TEMP/r24nt/native.log" recovering "$CASE" > "$RUNNER_TEMP/r24nt/coverage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nt-${{ matrix.case }}-${{ matrix.variant }}
+          path: ${{ runner.temp }}/r24nt/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nt-*
+          path: paired
+      - name: Compare all factorial edges and endpoints
+        run: |
+          set -euo pipefail
+          mkdir reports
+          for case in migrating return21 return24 return27; do
+            python3 cl1b/analysis/r24nt_factorial.py compare paired "$case" > "reports/$case.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nt-paired-reports
+          path: reports/
