@@ -1,0 +1,74 @@
+name: CL-1B R24N-S terminal deferral ablation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24ns-terminal-deferral.yml'
+      - 'cl1b/analysis/r24ns_terminal_deferral.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [migrating, return21, return24, return27]
+        variant: [control, flipped]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize isolated intervention
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24ns"
+          python3 cl1b/analysis/r24ns_terminal_deferral.py instrument "$CASE" "$VARIANT"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24ns/pilot.patch"
+      - name: Run matched native lives
+        working-directory: cl0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24ns/native.log"
+      - name: Audit gates and trace coverage
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24ns_terminal_deferral.py audit "$RUNNER_TEMP/r24ns/native.log" "$CASE" "$VARIANT" > "$RUNNER_TEMP/r24ns/audit.json"
+          python3 cl1b/analysis/r24nr_recurrence_timing.py coverage "$RUNNER_TEMP/r24ns/native.log" recovering "$CASE" > "$RUNNER_TEMP/r24ns/coverage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24ns-${{ matrix.case }}-${{ matrix.variant }}
+          path: ${{ runner.temp }}/r24ns/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24ns-*
+          path: paired
+      - name: Compare matched outcomes
+        run: |
+          set -euo pipefail
+          mkdir reports
+          for case in migrating return21 return24 return27; do
+            python3 cl1b/analysis/r24ns_terminal_deferral.py compare "paired/r24ns-$case-control/native.log" "paired/r24ns-$case-flipped/native.log" "$case" > "reports/$case.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24ns-paired-reports
+          path: reports/
