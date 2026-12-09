@@ -17,9 +17,15 @@ def instrument(case, variant):
     old="let history_branch=emit(code,Op::Branch{test:0,nonzero:discard,zero:retry_check});\n    let history_read=emit(code,if arm==7||arm==8{Op::Read{dst:0,address:3,next:history_branch}}else{Op::Const{dst:0,value:0,next:history_branch}});"
     new="""let affected=arm==6||arm==8;
     let terminal_path=if affected{
-        let action=emit(code,Op::Branch{test:0,nonzero:retry_check,zero:discard});
-        let first=emit(code,Op::Const{dst:0,value:FIRST,next:action});
-        let later=emit(code,Op::Const{dst:0,value:LATER,next:action});
+        // Equal-cost gate: test the existing retry counter before the
+        // first/later policy bit. When retry is already spent, all policies
+        // take the same paid path; the policy bit matters only at retry=0.
+        let policy_branch=emit(code,Op::Branch{test:1,nonzero:defer,zero:discard});
+        let retry_branch=emit(code,Op::Branch{test:0,nonzero:discard,zero:policy_branch});
+        let retry_read=emit(code,Op::Read{dst:0,address:3,next:retry_branch});
+        let retry_addr=emit(code,Op::Const{dst:3,value:RETRY,next:retry_read});
+        let first=emit(code,Op::Const{dst:1,value:FIRST,next:retry_addr});
+        let later=emit(code,Op::Const{dst:1,value:LATER,next:retry_addr});
         let mark=write_const(code,3105,1,first);
         let seen=emit(code,Op::Branch{test:0,nonzero:later,zero:mark});
         let read_seen=emit(code,Op::Read{dst:0,address:3,next:seen});
@@ -152,7 +158,9 @@ def compare(folder,case):
                     exposure=e;break
                 assert ar[k][e]==br[k][e] and aq.get((*k,e),[])==bq.get((*k,e),[]),(case,k,a,b,e,"prefix drift")
                 assert (z is None)==(y is None)
-                if z: assert all(z[f]==y[f] for f in ("seen","retry","publication","deferred"))
+                if z:
+                    assert z["permit"]==int(a[z["seen"]]) and y["permit"]==int(b[y["seen"]])
+                    assert all(z[f]==y[f] for f in ("seen","retry","publication","deferred"))
             def metrics(rr,ll,qq,dd):
                 hard=[e for e,x in sorted(rr[k].items()) if e>=30 and x["target"]=="1"]
                 assert len(hard)==12
