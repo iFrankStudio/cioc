@@ -84,3 +84,6 @@ cl1b_c20_paid_ticket_spend_native	.github/workflows/cl1b-c20-known-paid-ticket-n
 cl1b_c21_paid_ticket_spend_new_heldout	.github/workflows/cl1b-c21-new-heldout-paid-ticket-native.yml
 cl1b_c39_r24n_continuation_component	.github/workflows/cl1b-r24n-continuation-component.yml
 cl1b_c39_r24nb_variable_continuation	.github/workflows/cl1b-r24nb-variable-continuation.yml
+cl1b_c39_r24nu20b_packed_recipe	.github/workflows/cl1b-r24nu20b-paid-codec.yml
+cl1b_c39_r24nu21a_paid_ledger	.github/workflows/cl1b-r24nu21a-paid-ledger.yml
+cl1b_c39_r24nu21b_paid_allocation	.github/workflows/cl1b-r24nu21b-paid-allocation.yml
