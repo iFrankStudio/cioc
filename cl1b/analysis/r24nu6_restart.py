@@ -54,7 +54,7 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,post_conflict_fork=False,streams_override=None):
+def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset()):
     assert not post_conflict_fork or case=="clean27"
     assert streams_override is None or case=="clean27"
     assert case in u4.CASES and mode in MODES
@@ -64,7 +64,9 @@ def audit(path,case,mode,post_conflict_fork=False,streams_override=None):
     assert set(seen)==expected and seen
     # The existing refusal-only hypothesis is changed only for measured
     # restart exposures. All settlement and accounting checks remain.
-    allowed=frozenset(seen) if mode=="restart" else frozenset()
+    assert not (set(extra_restart_keys)&set(seen))
+    assert mode=="restart" or not extra_restart_keys
+    allowed=(frozenset(seen)|frozenset(extra_restart_keys)) if mode=="restart" else frozenset()
     with contextlib.redirect_stdout(io.StringIO()):
         if case=="baseline" or post_conflict_fork or streams_override is not None:
             t.audit(path,"return24","01",restart_keys=allowed,streams_override=streams_override)

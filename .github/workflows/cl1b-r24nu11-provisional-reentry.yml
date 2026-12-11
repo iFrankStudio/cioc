@@ -1,0 +1,82 @@
+name: CL-1B R24N-U11 provisional reentry
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu11-provisional-reentry.yml'
+      - 'cl1b/analysis/r24nu11_provisional_reentry.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [clean, corrupt]
+        mode: [sham, resume]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize provisional conflict successor
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu11"
+          python3 cl1b/analysis/r24nu11_provisional_reentry.py instrument "$CASE" "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu11/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu11/native.log"
+      - name: Audit provisional reentry
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu11_provisional_reentry.py audit "$RUNNER_TEMP/r24nu11/native.log" "$CASE" "$MODE" > "$RUNNER_TEMP/r24nu11/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu11-${{ matrix.case }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu11/
+  compare:
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [clean, corrupt]
+    runs-on: ubuntu-latest
+    env:
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu11-${{ matrix.case }}-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48767693626
+          name: r24nu10-${{ matrix.case }}-provisional
+          path: reference
+      - name: Match paid refusal and immediate resume
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu11_provisional_reentry.py compare "paired/r24nu11-$CASE-sham/native.log" "paired/r24nu11-$CASE-resume/native.log" reference/native.log "$CASE" > reports/reentry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu11-report-${{ matrix.case }}
+          path: reports/
