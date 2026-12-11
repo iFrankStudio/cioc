@@ -1,0 +1,46 @@
+name: CL-1B R24N-U19-R1 frozen coverage readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu19r1-readback.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c18dbc6a3ddfced80b3d07917c7e77acdaa91fc0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48810092366
+          name: r24nu19-native
+          path: observed
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48807394449
+          name: r24nu17-control
+          path: frozen
+      - name: Reproduce coverage report and print bounded summary
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu19_candidate_coverage.py audit observed/native.log frozen/native.log > reproduced.json
+          cmp reproduced.json observed/coverage.json
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          d=json.loads(Path("reproduced.json").read_text())
+          print("U19R1 SUMMARY",json.dumps({k:d[k] for k in ("status","life","begins","stages","universe","distinct_admitted","distinct_verified_rejections")},sort_keys=True))
+          print("U19R1 MISSING",json.dumps(dict(Counter(map(len,d["missing"]))),sort_keys=True))
+          print("U19R1 EXCLUDED",json.dumps(dict(Counter(x["reason"] for x in d["excluded"])),sort_keys=True))
+          print("U19R1 OTHER",len(d["other"]))
+          print("U19R1 MISSING_SAMPLE",json.dumps(d["missing"][:20]))
+          PY
