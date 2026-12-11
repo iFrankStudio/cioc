@@ -36,7 +36,8 @@ def audit(path,mode):
         assert q[0]["noisy"]=="true" and int(q[0]["observed"])==int(q[0]["truth"])+1
     print(json.dumps({"status":"VALID_EVIDENCE_CURRENT_NOISE_AUDIT","mode":mode,"matched_exposures":len(keys)}))
 
-def compare(control,provisional,old_control,old_provisional):
+def compare(control,provisional,old_control,old_provisional,probe="9,1,-6"):
+    assert probe in ("9,1,-6","9,1,-5")
     data={}
     for mode,new,old in (("control",control,old_control),("provisional",provisional,old_provisional)):
         a,b=t.load(new),t.load(old)
@@ -54,7 +55,7 @@ def compare(control,provisional,old_control,old_provisional):
                 assert x==y
             else:
                 p,q=x[first],y[first]
-                assert p["input"]==q["input"]=="9,1,-6"
+                assert p["input"]==q["input"]==probe
                 assert p["truth"]==q["truth"]==q["observed"]
                 assert int(p["observed"])==int(q["observed"])+1
                 assert p["noisy"]=="true" and q["noisy"]=="false"
