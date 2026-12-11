@@ -54,8 +54,9 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,post_conflict_fork=False):
+def audit(path,case,mode,post_conflict_fork=False,streams_override=None):
     assert not post_conflict_fork or case=="clean27"
+    assert streams_override is None or (case=="clean27" and not post_conflict_fork)
     assert case in u4.CASES and mode in MODES
     rows,lives,queries,other,decisions,markers=t.load(path)
     seen=exposures(path)
@@ -65,7 +66,8 @@ def audit(path,case,mode,post_conflict_fork=False):
     # restart exposures. All settlement and accounting checks remain.
     allowed=frozenset(seen) if mode=="restart" else frozenset()
     with contextlib.redirect_stdout(io.StringIO()):
-        if case=="baseline" or post_conflict_fork: t.audit(path,"return24","01",restart_keys=allowed)
+        if case=="baseline" or post_conflict_fork or streams_override is not None:
+            t.audit(path,"return24","01",restart_keys=allowed,streams_override=streams_override)
         else: u2.audit(path,case,"01",restart_keys=allowed)
     assert len(lives)==36
     for k,rr in rows.items():

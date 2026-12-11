@@ -1,0 +1,93 @@
+name: CL-1B R24N-U8 delayed demand
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu8-delayed-demand.yml'
+      - 'cl1b/analysis/r24nu8_delayed_demand.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  horizon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48738423213
+          pattern: r24nu6-*
+          path: original
+      - name: Reproduce frozen U6 horizon analysis
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu6_horizon_value.py original > reports/horizon.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu8-horizon
+          path: reports/
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [sham, restart]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize demand permutation
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu8"
+          python3 cl1b/analysis/r24nu8_delayed_demand.py instrument "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu8/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu8/native.log"
+      - name: Audit native accounting and demand order
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu8_delayed_demand.py audit "$RUNNER_TEMP/r24nu8/native.log" "$MODE" > "$RUNNER_TEMP/r24nu8/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu8-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu8/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu8-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48738423213
+          pattern: r24nu6-clean27-*
+          path: original
+      - name: Match pre-fork traces and quantify delayed returns
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu8_delayed_demand.py compare paired/r24nu8-sham/native.log paired/r24nu8-restart/native.log original/r24nu6-clean27-sham/native.log original/r24nu6-clean27-restart/native.log > reports/delayed.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu8-report
+          path: reports/

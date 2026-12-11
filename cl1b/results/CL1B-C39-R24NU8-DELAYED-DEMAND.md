@@ -1,0 +1,11 @@
+# R24N-U8 — matched future demand delay
+
+2026-12-11. U7 [48757167477](https://github.com/iFrankStudio/cioc/actions/runs/48757167477) remains unaccepted: sham native and audit succeeded, restart job was still running. U6 regression [48757167520](https://github.com/iFrankStudio/cioc/actions/runs/48757167520) passed. Independently pursue the opportunity-order axis identified in U6 horizon analysis, without assuming the U7 outcome.
+
+## Prospective causal question
+
+Does the delayed payoff of a successful restart depend on the cadence of demand even if the total number and kinds of customers are held fixed? U6 clean27 reached positive seller balance at offset12, positive world saving at offset15. Request sequence is not physical time. Subsequent opportunities, not simply elapsed requests, may determine return. Test a stronger future permutation independently of the U7 response fork.
+
+Start from U6 clean27 sham/restart. Keep epochs 0..27 inclusive unchanged. Permute the existing 36-request suffix: 24 target0 requests first (epochs28..51), then 12 target1 requests (epochs52..63). Total task multiset, endowments, fee law, horizon, fault schedule and actor policy unchanged. The change is applied to all arms; no host decision, additional funds or horizon information to the actor. It changes the timing of income and opportunities jointly; do not interpret the result as a pure wall-clock or pure memory-decay effect. Keep each actual accounting and correctness assertion; opt-in streams_override passes the existing permutation constraint and exact target audit. Any stranded life fails the current pilot acceptance rather than being dropped.
+
+72 lives / 4608 planned requests. Compare each policy against its frozen U6 clean27 trace through epoch27 inclusive (including exposure credit/decision/query records). Within new environment require U6 matched sham/restart causal gates. Measure first positive balance and world saving, final sales and cost differences over all eight matched exposures; retain heterogeneity and negative results. No prediction of positive payoff. The horizon analysis script from the previous commit is also run on original artifacts in a cheap separate offline job, no additional native lives. U7/U8 are separate forks, not a factorial cross or a learning test. No B3/B4 claim.
