@@ -1,0 +1,21 @@
+[1m[92m   Compiling[0m cl0-world v0.1.0 (/home/runner/work/cioc/cioc/cl0/crates/world)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+[1m[92m     Running[0m tests/cl1b_b35_multitrial_retention.rs (target/debug/build/cl0-world/09dcca75a11c2fcc/out/cl1b_b35_multitrial_retention-09dcca75a11c2fcc)
+
+running 1 test
+B35_NATIVE ResultTrace { arm: Adaptive, schedule: [4, 5, 5], native_trials: [(5, 4, false), (4, 4, true), (4, 0, false)], total_writes: 1, per_packet_writes: [1, 1, 1], per_packet_paid: [18, 5, 0], edits: 1, source_request: 4, charged_steps: 23, final_pc: 4, local: 0, pool: 5, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: ForcedFail, schedule: [4, 5, 5], native_trials: [], total_writes: 0, per_packet_writes: [0, 0, 0], per_packet_paid: [14, 0, 0], edits: 2, source_request: 3, charged_steps: 14, final_pc: 4, local: 0, pool: 14, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: StaticThree, schedule: [4, 5, 5], native_trials: [], total_writes: 3, per_packet_writes: [1, 2, 3], per_packet_paid: [17, 4, 4], edits: 0, source_request: 3, charged_steps: 25, final_pc: 1, local: 0, pool: 3, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: Adaptive, schedule: [4, 12, 12], native_trials: [(5, 4, false), (4, 4, true), (4, 7, true), (4, 10, true), (4, 1, false)], total_writes: 3, per_packet_writes: [1, 2, 3], per_packet_paid: [18, 9, 14], edits: 1, source_request: 4, charged_steps: 41, final_pc: 4, local: 0, pool: 1, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: ForcedFail, schedule: [4, 12, 12], native_trials: [], total_writes: 0, per_packet_writes: [0, 0, 0], per_packet_paid: [14, 0, 0], edits: 2, source_request: 3, charged_steps: 14, final_pc: 4, local: 0, pool: 28, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: StaticThree, schedule: [4, 12, 12], native_trials: [], total_writes: 7, per_packet_writes: [1, 4, 7], per_packet_paid: [17, 12, 12], edits: 0, source_request: 3, charged_steps: 41, final_pc: 1, local: 0, pool: 1, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: Adaptive, schedule: [5, 5, 5], native_trials: [(5, 5, true), (5, 4, false)], total_writes: 1, per_packet_writes: [1, 1, 1], per_packet_paid: [19, 0, 6], edits: 0, source_request: 5, charged_steps: 25, final_pc: 5, local: 0, pool: 4, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: ForcedFail, schedule: [5, 5, 5], native_trials: [], total_writes: 0, per_packet_writes: [0, 0, 0], per_packet_paid: [14, 0, 0], edits: 2, source_request: 3, charged_steps: 14, final_pc: 4, local: 0, pool: 15, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: StaticThree, schedule: [5, 5, 5], native_trials: [], total_writes: 4, per_packet_writes: [1, 2, 4], per_packet_paid: [17, 4, 8], edits: 0, source_request: 3, charged_steps: 29, final_pc: 1, local: 0, pool: 0, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: Adaptive, schedule: [6, 8, 12], native_trials: [(5, 6, true), (5, 3, false)], total_writes: 1, per_packet_writes: [1, 1, 1], per_packet_paid: [19, 6, 0], edits: 0, source_request: 5, charged_steps: 25, final_pc: 5, local: 0, pool: 15, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: ForcedFail, schedule: [6, 8, 12], native_trials: [], total_writes: 0, per_packet_writes: [0, 0, 0], per_packet_paid: [14, 0, 0], edits: 2, source_request: 3, charged_steps: 14, final_pc: 4, local: 0, pool: 26, stopped: false, traps: 0 }
+B35_NATIVE ResultTrace { arm: StaticThree, schedule: [6, 8, 12], native_trials: [], total_writes: 7, per_packet_writes: [2, 4, 7], per_packet_paid: [20, 8, 12], edits: 0, source_request: 3, charged_steps: 40, final_pc: 1, local: 0, pool: 0, stopped: false, traps: 0 }
+test b35_native_repeated_paid_candidate_trials_and_source_mutations_are_not_free_learning ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
