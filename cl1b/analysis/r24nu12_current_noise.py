@@ -36,7 +36,8 @@ def audit(path,mode):
         assert q[0]["noisy"]=="true" and int(q[0]["observed"])==int(q[0]["truth"])+1
     print(json.dumps({"status":"VALID_EVIDENCE_CURRENT_NOISE_AUDIT","mode":mode,"matched_exposures":len(keys)}))
 
-def compare(control,provisional,old_control,old_provisional,probe="9,1,-6"):
+def compare(control,provisional,old_control,old_provisional,probe="9,1,-6",sign=1):
+    assert sign in (-1,1)
     assert probe in ("9,1,-6","9,1,-5")
     data={}
     for mode,new,old in (("control",control,old_control),("provisional",provisional,old_provisional)):
@@ -57,7 +58,7 @@ def compare(control,provisional,old_control,old_provisional,probe="9,1,-6"):
                 p,q=x[first],y[first]
                 assert p["input"]==q["input"]==probe
                 assert p["truth"]==q["truth"]==q["observed"]
-                assert int(p["observed"])==int(q["observed"])+1
+                assert int(p["observed"])==int(q["observed"])+sign
                 assert p["noisy"]=="true" and q["noisy"]=="false"
                 assert all(p[f]==q[f] for f in p if f not in ("observed","noisy"))
         assert {k:v for k,v in u6.exposures(new).items() if k[-1]<30}=={k:v for k,v in u6.exposures(old).items() if k[-1]<30}
