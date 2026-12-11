@@ -54,8 +54,9 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset(),cutoff_override=None):
+def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset(),cutoff_override=None,epoch30_fault_input=None):
     assert not post_conflict_fork or case=="clean27"
+    assert epoch30_fault_input is None or (cutoff_override==31 and epoch30_fault_input=="9,1,-5")
     assert cutoff_override is None or (case=="clean27" and not post_conflict_fork and streams_override is None and cutoff_override==31)
     assert streams_override is None or case=="clean27"
     assert case in u4.CASES and mode in MODES
@@ -85,6 +86,8 @@ def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_re
             for v in q:
                 assert v["target"]==x["target"] and v["replay"] in ("true","false")
                 fault_input="-9,1,-9" if 16<=e<24 or (case=="move27" and e==27) else "9,1,-6"
+                if e==30 and epoch30_fault_input is not None:
+                    fault_input=epoch30_fault_input
                 noisy=x["fault_epoch"]=="true" and v["input"]==fault_input and not (case=="clean27" and e==27)
                 if post_conflict_fork and e==27:
                     noisy=x["fault_epoch"]=="true" and v["input"]=="9,1,-5"
