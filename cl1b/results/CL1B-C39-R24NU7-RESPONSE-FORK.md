@@ -1,0 +1,17 @@
+# R24N-U7 — matched post-restart response fork
+
+## U6 native acceptance and efficacy audit (2026-12-11)
+
+[Run 48738423213](https://github.com/iFrankStudio/cioc/actions/runs/48738423213) at 45ff94b47dc07c0e058e0feaf6df9bdfd9776fa0: six native jobs and three matched comparison jobs passed; L, T, U2 and focused regression runs passed. Independently parsed all six complete native logs: 216 lives, 13,824 completed requests, 24 affected pairs, one spent-retry exposure per affected life. No same-request sale at any exposure. Results below are identical in each of eight pairs per scenario (four resource/demand configurations times arms 6/8), not independent random replicates.
+
+| Case | Epoch | Sham/restart native job IDs | Additional query at exposure | New checkpoint | Extra immediate world cost | Lifetime delta sales | Lifetime delta world cost | Seller net delta |
+|---|---:|---|---|---:|---:|---:|---:|---:|
+| baseline | 27 | 149824433122 / 149824433313 | none | 0 | 1932496 | 0 | 1932496 | -1932496 |
+| clean27 | 27 | 149824433129 / 149824432703 | (9,1,-5), observed 1 | 1 | 2000902 | 1 | -314752 | 6314986 |
+| move27 | 33 | 149824433022 / 149824432983 | (9,1,-5), observed 1 | 1 | 2000902 | 1 | -314752 | 6314986 |
+
+Baseline restart ends at native status3, 3739 candidate markers, no further query; sham status4. Clean27/move27 restart ends status4, 1806 markers and a new publication; future correct sales increase by one. This accepts the narrow native re-entry and conditional future value, not unconditional restart or robust repair. Baseline corrupt prefix has one paid query; the other scenarios have two clean queries. Prefix length and corruption are confounded here. No general classifier follows; no oracle labels available to actor. U6 exposes a real cost/benefit problem.
+
+## U7 prospective falsifier
+
+Before designing a learned restart policy, test whether the beneficial U6 outcome is determined by the information at the restart decision. Keep U6 clean27 exactly until epoch27, then change only the response to input (9,1,-5) from truth to truth+1 when the existing fault window is active. This input was the first additional fresh query after the matched spent-retry decision. All arms receive the same response law; no actor-specific noise, new world opcode, actor access to noise labels, or new resource. The sham and restart are unchanged fixed policies. 72 lives, 4608 planned requests. Compare both policies to their frozen U6 clean27 traces and to each other. Require exact pre-epoch27 rows, queries, decisions; identical first affected exposure credits, decision and paid prefix across forks; first divergent query in each same-policy pair must be the designated input with only response/noise fields changed; require actual post-decision probe exposure in all eight restart pairs. Within fork retain U6 matched exposure and unaffected-life exactness. Keep all correctness, uniqueness, settlement and conservation gates. Compute net sign reversals without requiring a favorable or adverse sign. If no reversal, report that rather than redesigning the fork after seeing data. The new audit switch is opt-in only, with historical default unchanged. A reversal would falsify deterministic perfect restart selection from the existing decision evidence across these futures, not rule out expected-value learning under a stationary distribution. No B3/B4 claim; U7 native pending.

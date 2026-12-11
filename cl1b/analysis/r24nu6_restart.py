@@ -54,7 +54,8 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode):
+def audit(path,case,mode,post_conflict_fork=False):
+    assert not post_conflict_fork or case=="clean27"
     assert case in u4.CASES and mode in MODES
     rows,lives,queries,other,decisions,markers=t.load(path)
     seen=exposures(path)
@@ -64,7 +65,7 @@ def audit(path,case,mode):
     # restart exposures. All settlement and accounting checks remain.
     allowed=frozenset(seen) if mode=="restart" else frozenset()
     with contextlib.redirect_stdout(io.StringIO()):
-        if case=="baseline": t.audit(path,"return24","01",restart_keys=allowed)
+        if case=="baseline" or post_conflict_fork: t.audit(path,"return24","01",restart_keys=allowed)
         else: u2.audit(path,case,"01",restart_keys=allowed)
     assert len(lives)==36
     for k,rr in rows.items():
@@ -80,6 +81,8 @@ def audit(path,case,mode):
                 assert v["target"]==x["target"] and v["replay"] in ("true","false")
                 fault_input="-9,1,-9" if 16<=e<24 or (case=="move27" and e==27) else "9,1,-6"
                 noisy=x["fault_epoch"]=="true" and v["input"]==fault_input and not (case=="clean27" and e==27)
+                if post_conflict_fork and e==27:
+                    noisy=x["fault_epoch"]=="true" and v["input"]=="9,1,-5"
                 assert v["noisy"]==str(noisy).lower()
                 assert int(v["observed"])-int(v["truth"])==int(noisy)
             if kk in seen:
@@ -95,9 +98,9 @@ def audit(path,case,mode):
                       "additional_queries":sum(len(queries[k])-v["prefix"] for k,v in seen.items())}))
 
 def compare(sham,restart,reference,case):
-    old=t.load(reference)
     a=t.load(sham);b=t.load(restart)
-    assert a==old,"same-cost sham drifted from U4"
+    if reference is not None:
+        assert a==t.load(reference),"same-cost sham drifted from U4"
     ar,al,aq,ao,ad,am=a
     br,bl,bq,bo,bd,bm=b
     ax,bx=exposures(sham),exposures(restart)
