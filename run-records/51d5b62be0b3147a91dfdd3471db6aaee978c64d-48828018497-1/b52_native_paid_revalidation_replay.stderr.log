@@ -1,0 +1,13 @@
+file:///home/runner/work/cioc/cioc/cl1b/analysis/b52_native_paid_revalidation_replay.mjs:46
+  catch(e){throw Error('B52 unparseable evidence row '+index+': '+e);}
+                 ^
+
+Error: B52 unparseable evidence row 68437: SyntaxError: Unterminated string in JSON at position 131 (line 1 column 132)
+    at take (file:///home/runner/work/cioc/cioc/cl1b/analysis/b52_native_paid_revalidation_replay.mjs:46:18)
+    at match (file:///home/runner/work/cioc/cioc/cl1b/analysis/b52_native_paid_revalidation_replay.mjs:49:15)
+    at file:///home/runner/work/cioc/cioc/cl1b/analysis/b52_native_paid_revalidation_replay.mjs:116:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3
