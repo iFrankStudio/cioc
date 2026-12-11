@@ -157,7 +157,9 @@ def audit(path, reference):
     life=actual[1][treated]
     assert int(life["sales"])==int(life["correct_sales"])
     assert int(life["seller_steps"])+int(life["buyer_steps"])==int(life["world_spent"])
-    assert int(life["attempted"])+int(actual[3][treated]["unserved"])==64
+    full=[x for x in actual[3][treated] if "unserved" in x]
+    assert len(full)==1
+    assert int(life["attempted"])+int(full[0]["unserved"])==64
     records=[]
     for line in Path(path).read_text().splitlines():
         if line.startswith("U21C CAPTURE "):
