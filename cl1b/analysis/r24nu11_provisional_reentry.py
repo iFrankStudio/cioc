@@ -105,12 +105,12 @@ def exposures(path):
         out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,cutoff_override=None):
+def audit(path,case,mode,cutoff_override=None,epoch30_fault_input=None):
     assert case in u10.CASES and mode in MODES
     ex=exposures(path)
     u6.audit(path,"clean27","restart",post_conflict_fork=case=="corrupt",
              extra_restart_keys=frozenset(ex) if mode=="resume" else frozenset(),
-             cutoff_override=cutoff_override)
+             cutoff_override=cutoff_override,epoch30_fault_input=epoch30_fault_input)
     rows,lives,queries,other,decisions,markers=t.load(path)
     pub=u10.publications(path);orig=u6.exposures(path)
     assert pub.keys()=={(*k,e) for k,rr in rows.items() if k[0] in (6,8)
