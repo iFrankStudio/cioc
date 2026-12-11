@@ -58,7 +58,7 @@ def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_re
     assert epoch30_fault_sign in (-1,1) and (epoch30_fault_sign==1 or epoch30_fault_input=="9,1,-5")
     assert not post_conflict_fork or case=="clean27"
     assert epoch30_fault_input is None or (cutoff_override==31 and epoch30_fault_input=="9,1,-5")
-    assert cutoff_override is None or (case=="clean27" and not post_conflict_fork and streams_override is None and cutoff_override in (31,34))
+    assert cutoff_override is None or (case=="clean27" and streams_override is None and cutoff_override in (31,34) and (not post_conflict_fork or (cutoff_override==31 and epoch30_fault_input=="9,1,-5")))
     assert streams_override is None or case=="clean27"
     assert case in u4.CASES and mode in MODES
     rows,lives,queries,other,decisions,markers=t.load(path)
