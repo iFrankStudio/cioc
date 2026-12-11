@@ -1,0 +1,56 @@
+name: CL-1B R24N-U5 paid buffer fidelity
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu5-buffer-fidelity.yml'
+      - 'cl1b/analysis/r24nu5_buffer_fidelity.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [baseline, clean27, move27]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48728734802
+          name: r24nu4-${{ matrix.case }}-promote
+          path: reference
+      - name: Materialize passive observer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu5"
+          python3 cl1b/analysis/r24nu5_buffer_fidelity.py instrument "$CASE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu5/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu5/native.log"
+      - name: Audit buffer contents and unchanged U4 trace
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu5_buffer_fidelity.py audit "$RUNNER_TEMP/r24nu5/native.log" "$CASE" reference/native.log > "$RUNNER_TEMP/r24nu5/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu5-${{ matrix.case }}
+          path: ${{ runner.temp }}/r24nu5/
