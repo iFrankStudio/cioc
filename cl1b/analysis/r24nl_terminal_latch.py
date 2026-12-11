@@ -35,7 +35,7 @@ def instrument():
     p=d.HELPER
     p.write_text(d.change(p.read_text(),HELPER_PATCHES))
 
-def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False, factorial=False, streams_override=None):
+def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False, factorial=False, streams_override=None, restart_keys=frozenset()):
     assert isinstance(extra_cycles,int) and 0 <= extra_cycles <= 6
     horizon=46+3*extra_cycles
     assert mode in ('persistent', 'recovering') and 0 <= recovery_epoch <= horizon
@@ -77,7 +77,7 @@ def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False,
             if k[0] in (0,2):
                 assert all(int(x[f])==0 for f in ("restored","mismatch","feedback_mismatch","replay_queries"))
             if int(x["restored"]): assert int(x["restored_ordinal"])>=1
-            if int(x["saved"]) or int(x["feedback_mismatch"]): assert x["sold"]=="false"
+            if int(x["saved"]) or (int(x["feedback_mismatch"]) and (*k,int(x["epoch"])) not in restart_keys): assert x["sold"]=="false"
             assert int(x["status"]) in (-1,1,2,3,4)
             assert (int(x["status"])==1)==(x["sold"]=="true")
             assert int(x["deferred"]) in (0,1)

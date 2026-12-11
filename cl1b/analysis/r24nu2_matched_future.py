@@ -23,9 +23,9 @@ def instrument(future,variant):
     p=d.previous.base.SOURCE
     p.write_text(d.change(p.read_text(),[(OLD,NEW[future])]))
 
-def audit(path,future,variant):
+def audit(path,future,variant,restart_keys=frozenset()):
     assert future in FUTURES and variant in t.VARIANTS
-    t.audit(path,"return24",variant)
+    t.audit(path,"return24",variant,restart_keys=restart_keys)
     rows,lives,queries,other,decisions,markers=t.load(path)
     assert all(len(rows[k])==64 and int(v["stranded"])==0 for k,v in lives.items())
     actual=Counter()

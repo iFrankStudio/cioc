@@ -101,11 +101,12 @@ def load(path):
             markers[k]=int(x["writes"])
     return rows,lives,queries,other,decisions,markers
 
-def audit(path,case,variant):
+def audit(path,case,variant,restart_keys=frozenset()):
     if variant in ("control","flipped"):
+        assert not restart_keys
         s.audit(path,case,variant)
         return
-    s.r.l.audit(path,"recovering",s.r.p.CUTOFF,s.r.n.EXTRA,factorial=True)
+    s.r.l.audit(path,"recovering",s.r.p.CUTOFF,s.r.n.EXTRA,factorial=True,restart_keys=restart_keys)
     rows,lives,queries,other,decisions,markers=load(path)
     assert markers.keys()==lives.keys()
     expected=set()

@@ -1,0 +1,83 @@
+name: CL-1B R24N-U6 same-request restart pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu6-restart.yml'
+      - 'cl1b/analysis/r24nu6_restart.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [baseline, clean27, move27]
+        mode: [sham, restart]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize paid restart edge
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu6"
+          python3 cl1b/analysis/r24nu6_restart.py instrument "$CASE" "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu6/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu6/native.log"
+      - name: Audit native restart accounting
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu6_restart.py audit "$RUNNER_TEMP/r24nu6/native.log" "$CASE" "$MODE" > "$RUNNER_TEMP/r24nu6/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu6-${{ matrix.case }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu6/
+  compare:
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [baseline, clean27, move27]
+    runs-on: ubuntu-latest
+    env:
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu6-${{ matrix.case }}-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48728734802
+          name: r24nu4-${{ matrix.case }}-promote
+          path: reference
+      - name: Verify sham and matched exposure
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu6_restart.py compare "paired/r24nu6-$CASE-sham/native.log" "paired/r24nu6-$CASE-restart/native.log" reference/native.log "$CASE" > reports/restart.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu6-report-${{ matrix.case }}
+          path: reports/
