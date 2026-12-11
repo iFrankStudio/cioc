@@ -1,0 +1,65 @@
+name: CL-1B R24N-U3 restart state preflight
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu3-restart-state.yml'
+      - 'cl1b/analysis/r24nu3_restart_state.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: baseline
+            run: 48236307918
+            artifact: r24nt-return24-01
+          - case: clean27
+            run: 48709682296
+            artifact: r24nt-u2-clean27-01
+          - case: move27
+            run: 48709682296
+            artifact: r24nt-u2-move27-01
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: reference
+      - name: Materialize passive observer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu3"
+          python3 cl1b/analysis/r24nu3_restart_state.py instrument "$CASE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu3/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu3/native.log"
+      - name: Audit exact trace and restart-state differences
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu3_restart_state.py audit "$RUNNER_TEMP/r24nu3/native.log" "$CASE" reference/native.log > "$RUNNER_TEMP/r24nu3/audit.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu3-${{ matrix.case }}
+          path: ${{ runner.temp }}/r24nu3/
