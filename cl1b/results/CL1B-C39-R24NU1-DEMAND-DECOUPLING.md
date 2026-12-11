@@ -1,0 +1,13 @@
+# R24N-U1 — demand-order versus recurrence deconfounding pilot
+
+Prospective protocol. Native results pending. B3/B4 NOT MET.
+
+U0 found contradictory hard-sale effects under identical conflict-local observations; prior query count separated the original sample, but could be a progression proxy. U1 crosses two previously opposite later-permission schedules (return24, return27) with two new demand permutations. Historical baseline: repaired T run 48236307918. This is a targeted falsifier, not an unbiased generalization benchmark.
+
+For both streams, early swaps epochs 23↔24 and 26↔27; late swaps 24↔25 and 27↔28 (zero-based). Each swap exchanges a legitimate easy task and hard task. Same 64 requests, task multiset, genesis, credit/fee law, actor graph for each variant, initial advance, fault onset, migration at 16, recurrence at 24 or 27, and clean cutoff at 30. All epochs before 23 and after 28 remain identical. No synthetic feedback, count injection, extra host metadata, or learner. This changes when hard demand meets the fault, so causal opportunity may change; it is not assumed to be a pure count intervention.
+
+Run 2 recurrence schedules × 2 permutations × 6 fixed policies/controls × 36 lives = 864 new lives and 55,296 planned requests. Original control/flipped and seven unaffected arms remain matched within each profile. Reuse T's endpoint, prefix, effective-exposure and negative-control comparator; verify schedule, feedback truth/noise, paid marker and accounting. The existing L audit gains an optional demand override with multiset validation; its default remains unchanged. No world kernel or permanent CIL actor change.
+
+Compare 128 new factorial edges with 64 historical edges. Report exposure losses, hard-sale differences, paid world cost, freshness and correctness, count changes at matched recurrence/arm/stream/advance/edge, and mixed-sign collisions for local observations, count alone, local+count, and local+full query history. Counterfactual labels are evaluator-only. A count collision with opposite hard-sale effects falsifies sufficiency on this sample; absence of collision does not prove transfer. If exposure disappears or count does not change, report incomplete decoupling rather than claiming success. Full-history retention remains hypothetical and uncosted. Do not implement a count threshold or learner based on this pilot. Hold additional recurrence and demand profiles out of future policy design.
+
+Acceptance requires native execution and all accounting/paired gates, followed by interpretation of actual overlap and exposure. No autonomous learning claim.

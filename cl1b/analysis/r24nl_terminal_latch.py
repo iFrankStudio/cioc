@@ -35,7 +35,7 @@ def instrument():
     p=d.HELPER
     p.write_text(d.change(p.read_text(),HELPER_PATCHES))
 
-def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False, factorial=False):
+def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False, factorial=False, streams_override=None):
     assert isinstance(extra_cycles,int) and 0 <= extra_cycles <= 6
     horizon=46+3*extra_cycles
     assert mode in ('persistent', 'recovering') and 0 <= recovery_epoch <= horizon
@@ -51,6 +51,10 @@ def audit(path, mode, recovery_epoch=16, extra_cycles=0, flipped_deferral=False,
     fm={key(x):x for x in full}
     streams=[[0,0,0,0,1,0,1,0,1,2,1,0,1,3,1,0,1,2,1,3,1,1],[1,0,0,0,0,1,0,1,0,2,1,0,1,3,1,0,1,2,1,3,1,1]]
     streams=[s+SUFFIX+[0,0,1]*extra_cycles for s in streams]
+    if streams_override is not None:
+        assert len(streams_override)==len(streams)
+        assert all(sorted(a)==sorted(b) for a,b in zip(streams,streams_override))
+        streams=streams_override
     assert all(len(s)==horizon for s in streams)
     summary=[]
     for life in lives:

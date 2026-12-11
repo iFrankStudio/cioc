@@ -1,0 +1,78 @@
+name: CL-1B R24N-U1 demand recurrence decoupling
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu1-demand-decoupling.yml'
+      - 'cl1b/analysis/r24nu1_demand_decoupling.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [return24, return27]
+        profile: [early, late]
+        variant: [control, flipped, '00', '01', '10', '11']
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      PROFILE: ${{ matrix.profile }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize fixed-policy demand perturbation
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu1"
+          python3 cl1b/analysis/r24nu1_demand_decoupling.py instrument "$CASE" "$PROFILE" "$VARIANT"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu1/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu1/native.log"
+      - name: Accounting, schedule and decision audit
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu1_demand_decoupling.py audit "$RUNNER_TEMP/r24nu1/native.log" "$CASE" "$PROFILE" "$VARIANT" > "$RUNNER_TEMP/r24nu1/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nt-${{ matrix.profile }}-${{ matrix.case }}-${{ matrix.variant }}
+          path: ${{ runner.temp }}/r24nu1/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nt-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48236307918
+          pattern: r24nt-return2*
+          path: baseline
+      - name: Compare native edges and observation collisions
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu1_demand_decoupling.py compare paired baseline > reports/decoupling.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu1-paired-reports
+          path: reports/
