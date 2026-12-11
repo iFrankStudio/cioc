@@ -1,0 +1,29 @@
+name: CL-1B R24N-U21a paid candidate ledger
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu21a-paid-ledger.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nu21a_paid_ledger.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify native paid bounded ledger
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu21a_paid_ledger u21a_paid_ledger_append -- --exact --nocapture | tee "$RUNNER_TEMP/ledger.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu21a-ledger
+          path: ${{ runner.temp }}/ledger.log
