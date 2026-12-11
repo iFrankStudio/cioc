@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import r24nu17_correlated_agreement as u17
 import r24nu6_restart as u6
+import r24nu10_provisional as u10
 import r24nt_factorial as t
 
 # Generated graph is appended to the materialized helper, not the frozen source.
@@ -99,7 +100,7 @@ def instrument():
          """let reset_zero=if u21_treated{r24n_continuation::write_const(&mut code,4023,0,reset_zero)}else{reset_zero};
   let entry_zero=r24n_continuation::write_const(&mut code,r24n_continuation::ACTIVE,0,reset_zero);"""),
         ("  let u10_pcs:Vec<usize>",
-         """  if u21_treated{r24n_continuation::u21_hook(&mut code);assert!(code.len()<=4096);}
+         """  if u21_treated{r24n_continuation::u21_hook(&mut code);assert!(code.len()<=3165+700);}
   let u10_pcs:Vec<usize>"""),
         ("   let start=total;let mut crossed=false;",
          """   let mut u21_passes:Vec<(i64,i64)>=Vec::new();
@@ -150,15 +151,28 @@ def audit(path, reference):
         for e in actual[0][k]:
             for i in (2,4):
                 assert actual[i].get((*k,e))==frozen[i].get((*k,e)),(k,e,i)
+    for load in (u6.exposures,u10.publications):
+        a,b=load(path),load(reference)
+        assert {k:v for k,v in a.items() if k[:3]!=treated}=={k:v for k,v in b.items() if k[:3]!=treated}
+    life=actual[1][treated]
+    assert int(life["sales"])==int(life["correct_sales"])
+    assert int(life["seller_steps"])+int(life["buyer_steps"])==int(life["world_spent"])
+    assert int(life["attempted"])+int(actual[3][treated]["unserved"])==64
     records=[]
     for line in Path(path).read_text().splitlines():
         if line.startswith("U21C CAPTURE "):
             x=dict(kv.split("=",1) for kv in line.split()[2:])
+            for key in ("epoch","count","passes","distinct","peak_cells","peak_units","nodes"):
+                x[key]=int(x[key])
+            x["uncommitted"]=x["passes"]-x["count"] if x["ready"]=="true" else None
+            x["duplicate_passes"]=x["passes"]-x["distinct"]
             records.append(x)
     assert records,"no restart capture observed"
     assert any(int(x["count"])>0 and x["ready"]=="true" for x in records),"no committed capture"
+    assert len({x["epoch"] for x in records})==len(records)
     print(json.dumps({"status":"NATIVE_PASS_CAPTURE_PILOT_NOT_CLOSURE","records":records,
-                      "treated_life":treated,"untreated_lives":len(actual[1])-1},indent=2))
+                      "treated_life":treated,"untreated_lives":len(actual[1])-1,
+                      "life_delta":{f:int(life[f])-int(frozen[1][treated][f]) for f in ("world_spent","seller_net","correct_sales","stranded")}},indent=2))
 
 if __name__=="__main__":
     cmd,*args=sys.argv[1:]
