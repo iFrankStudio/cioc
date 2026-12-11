@@ -1,0 +1,88 @@
+name: CL-1B R24N-U10 provisional publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu10-provisional.yml'
+      - 'cl1b/analysis/r24nu10_provisional.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [clean, corrupt]
+        mode: [control, provisional]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize paid provisional provenance
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu10"
+          python3 cl1b/analysis/r24nu10_provisional.py instrument "$CASE" "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu10/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu10/native.log"
+      - name: Audit accounting and provenance publication
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu10_provisional.py audit "$RUNNER_TEMP/r24nu10/native.log" "$CASE" "$MODE" > "$RUNNER_TEMP/r24nu10/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu10-${{ matrix.case }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu10/
+  compare:
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: clean
+            run: 48738423213
+            artifact: r24nu6-clean27-restart
+          - case: corrupt
+            run: 48757167477
+            artifact: r24nu7-restart
+    runs-on: ubuntu-latest
+    env:
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu10-${{ matrix.case }}-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: reference
+      - name: Verify control overhead and provisional revalidation
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu10_provisional.py compare "paired/r24nu10-$CASE-control/native.log" "paired/r24nu10-$CASE-provisional/native.log" reference/native.log "$CASE" > reports/provisional.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu10-report-${{ matrix.case }}
+          path: reports/
