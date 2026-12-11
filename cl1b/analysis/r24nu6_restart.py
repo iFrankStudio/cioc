@@ -56,7 +56,7 @@ def exposures(path):
 
 def audit(path,case,mode,post_conflict_fork=False,streams_override=None):
     assert not post_conflict_fork or case=="clean27"
-    assert streams_override is None or (case=="clean27" and not post_conflict_fork)
+    assert streams_override is None or case=="clean27"
     assert case in u4.CASES and mode in MODES
     rows,lives,queries,other,decisions,markers=t.load(path)
     seen=exposures(path)
