@@ -1,0 +1,76 @@
+name: CL-1B R24N-U2 matched future
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu2-matched-future.yml'
+      - 'cl1b/analysis/r24nu2_matched_future.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        future: [clean27, move27]
+        variant: [control, flipped, '00', '01', '10', '11']
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      FUTURE: ${{ matrix.future }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize matched future
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu2"
+          python3 cl1b/analysis/r24nu2_matched_future.py instrument "$FUTURE" "$VARIANT"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu2/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu2/native.log"
+      - name: Audit accounting and future response
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu2_matched_future.py audit "$RUNNER_TEMP/r24nu2/native.log" "$FUTURE" "$VARIANT" > "$RUNNER_TEMP/r24nu2/audit.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nt-u2-${{ matrix.future }}-${{ matrix.variant }}
+          path: ${{ runner.temp }}/r24nu2/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nt-u2-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48236307918
+          pattern: r24nt-return24-*
+          path: baseline
+      - name: Verify matched prefixes and future-dependent effects
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu2_matched_future.py compare paired baseline > reports/matched-future.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu2-paired-reports
+          path: reports/
