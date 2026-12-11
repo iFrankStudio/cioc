@@ -18,10 +18,11 @@ def instrument(case):
     p=d.previous.base.SOURCE
     def snapshot(kind):
         cells=",".join(map(str,CELLS))
-        return ('if affected {let snapshot=['+cells+'].into_iter().map(|a|w.cell(a).map_or("_".to_string(),|v|v.to_string())).collect::<Vec<_>>().join(",");'
+        return ('if affected '+('&&!gate_seen ' if kind=="gate" else "")+'{' + ('gate_seen=true;' if kind=="gate" else "") + 'let snapshot=['+cells+'].into_iter().map(|a|w.cell(a).map_or("_".to_string(),|v|v.to_string())).collect::<Vec<_>>().join(",");'
                 'println!("R24NU3 STATE arm={arm} stream={stream} advance={advance} epoch={epoch} kind='+kind+
                 ' restored={restored_slot} mismatch={mismatch_slot} queries={} credits={} cells={snapshot}",queries.len(),w.process(1).unwrap().credits);}')
     p.write_text(d.change(p.read_text(),[
+        ("   let start=total;let mut crossed=false;", "   let mut gate_seen=false;let start=total;let mut crossed=false;"),
         ("if ev.pc==feedback_bad{assert!(restoring);","if ev.pc==feedback_bad{"+snapshot("conflict")+"assert!(restoring);"),
         ("if ev.pc==2242{restoring=false;}","if ev.pc==2242{"+snapshot("gate")+"restoring=false;}"),
     ]))
@@ -40,7 +41,10 @@ def audit(path,case,reference):
         x=base.fields(line);k=base.key(x);e=int(x["epoch"]);kind=x["kind"]
         assert k[0] in (6,8) and kind in ("gate","conflict")
         key=(*k,e,kind)
-        assert key not in states
+        # Historical U3 emitted every visit to PC2242; use the first only.
+        if key in states:
+            assert kind=="gate"
+            continue
         values=x["cells"].split(",")
         assert len(values)==len(CELLS)
         states[key]={"key":k,"epoch":e,"kind":kind,
