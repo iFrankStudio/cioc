@@ -1,0 +1,38 @@
+name: CL-1B R24N-U19-R2 rejection gap
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu19r2-rejection-gap.yml'
+      - 'cl1b/analysis/r24nu19r2_rejection_gap.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48810092366
+          name: r24nu19-native
+          path: observed
+      - name: Classify frozen native passes and subsequent evidence
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu19r2_rejection_gap.py observed/native.log observed/coverage.json > gap.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("gap.json").read_text())
+          print("U19R2 SUMMARY",json.dumps({k:v for k,v in d.items() if k!="rows"},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu19r2-gap
+          path: gap.json
