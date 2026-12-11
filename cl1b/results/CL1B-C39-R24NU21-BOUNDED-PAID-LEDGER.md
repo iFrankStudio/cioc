@@ -13,3 +13,7 @@ Use a strict micro-world with preallocated zero-valued entry cells and valid inp
 ## Subsequent gate (not implemented)
 
 Connect to native paid search only after U21a succeeds. Start a ledger generation before complete enumeration; append actual surviving candidates, never inject external survivors. Count/overflow, enumeration completeness and evidence version jointly determine whether closure can be claimed; overflow or incomplete scan means unknown, never a false unique solution. On evidence growth revalidate stored IDs using paid decoder and actual queries, compact or update versions only after completed evaluation; preserve unknown on budget interruption. Repeated candidates across passes are not additional survivors. Explicitly test changed evidence, overflow, resource interruption and incomplete coverage against original controls. Do not interpret this bounded ledger as B3/B4 or open-ended evolution.
+
+## U21a acceptance
+
+Run [48826334557](https://github.com/iFrankStudio/cioc/actions/runs/48826334557), job 150128439529 SUCCESS, source 9d873b2. All five cases passed: (count,sticky)=(0,0),(95,0),(96,0),(95,1),(96,1). Successful append 21 paid steps, full rejection 9; 24 code nodes, 196 preallocated cells unchanged, exact prefix/suffix preservation and inventory conservation. Isolated fixture only; production allocation, interrupted writes, enumeration and evidence revalidation remain unverified.
