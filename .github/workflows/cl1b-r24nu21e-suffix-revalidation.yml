@@ -1,0 +1,51 @@
+name: CL-1B R24N-U21e suffix revalidation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu21e-suffix-revalidation.yml'
+      - 'cl1b/analysis/r24nu21e_suffix_revalidation.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize native suffix revalidation pilot
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu21e"
+          python3 cl1b/analysis/r24nu21e_suffix_revalidation.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu21e/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture > "$RUNNER_TEMP/r24nu21e/native.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/r24nu21e/native.log"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48807394449
+          name: r24nu17-control
+          path: frozen
+      - name: Audit paid suffix revalidation and untreated lives
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu21e_suffix_revalidation.py audit "$RUNNER_TEMP/r24nu21e/native.log" frozen/native.log | tee "$RUNNER_TEMP/r24nu21e/revalidation.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu21e-revalidation
+          path: ${{ runner.temp }}/r24nu21e/
