@@ -1,0 +1,23 @@
+[1m[92m   Compiling[0m cl0-world v0.1.0 (/home/runner/work/cioc/cioc/cl0/crates/world)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+[1m[92m     Running[0m tests/cl1b_b37_direct_pool_contention.rs (target/debug/build/cl0-world/a2aa02803d922f4b/out/cl1b_b37_direct_pool_contention-a2aa02803d922f4b)
+
+running 1 test
+B37_NATIVE Outcome { group: SoloWorker, supply: [3, 6, 9], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: BurnerFirst, supply: [3, 6, 9], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: WorkerFirst, supply: [3, 6, 9], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: DualWorker, supply: [3, 6, 9], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: SoloWorker, supply: [6, 6, 6], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: BurnerFirst, supply: [6, 6, 6], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: WorkerFirst, supply: [6, 6, 6], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: DualWorker, supply: [6, 6, 6], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: SoloWorker, supply: [1, 2, 3, 4, 5, 3], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: BurnerFirst, supply: [1, 2, 3, 4, 5, 3], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: WorkerFirst, supply: [1, 2, 3, 4, 5, 3], direct: true, steps: 18, productive: 3, worker_steps: 9, burner_steps: 9, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: DualWorker, supply: [1, 2, 3, 4, 5, 3], direct: true, steps: 18, productive: 6, worker_steps: 18, burner_steps: 0, pool_paid_attempts: 18, pool: 0 }
+B37_NATIVE Outcome { group: SoloWorker, supply: [18], direct: false, steps: 0, productive: 0, worker_steps: 0, burner_steps: 0, pool_paid_attempts: 0, pool: 18 }
+B37_NATIVE Outcome { group: BurnerFirst, supply: [18], direct: false, steps: 0, productive: 0, worker_steps: 0, burner_steps: 0, pool_paid_attempts: 0, pool: 18 }
+test b37_global_pool_executes_unproductive_competitors_at_same_real_compute_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
