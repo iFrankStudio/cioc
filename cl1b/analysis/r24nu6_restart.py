@@ -54,8 +54,9 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset()):
+def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset(),cutoff_override=None):
     assert not post_conflict_fork or case=="clean27"
+    assert cutoff_override is None or (case=="clean27" and not post_conflict_fork and streams_override is None and cutoff_override==31)
     assert streams_override is None or case=="clean27"
     assert case in u4.CASES and mode in MODES
     rows,lives,queries,other,decisions,markers=t.load(path)
@@ -68,8 +69,8 @@ def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_re
     assert mode=="restart" or not extra_restart_keys
     allowed=(frozenset(seen)|frozenset(extra_restart_keys)) if mode=="restart" else frozenset()
     with contextlib.redirect_stdout(io.StringIO()):
-        if case=="baseline" or post_conflict_fork or streams_override is not None:
-            t.audit(path,"return24","01",restart_keys=allowed,streams_override=streams_override)
+        if case=="baseline" or post_conflict_fork or streams_override is not None or cutoff_override is not None:
+            t.audit(path,"return24","01",restart_keys=allowed,streams_override=streams_override,cutoff_override=cutoff_override)
         else: u2.audit(path,case,"01",restart_keys=allowed)
     assert len(lives)==36
     for k,rr in rows.items():

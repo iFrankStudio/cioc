@@ -95,9 +95,9 @@ def publications(path):
         out[k]={f:int(x[f]) for f in ("provenance","retry")}
     return out
 
-def audit(path,case,mode):
+def audit(path,case,mode,cutoff_override=None):
     assert case in CASES and mode in MODES
-    u6.audit(path,"clean27","restart",post_conflict_fork=case=="corrupt")
+    u6.audit(path,"clean27","restart",post_conflict_fork=case=="corrupt",cutoff_override=cutoff_override)
     rows,lives,queries,other,decisions,markers=t.load(path)
     pub=publications(path);ex=u6.exposures(path)
     expected={(*k,e) for k,rr in rows.items() if k[0] in (6,8)
