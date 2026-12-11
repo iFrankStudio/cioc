@@ -1,0 +1,5 @@
+source_sha=0bf317343bd28889fb534e124c5bf8c4f1b2f98a
+native_job_result=success
+run_id=48764743873
+run_attempt=1
+run_url=https://github.com/iFrankStudio/cioc/actions/runs/48764743873
