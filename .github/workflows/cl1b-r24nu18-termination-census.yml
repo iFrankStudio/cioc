@@ -1,0 +1,82 @@
+name: CL-1B R24N-U18 termination census
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu18-termination-census.yml'
+      - 'cl1b/analysis/r24nu18_termination_census.py'
+      - 'cl1b/analysis/r24nu17r1_recipe_consistency.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: correlated
+            run: 48807394449
+            artifact: r24nu17-control
+          - case: clean
+            run: 48767693626
+            artifact: r24nu10-clean-control
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize observer-only termination census
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu18"
+          python3 cl1b/analysis/r24nu18_termination_census.py instrument "$CASE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu18/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu18/native.log"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: frozen
+      - name: Verify observer invariance and termination provenance
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu18_termination_census.py audit "$RUNNER_TEMP/r24nu18/native.log" "$CASE" frozen/native.log > "$RUNNER_TEMP/r24nu18/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu18-${{ matrix.case }}
+          path: ${{ runner.temp }}/r24nu18/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu18-*
+          path: paired
+      - name: Compare observed termination contexts
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu18_termination_census.py compare paired/r24nu18-correlated/native.log paired/r24nu18-clean/native.log > reports/termination-contexts.json
+          python3 cl1b/analysis/r24nu17r1_recipe_consistency.py > reports/recipe-consistency.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu18-report
+          path: reports/
