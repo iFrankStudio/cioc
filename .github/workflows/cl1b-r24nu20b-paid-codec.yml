@@ -1,0 +1,29 @@
+name: CL-1B R24N-U20b paid recipe codec
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu20b-paid-codec.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nu20b_packed_recipe.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify native paid codec
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu20b_packed_recipe u20b_paid_recipe_codec -- --exact --nocapture | tee "$RUNNER_TEMP/codec.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu20b-codec
+          path: ${{ runner.temp }}/codec.log
