@@ -54,7 +54,8 @@ def exposures(path):
             out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset(),cutoff_override=None,epoch30_fault_input=None):
+def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_restart_keys=frozenset(),cutoff_override=None,epoch30_fault_input=None,epoch30_fault_sign=1):
+    assert epoch30_fault_sign in (-1,1) and (epoch30_fault_sign==1 or epoch30_fault_input=="9,1,-5")
     assert not post_conflict_fork or case=="clean27"
     assert epoch30_fault_input is None or (cutoff_override==31 and epoch30_fault_input=="9,1,-5")
     assert cutoff_override is None or (case=="clean27" and not post_conflict_fork and streams_override is None and cutoff_override in (31,34))
@@ -92,7 +93,7 @@ def audit(path,case,mode,post_conflict_fork=False,streams_override=None,extra_re
                 if post_conflict_fork and e==27:
                     noisy=x["fault_epoch"]=="true" and v["input"]=="9,1,-5"
                 assert v["noisy"]==str(noisy).lower()
-                assert int(v["observed"])-int(v["truth"])==int(noisy)
+                assert int(v["observed"])-int(v["truth"])==int(noisy)*(epoch30_fault_sign if e==30 else 1)
             if kk in seen:
                 n=seen[kk]["prefix"]
                 assert 0<n<=len(q) and seen[kk]["credits"]>0
