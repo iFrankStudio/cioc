@@ -105,11 +105,12 @@ def exposures(path):
         out[k]={f:int(x[f]) for f in ("prefix","credits")}
     return out
 
-def audit(path,case,mode):
+def audit(path,case,mode,cutoff_override=None):
     assert case in u10.CASES and mode in MODES
     ex=exposures(path)
     u6.audit(path,"clean27","restart",post_conflict_fork=case=="corrupt",
-             extra_restart_keys=frozenset(ex) if mode=="resume" else frozenset())
+             extra_restart_keys=frozenset(ex) if mode=="resume" else frozenset(),
+             cutoff_override=cutoff_override)
     rows,lives,queries,other,decisions,markers=t.load(path)
     pub=u10.publications(path);orig=u6.exposures(path)
     assert pub.keys()=={(*k,e) for k,rr in rows.items() if k[0] in (6,8)
@@ -177,7 +178,8 @@ def compare(sham,resume,reference,case):
         pairs.append({"key":k,"epoch":first,"prefix":n,"sham_status":ar[k][first]["status"],
                       "resume_status":br[k][first]["status"],"resume_saved":int(br[k][first]["saved"]),
                       "resume_queries":len(bq[kk]),"deltas":{f:int(bl[k][f])-int(al[k][f]) for f in ("correct_sales","world_spent","seller_net")}})
-    assert len(pairs)==(8 if case=="corrupt" else 0)
+    assert case in (*u10.CASES,"current_noise")
+    assert len(pairs)==(0 if case=="clean" else 8)
     print(json.dumps({"status":"MATCHED_PROVISIONAL_REENTRY_NOT_LEARNING","case":case,"pairs":pairs},indent=2))
 
 if __name__=="__main__":
