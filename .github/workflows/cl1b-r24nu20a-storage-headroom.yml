@@ -1,0 +1,51 @@
+name: CL-1B R24N-U20a storage headroom
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu20a-storage-headroom.yml'
+      - 'cl1b/analysis/r24nu20a_storage_headroom.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize storage observer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu20a"
+          python3 cl1b/analysis/r24nu20a_storage_headroom.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu20a/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu20a/native.log"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48807394449
+          name: r24nu17-control
+          path: frozen
+      - name: Audit original storage headroom
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu20a_storage_headroom.py audit "$RUNNER_TEMP/r24nu20a/native.log" frozen/native.log | tee "$RUNNER_TEMP/r24nu20a/storage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu20a-storage
+          path: ${{ runner.temp }}/r24nu20a/
