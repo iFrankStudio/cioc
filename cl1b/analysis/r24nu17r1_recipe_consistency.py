@@ -5,6 +5,7 @@ Enumerate the mathematical superset of all 0..5 instruction recipes.
 No world execution or actor-side information is introduced.
 """
 import itertools
+from collections import Counter
 import json
 import re
 from pathlib import Path
@@ -41,6 +42,8 @@ def main():
     labels=tuple(eval_recipe(target,v) for v in train)
     base=[p for p in recipes if all(eval_recipe(p,v)==y for v,y in zip(train,labels))]
     assert len(base)==289
+    response_hist=Counter(tuple(eval_recipe(p,v) for v in PROBES) for p in base)
+    assert response_hist=={(1,1,1):282,(1,0,1):1,(0,1,0):3,(1,1,0):3}
     actual=tuple(eval_recipe(target,v) for v in PROBES)
     assert actual==(1,1,1)
     domain=tuple(itertools.product(range(-15,16),repeat=3))
@@ -62,7 +65,9 @@ def main():
     assert [(x["exact_survivors"],x["leave_one_query_out"],x["correct_on_finite_domain"]) for x in rows]==expected
     print(json.dumps({"status":"OFFLINE_FINITE_RECIPE_CONSISTENCY_NOT_NATIVE_LEARNING",
                       "enumerated_recipes":len(recipes),"training_compatible":len(base),
-                      "finite_domain_size":len(domain),"probes":PROBES,"rows":rows},indent=2))
+                      "finite_domain_size":len(domain),"probes":PROBES,
+                      "response_histogram":[{"responses":k,"count":v} for k,v in sorted(response_hist.items())],
+                      "rows":rows},indent=2))
 
 if __name__=="__main__":
     main()
