@@ -1,0 +1,7 @@
+repository=iFrankStudio/cioc
+source_sha=88c770f0e14f68285e8838f472017d7f9c75a180
+workflow_run_id=48704892178
+workflow_run_attempt=1
+runner_os=Linux
+rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
