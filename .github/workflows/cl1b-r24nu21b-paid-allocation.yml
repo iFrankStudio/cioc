@@ -1,0 +1,29 @@
+name: CL-1B R24N-U21b paid ledger allocation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu21b-paid-allocation.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nu21b_paid_allocation.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  allocation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify native fresh allocation
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu21b_paid_allocation u21b_paid_fresh_allocation -- --exact --nocapture | tee "$RUNNER_TEMP/allocation.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu21b-allocation
+          path: ${{ runner.temp }}/allocation.log
