@@ -1,0 +1,87 @@
+name: CL-1B R24N-U16 negative current fault
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu16-negative-current-fault.yml'
+      - 'cl1b/analysis/r24nu16_negative_current_fault.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [control, provisional]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize current feedback fork
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu16"
+          python3 cl1b/analysis/r24nu16_negative_current_fault.py instrument "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu16/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu16/native.log"
+      - name: Audit correct publication and current corruption
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu16_negative_current_fault.py audit "$RUNNER_TEMP/r24nu16/native.log" "$MODE" > "$RUNNER_TEMP/r24nu16/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu16-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu16/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu16-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48767693626
+          pattern: r24nu10-clean-*
+          path: original
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48790802270
+          name: r24nu14c-retain
+          path: positive-retain
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48788548970
+          name: r24nu14b-reference
+          path: positive-discard
+      - name: Verify matched negative current feedback
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu16_negative_current_fault.py compare paired/r24nu16-control/native.log paired/r24nu16-provisional/native.log original/r24nu10-clean-control/native.log original/r24nu10-clean-provisional/native.log positive-retain/native.log positive-discard/native.log > reports/negative-current-fault.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu16-report
+          path: reports/
