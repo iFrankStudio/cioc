@@ -1,0 +1,74 @@
+name: CL-1B R24N-U14b third conflict
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu14b-third-conflict.yml'
+      - 'cl1b/analysis/r24nu14b_third_conflict.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [reference, sham, resume]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize third replay conflict
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu14b"
+          python3 cl1b/analysis/r24nu14b_third_conflict.py instrument "$MODE"
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu14b/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu14b/native.log"
+      - name: Audit third replay conflict
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu14b_third_conflict.py audit "$RUNNER_TEMP/r24nu14b/native.log" "$MODE" > "$RUNNER_TEMP/r24nu14b/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu14b-${{ matrix.mode }}
+          path: ${{ runner.temp }}/r24nu14b/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r24nu14b-*
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48769256716
+          pattern: r24nu11-*
+          path: clean
+      - name: Match same-position conflicts
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu14b_third_conflict.py compare paired/r24nu14b-sham/native.log paired/r24nu14b-resume/native.log paired/r24nu14b-reference/native.log clean/r24nu11-clean-sham/native.log clean/r24nu11-clean-resume/native.log clean/r24nu11-corrupt-sham/native.log clean/r24nu11-corrupt-resume/native.log > reports/third-conflict.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu14b-report
+          path: reports/
