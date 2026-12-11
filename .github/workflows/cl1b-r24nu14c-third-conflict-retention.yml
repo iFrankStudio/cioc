@@ -1,0 +1,81 @@
+name: CL-1B R24N-U14c third conflict retention
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu14c-third-conflict-retention.yml'
+      - 'cl1b/analysis/r24nu14c_third_conflict_retention.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize third-conflict retention
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu14c"
+          python3 cl1b/analysis/r24nu14c_third_conflict_retention.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu14c/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu14c/native.log"
+      - name: Audit bounded retention
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu14c_third_conflict_retention.py audit "$RUNNER_TEMP/r24nu14c/native.log" > "$RUNNER_TEMP/r24nu14c/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu14c-retain
+          path: ${{ runner.temp }}/r24nu14c/
+  compare:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: r24nu14c-retain
+          path: paired
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48788548970
+          name: r24nu14b-reference
+          path: discard
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48767693626
+          pattern: r24nu10-clean-*
+          path: clean
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48770307550
+          pattern: r24nu12-*
+          path: first
+      - name: Match late conflict retention and discard
+        run: |
+          set -euo pipefail
+          mkdir reports
+          python3 cl1b/analysis/r24nu14c_third_conflict_retention.py compare paired/native.log discard/native.log clean/r24nu10-clean-control/native.log clean/r24nu10-clean-provisional/native.log first/r24nu12-control/native.log first/r24nu12-provisional/native.log > reports/third-conflict-retention.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu14c-report
+          path: reports/
