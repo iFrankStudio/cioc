@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/cl1b-r24nu14a-current-noise-reentry.yml'
+      - '.github/workflows/cl1b-r24nu14a-paid-pc-census.yml'
       - 'cl1b/analysis/r24nu14a_paid_pc_census.py'
   workflow_dispatch:
 permissions:
@@ -39,7 +39,13 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu14a/native.log"
-      - name: Audit current-noise reentry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48785704618
+          name: r24nu13-${{ matrix.mode }}
+          path: frozen
+      - name: Audit paid PC census
         run: |
           set -euo pipefail
           python3 cl1b/analysis/r24nu14a_paid_pc_census.py audit "$RUNNER_TEMP/r24nu14a/native.log" "$MODE" frozen/native.log > "$RUNNER_TEMP/r24nu14a/audit.json"
