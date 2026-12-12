@@ -60,7 +60,8 @@ pub(crate) fn graph()->(Vec<Op>,usize){graph_with_modes(false)}
 const MODE:i64=114;
 // Optional mode: 0=paired, 1=old only, 2=structural only.
 // Default builder remains instruction-for-instruction unchanged.
-pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize){
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize){let (c,e,_)=graph_with_core(modes);(c,e)}
+pub(crate) fn graph_with_core(modes:bool)->(Vec<Op>,usize,usize){
     let mut c=vec![Op::Halt];
     let commit=constant(&mut c,VALID,1,0);
     let publish=write(&mut c,NPRED,0,commit);
@@ -144,7 +145,7 @@ pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize){
         read(&mut c,MODE,0,new)
     }else{a};
     let entry=constant(&mut c,VALID,0,begin);
-    (c,entry)
+    (c,entry,guard)
 }
 fn recipes()->Vec<Vec<i64>>{
     let table=fixture::table();let mut out=vec![vec![]];let mut level=vec![vec![]];
