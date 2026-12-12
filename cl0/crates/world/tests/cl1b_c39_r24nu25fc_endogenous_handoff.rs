@@ -43,7 +43,7 @@ fn equal(c:&mut Vec<Op>,key:i64,value:i64,yes:usize,no:usize)->usize{
 fn relocate(op:Op,base:usize)->Op{
     match op{
         Op::Halt=>Op::Halt,
-        Op::Const{dst,value,next}=>Op::Const{dst,value:if dst==3&&(100..=118).contains(&value){value+120}else{value},next:next+base},
+        Op::Const{dst,value,next}=>Op::Const{dst,value:if dst==3&&(100..=119).contains(&value){value+120}else{value},next:next+base},
         Op::Read{dst,address,next}=>Op::Read{dst,address,next:next+base},
         Op::Write{address,value,next}=>Op::Write{address,value,next:next+base},
         Op::Add{dst,lhs,rhs,next}=>Op::Add{dst,lhs,rhs,next:next+base},
@@ -54,12 +54,13 @@ fn relocate(op:Op,base:usize)->Op{
     }
 }
 pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) prediction_entry:usize,pub(crate) prediction_return:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize}
-pub(crate) fn graph()->Graph{
+pub(crate) fn graph()->Graph{graph_with_modes(false)}
+pub(crate) fn graph_with_modes(modes:bool)->Graph{
     let (mut c,ce,oa,na)=census::graph();
     let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let base=c.len();
-    let (s,se,pe)=selector::graph_with_prediction();let end=base+s.len();
+    let (s,se,pe)=selector::graph_with_modes(modes);let end=base+s.len();
     c.extend(s.into_iter().map(|op|relocate(op,base)));
     let halt=emit(&mut c,Op::Halt);
     let w=write(&mut c,NEW,0,base+se);
