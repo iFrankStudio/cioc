@@ -102,3 +102,4 @@ cl1b_c39_r24nu25i_reversible_review	.github/workflows/cl1b-r24nu25i-reversible-r
 cl1b_c39_r24nu26a_executable_specialization	.github/workflows/cl1b-r24nu26a-executable-specialization.yml
 cl1b_c39_r24nu26c_endogenous_specialization	.github/workflows/cl1b-r24nu26c-endogenous-specialization.yml
 cl1b_c39_r24nu26d_executable_revocation	.github/workflows/cl1b-r24nu26d-executable-revocation.yml
+cl1b_c39_r24nu26e_native_reactivation	.github/workflows/cl1b-r24nu26e-native-reactivation.yml
