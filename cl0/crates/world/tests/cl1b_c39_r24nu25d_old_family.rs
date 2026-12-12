@@ -10,7 +10,7 @@ mod fixture{
     pub fn old(p:&[i64],v:[i64;3])->i64{eval(p,v)}
 }
 const LEN:i64=100;const POS:i64=101;const PREV:i64=102;const ID:i64=103;
-const PTR:i64=104;const ACC:i64=105;const ERR:i64=106;const BAD:i64=107;
+const PTR:i64=104;const DIG_END:i64=105;const ERR:i64=106;const BAD:i64=107;
 const NEAR:i64=108;const EXACT:i64=109;const LAST:i64=110;const LAST_BAD:i64=111;
 const DONE:i64=112;const DIG:i64=120;const RULE:i64=140;
 const BEGIN:i64=2000;const END:i64=2108;const BUDGET:u64=5_000_000;
@@ -33,11 +33,6 @@ fn less(c:&mut Vec<Op>,key:i64,limit:i64,yes:usize,no:usize)->usize{
     let b=emit(c,Op::Branch{test:2,nonzero:yes,zero:no});
     let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let n=emit(c,Op::Const{dst:1,value:limit,next:d});read(c,key,0,n)
-}
-fn dispatch(c:&mut Vec<Op>,id:i64,yes:usize,no:usize)->usize{
-    let b=emit(c,Op::Branch{test:2,nonzero:no,zero:yes});
-    let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
-    emit(c,Op::Const{dst:1,value:id,next:d})
 }
 fn digit(c:&mut Vec<Op>,dst:usize,next:usize)->usize{
     let r=emit(c,Op::Read{dst,address:3,next});
@@ -103,33 +98,49 @@ fn graph()->(Vec<Op>,usize,usize,usize,usize){
     let b=emit(&mut c,Op::Branch{test:2,nonzero:mismatch,zero:next_record});
     let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let label=field(&mut c,3,1,diff);
-    let finish=read(&mut c,ACC,0,label);
+    // r0 is the accumulator, r2 the current digit address.
+    // r1/r3 are scratch. No per-instruction shared-cell accumulator
+    // or position bookkeeping; the generator's POS remains independent.
     let stage=emit(&mut c,Op::Halt);
-    let stage_check=pos_less_len(&mut c,stage,finish);
-    let next_pos=inc(&mut c,POS,1,stage_check);
-    let save=write(&mut c,ACC,0,next_pos);
-    let mut choice=0;
-    for d in (0..6).rev(){
+    let more=emit(&mut c,Op::Branch{test:3,nonzero:stage,zero:label});
+    let cmp=emit(&mut c,Op::LessThan{dst:3,lhs:2,rhs:1,next:more});
+    let stage_check=read(&mut c,DIG_END,1,cmp);
+    let inc_ptr=emit(&mut c,Op::Add{dst:2,lhs:2,rhs:3,next:stage_check});
+    let next_digit=emit(&mut c,Op::Const{dst:3,value:1,next:inc_ptr});
+    let mut handlers=[0_usize;6];
+    for d in 0..6{
         let op=match d{
-            0|2=>Op::Add{dst:0,lhs:0,rhs:1,next:save},
-            1|3=>Op::Sub{dst:0,lhs:0,rhs:1,next:save},
-            4=>Op::LessThan{dst:0,lhs:0,rhs:1,next:save},
-            _=>Op::LessThan{dst:0,lhs:1,rhs:0,next:save},
+            0|2=>Op::Add{dst:0,lhs:0,rhs:1,next:next_digit},
+            1|3=>Op::Sub{dst:0,lhs:0,rhs:1,next:next_digit},
+            4=>Op::LessThan{dst:0,lhs:0,rhs:1,next:next_digit},
+            _=>Op::LessThan{dst:0,lhs:1,rhs:0,next:next_digit},
         };
         let op=emit(&mut c,op);
-        let rhs=field(&mut c,if d==2||d==3{2}else{1},1,op);
-        let acc=read(&mut c,ACC,0,rhs);
-        choice=dispatch(&mut c,d,acc,choice);
+        let operand=emit(&mut c,Op::Read{dst:1,address:3,next:op});
+        let addr=emit(&mut c,Op::Add{dst:3,lhs:3,rhs:1,next:operand});
+        let offset=emit(&mut c,Op::Const{dst:1,value:if d==2||d==3{2}else{1},next:addr});
+        handlers[d]=read(&mut c,PTR,3,offset);
     }
-    let d=digit(&mut c,0,choice);
-    c[stage]=Op::Const{dst:3,value:0,next:d};
-    let init_pos=constant(&mut c,POS,0,stage_check);
-    let w=write(&mut c,ACC,0,init_pos);
-    let a=field(&mut c,0,0,w);
+    // Membership validated every digit before admission. Destructive
+    // dispatch can therefore use the final remaining case (digit 5).
+    let mut choice=handlers[5];
+    for d in (1..5).rev(){
+        let b=emit(&mut c,Op::Branch{test:1,nonzero:choice,zero:handlers[d]});
+        choice=emit(&mut c,Op::Sub{dst:1,lhs:1,rhs:3,next:b});
+    }
+    let one=emit(&mut c,Op::Const{dst:3,value:1,next:choice});
+    let b=emit(&mut c,Op::Branch{test:1,nonzero:one,zero:handlers[0]});
+    c[stage]=Op::Read{dst:1,address:2,next:b};
+    let init_digit=emit(&mut c,Op::Const{dst:2,value:DIG,next:stage_check});
+    let a=field(&mut c,0,0,init_digit);
     c[record]=Op::Const{dst:3,value:0,next:a};
     let init_ptr=constant(&mut c,PTR,BEGIN,record);
     let init_bad=constant(&mut c,BAD,-1,init_ptr);
-    let admit=constant(&mut c,ERR,0,init_bad);
+    let w=write(&mut c,DIG_END,0,init_bad);
+    let a=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:1,next:w});
+    let base=emit(&mut c,Op::Const{dst:1,value:DIG,next:a});
+    let length=read(&mut c,LEN,0,base);
+    let admit=constant(&mut c,ERR,0,length);
 
     // Validate each transition with a 7x6 fixed grammar lookup; root row=0,
     // previous digit d gives row d+1. Encode the admitted sentinel-base8 ID.
@@ -256,7 +267,7 @@ fn u25d_paid_old_family(){
         assert!(fits.starts_with(&bounded.fits));
         let got=if bounded.commit.is_none(){
             envelope_failures+=1;
-            println!("U25DR1 ENVELOPE_FAIL name={name} budget={BUDGET} admitted={} near={} visited={} pruned={}",bounded.admitted.len(),bounded.fits.len(),bounded.visited,bounded.pruned);
+            println!("U25DR2 ENVELOPE_FAIL name={name} budget={BUDGET} admitted={} near={} visited={} pruned={}",bounded.admitted.len(),bounded.fits.len(),bounded.visited,bounded.pruned);
             drop(bounded);
             run(&code,entry,admit,candidate,prune,&records,12_000_000)
         }else{bounded};
@@ -276,5 +287,5 @@ fn u25d_paid_old_family(){
             println!("U25D CUT budget={} done=0",cut.steps);cases+=1;
         }
     }
-    println!("U25DR1 NATIVE cases={cases} envelope_failures={envelope_failures} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
+    println!("U25DR2 NATIVE cases={cases} envelope_failures={envelope_failures} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
 }
