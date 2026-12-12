@@ -55,8 +55,9 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
     let rhs=read(c,pred,1,d);read(c,label,0,rhs)
 }
 pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_modes(false);(c,e)}
-pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){
-    let (mut c,entry,pe,pr)=adoption::graph_with_modes(modes);
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){graph_with_shared(modes,false)}
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){
+    let (mut c,entry,pe,pr)=adoption::graph_with_shared(modes,shared);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     // Locate the actual native positive output commit, not initialization.
@@ -305,8 +306,9 @@ fn u25i_native_reversible_review(){
 
 const POST_REQ:i64=273;const POST_RESULT:i64=274;const POST_VALID:i64=275;
 const POST_INPUT:[i64;3]=[12,-5,12];
-fn post_graph()->(Vec<Op>,usize){
-    let (mut c,mut entry,pe,pr)=graph_with_modes(true);
+fn post_graph()->(Vec<Op>,usize){post_graph_shared(false)}
+fn post_graph_shared(shared:bool)->(Vec<Op>,usize){
+    let (mut c,mut entry,pe,pr)=graph_with_shared(true,shared);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let halt=emit(&mut c,Op::Halt);
