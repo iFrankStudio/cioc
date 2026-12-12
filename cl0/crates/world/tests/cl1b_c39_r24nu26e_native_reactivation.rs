@@ -97,6 +97,7 @@ struct PhaseTrace{
     pcs:std::collections::BTreeSet<usize>,
     reads:std::collections::BTreeSet<i64>,
     writes:std::collections::BTreeSet<i64>,
+    read_before_write:std::collections::BTreeSet<i64>,
     steps:u64,
 }
 #[derive(Default)]
@@ -128,7 +129,7 @@ fn run_observed(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Opti
         if audit{
             let p=&mut r.phases[phase];p.steps+=1;p.pcs.insert(ev.pc);
             match &ev.kind{
-                EventKind::CellRead{key,..}=>{p.reads.insert(*key);},
+                EventKind::CellRead{key,..}=>{p.reads.insert(*key);if !p.writes.contains(key){p.read_before_write.insert(*key);}},
                 EventKind::CellWritten{key,value}=>{
                     p.writes.insert(*key);
                     if *value==1&&matches!((phase,*key),(0,199)|(1,238)|(2,255)|(3,262)|(4,272)|(5,415)|(6,446)){phase+=1;}
@@ -298,6 +299,10 @@ fn u27a_actual_phase_residency(){
 }
 
 fn same_semantics(a:&Run,b:&Run){
+    same_behavior(a,b);
+    assert_eq!(a.cells,b.cells);
+}
+fn same_behavior(a:&Run,b:&Run){
     assert_eq!(a.steps,b.steps);
     assert_eq!(a.edits,b.edits);
     assert_eq!(a.rolled,b.rolled);
@@ -308,7 +313,6 @@ fn same_semantics(a:&Run,b:&Run){
     assert_eq!(a.responses,b.responses);
     assert_eq!(a.intent,b.intent);
     assert_eq!((a.adopt,a.ready,a.loss),(b.adopt,b.ready,b.loss));
-    assert_eq!(a.cells,b.cells);
 }
 #[test]
 fn u27b_exact_cognitive_quotient(){
@@ -340,4 +344,92 @@ fn u27b_exact_cognitive_quotient(){
     compare(Reply::New,Reply::New,None,BUDGET);
     assert_eq!(cases,12);
     println!("U27B SUMMARY cases={cases} original={} compact={} saved={saved}",baseline.code.len(),compact.code.len());
+}
+
+const SCRATCH_ALIAS:[(i64,i64);12]=[(225,100),(226,101),(227,102),(228,103),(229,104),(230,105),
+    (234,106),(235,107),(236,120),(404,121),(405,122),(406,123)];
+fn reused_scratch_graph()->Graph{
+    let mut g=graph_with_quotient(true);
+    let mut changes=0;
+    for i in 0..g.code.len(){
+        if let Op::Const{dst:3,value,next}=g.code[i].clone(){
+            if let Some(&(_,new))=SCRATCH_ALIAS.iter().find(|&&(old,_)|old==value){
+                assert!(matches!(&g.code[next],Op::Read{address:3,..}|Op::Write{address:3,..}),
+                    "unexpected address operand {value} at PC {i}");
+                g.code[i]=Op::Const{dst:3,value:new,next};changes+=1;
+            }
+        }
+    }
+    assert!(changes>0);
+    println!("U27C STATIC rewritten_address_constants={changes} nodes={}",g.code.len());
+    g
+}
+fn audit_scratch_pair(a:&Run,b:&Run)->usize{
+    use std::collections::BTreeSet;
+    same_behavior(a,b);
+    assert_eq!(a.phases.len(),b.phases.len());
+    let mut logical_initialized=BTreeSet::new();
+    let mut used=BTreeSet::new();
+    let remap=|key:i64|SCRATCH_ALIAS.iter().find(|&&(old,_)|old==key).map_or(key,|&(_,new)|new);
+    // No source address used before the census commit; every destination
+    // has already been allocated by the original census, not the host.
+    for &(src,dst) in &SCRATCH_ALIAS{
+        assert!(!a.phases[0].reads.contains(&src)&&!a.phases[0].writes.contains(&src));
+        assert!(a.phases[0].writes.contains(&dst),"retired scratch {dst} never allocated");
+    }
+    for (i,(p,q)) in a.phases.iter().zip(&b.phases).enumerate(){
+        assert_eq!(p.steps,q.steps);assert_eq!(p.pcs,q.pcs);
+        if i>0{
+            for &(src,dst) in &SCRATCH_ALIAS{
+                assert!(!p.reads.contains(&dst)&&!p.writes.contains(&dst),"retired scratch {dst} still live in phase {i}");
+                if p.reads.contains(&src)||p.writes.contains(&src){
+                    if !logical_initialized.contains(&src){
+                        assert!(p.writes.contains(&src)&&!p.read_before_write.contains(&src),
+                            "source {src} used before native initialization");
+                        logical_initialized.insert(src);
+                    }
+                    used.insert(src);
+                }
+            }
+        }
+        let mapped=|set:&BTreeSet<i64>|set.iter().map(|&key|if i==0{key}else{remap(key)}).collect::<BTreeSet<_>>();
+        assert_eq!(mapped(&p.reads),q.reads);
+        assert_eq!(mapped(&p.writes),q.writes);
+        assert_eq!(mapped(&p.read_before_write),q.read_before_write);
+    }
+    let saved=used.len();assert!(saved>0);
+    assert_eq!(a.cells-b.cells,saved);
+    assert_eq!(a.units-b.units,saved);
+    saved
+}
+#[test]
+fn u27c_phase_disjoint_scratch_reuse(){
+    let baseline=graph_with_quotient(true);let reused=reused_scratch_graph();
+    assert_eq!(baseline.code.len(),reused.code.len());
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut cases=0;let mut min_saved=usize::MAX;let mut max_saved=0;
+    let mut compare=|later,recheck,error,budget|{
+        let a=run_observed(&baseline,&history,later,recheck,error,budget,true);
+        let b=run_observed(&reused,&history,later,recheck,error,budget,true);
+        let saved=audit_scratch_pair(&a,&b);
+        min_saved=min_saved.min(saved);max_saved=max_saved.max(saved);cases+=1;
+        println!("U27C CASE later={later:?} recheck={recheck:?} error={error:?} budget={budget} paid={} cells_before={} cells_after={} units_before={} units_after={} saved={saved}",
+            a.steps,a.cells,b.cells,a.units,b.units);
+        a
+    };
+    for recheck in [Reply::New,Reply::Old,Reply::Outsider]{
+        for error in [None,Some(0),Some(1),Some(2)]{
+            if recheck==Reply::Outsider&&error.is_some(){continue;}
+            let a=compare(Reply::Old,recheck,error,BUDGET);
+            if recheck==Reply::New&&error.is_none(){
+                for budget in [a.first_reapply.unwrap()-1,a.final_commit.unwrap()-1]{
+                    compare(Reply::Old,recheck,error,budget);
+                }
+            }
+        }
+    }
+    compare(Reply::New,Reply::New,None,BUDGET);
+    assert_eq!(cases,12);
+    println!("U27C SUMMARY cases={cases} nodes={} min_saved={min_saved} max_saved={max_saved}",reused.code.len());
 }
