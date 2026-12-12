@@ -357,3 +357,50 @@ fn u28c_endogenous_post_review_prediction(){
     }
     println!("U28C NATIVE cases={cases} baseline={} shared_and_caller={} peak_paid_steps={peak}",base.len(),code.len());
 }
+
+fn matched_review(a:&Run,b:&Run){
+    assert_eq!(a.diag,b.diag);assert_eq!(a.probes,b.probes);
+    assert_eq!(a.outputs,b.outputs);assert_eq!(a.feedback,b.feedback);assert_eq!(a.logs,b.logs);
+    assert_eq!(a.tasks,b.tasks);assert_eq!(a.review.is_some(),b.review.is_some());
+    assert_eq!(a.revoke.is_some(),b.revoke.is_some());
+    assert_eq!(a.commits.iter().map(|&(_,f,m)|(f,m)).collect::<Vec<_>>(),
+        b.commits.iter().map(|&(_,f,m)|(f,m)).collect::<Vec<_>>());
+    assert_eq!((a.final_adopt,a.family,a.model,a.loss),(b.final_adopt,b.family,b.model,b.loss));
+    assert_eq!(a.post_request.is_some(),b.post_request.is_some());
+    assert_eq!(a.post_commit.is_some(),b.post_commit.is_some());
+    assert_eq!(a.post_result,b.post_result);assert_eq!(a.post_reads,b.post_reads);assert_eq!(a.post_writes,b.post_writes);
+}
+#[test]
+fn u28f_shared_reviewed_prediction(){
+    let (base,be)=post_graph();let (code,entry)=post_graph_shared(true);
+    assert_eq!(base.len(),1772);assert!(code.len()<base.len());
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut cases=0;let mut peak=0;let mut cells=0;let mut units=0;
+    let mut compare=|initial,later,error|{
+        let a=run_variant(&base,be,&history,initial,later,error,BUDGET,true);
+        let r=run_variant(&code,entry,&history,initial,later,error,BUDGET,true);
+        matched_review(&a,&r);assert!(r.units<a.units);
+        assert_eq!(r.post_commit.is_some(),r.final_adopt==1);
+        assert_eq!(r.post_request.is_some(),r.final_adopt==1);
+        peak=peak.max(r.steps);cells=cells.max(r.cells);units=units.max(r.units);cases+=1;
+        println!("U28F CASE initial={initial:?} later={later:?} error={error:?} family={} adopt={} result={:?} base_steps={} shared_steps={} base_units={} shared_units={}",
+            r.family,r.final_adopt,r.post_result,a.steps,r.steps,a.units,r.units);
+        if error.is_none(){
+            if let (Some(ca),Some(cb))=(a.post_commit,r.post_commit){
+                let x=run_variant(&base,be,&history,initial,later,error,ca-1,true);
+                let y=run_variant(&code,entry,&history,initial,later,error,cb-1,true);
+                assert_eq!(x.steps,ca-1);assert_eq!(y.steps,cb-1);
+                assert!(x.post_request.is_some()&&y.post_request.is_some());
+                assert!(x.post_commit.is_none()&&y.post_commit.is_none());
+                matched_review(&x,&y);cases+=1;
+            }
+        }
+    };
+    for initial in [Reply::Old,Reply::New]{for later in [Reply::Old,Reply::New]{
+        for error in [None,Some(0),Some(1),Some(2)]{compare(initial,later,error);}
+    }}
+    compare(Reply::New,Reply::Outsider,None);compare(Reply::Outsider,Reply::Old,None);
+    assert_eq!(cases,22);
+    println!("U28F NATIVE cases={cases} baseline_nodes={} shared_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.len(),code.len());
+}
