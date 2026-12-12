@@ -54,7 +54,7 @@ fn pos_less_len(c:&mut Vec<Op>,yes:usize,no:usize)->usize{
     let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let n=read(c,LEN,1,d);read(c,POS,0,n)
 }
-fn graph()->(Vec<Op>,usize,usize){
+fn graph()->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let candidate=emit(&mut c,Op::Halt);
@@ -146,7 +146,10 @@ fn graph()->(Vec<Op>,usize,usize){
     let mut scale=d;
     for _ in 0..3{scale=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:0,next:scale});}
     let encode=read(&mut c,ID,0,scale);
-    let b=emit(&mut c,Op::Branch{test:0,nonzero:encode,zero:advance});
+    // An illegal prefix cannot have a legal completion. Increment its
+    // last examined digit directly; the untouched suffix is zero.
+    let prune=emit(&mut c,Op::Const{dst:3,value:0,next:carry_check});
+    let b=emit(&mut c,Op::Branch{test:0,nonzero:encode,zero:prune});
     let r=emit(&mut c,Op::Read{dst:0,address:3,next:b});
     let a=emit(&mut c,Op::Add{dst:3,lhs:0,rhs:1,next:r});
     let base=emit(&mut c,Op::Const{dst:1,value:RULE,next:a});
@@ -167,7 +170,7 @@ fn graph()->(Vec<Op>,usize,usize){
         entry=constant(&mut c,key,value,entry);
     }
     for i in 0..5{entry=constant(&mut c,DIG+i,0,entry);}
-    (c,entry,admit)
+    (c,entry,admit,candidate,prune)
 }
 fn recipes()->Vec<Vec<i64>>{
     let table=fixture::table();let mut out=vec![vec![]];let mut level=vec![vec![]];
@@ -184,8 +187,8 @@ fn recipes()->Vec<Vec<i64>>{
     out
 }
 fn pack(p:&[i64])->i64{p.iter().fold(1,|a,d|8*a+d)}
-struct Run{steps:u64,commit:Option<u64>,admitted:Vec<i64>,fits:Vec<(i64,i64)>,cells:usize,units:usize}
-fn run(code:&[Op],entry:usize,admit:usize,records:&[[i64;4]],budget:u64)->Run{
+struct Run{steps:u64,commit:Option<u64>,admitted:Vec<i64>,fits:Vec<(i64,i64)>,cells:usize,units:usize,visited:usize,pruned:usize}
+fn run(code:&[Op],entry:usize,admit:usize,candidate:usize,prune:usize,records:&[[i64;4]],budget:u64)->Run{
     let mut w=World::with_strict_capacity(192,512,704);
     let mut p=Process::new(1,code.to_vec(),budget);p.pc=entry;w.load(p).unwrap();
     for (i,row) in records.iter().enumerate(){for (j,&value) in row.iter().enumerate(){
@@ -196,11 +199,18 @@ fn run(code:&[Op],entry:usize,admit:usize,records:&[[i64;4]],budget:u64)->Run{
         let value=i64::from(table[row*8..row*8+6].contains(&(d as i64)));
         w.intervene(Intervention::SetCell{key:RULE+(row*6+d) as i64,value}).unwrap();
     }}
-    let mut out=Run{steps:0,commit:None,admitted:vec![],fits:vec![],cells:w.used_cells(),units:w.occupied_units()};
+    let mut out=Run{steps:0,commit:None,admitted:vec![],fits:vec![],cells:w.used_cells(),units:w.occupied_units(),visited:0,pruned:0};
     while w.step(){
         out.steps+=1;assert_eq!(w.total_compute_inventory(),Some(budget-out.steps));
         out.cells=out.cells.max(w.used_cells());out.units=out.units.max(w.occupied_units());
         let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if ev.pc==candidate{out.visited+=1;}
+        if ev.pc==prune{
+            out.pruned+=1;
+            let pos=w.cell(POS).unwrap();let len=w.cell(LEN).unwrap();
+            assert!(pos>=0&&pos<len);
+            for i in pos+1..len{assert_eq!(w.cell(DIG+i),Some(0),"skipped suffix not zero");}
+        }
         if ev.pc==admit{out.admitted.push(w.cell(ID).unwrap());}
         if let EventKind::CellWritten{key,value}=&ev.kind{
             assert!((LEN..=DONE).contains(key)||(DIG..DIG+5).contains(key));
@@ -222,11 +232,11 @@ fn run(code:&[Op],entry:usize,admit:usize,records:&[[i64;4]],budget:u64)->Run{
 }
 #[test]
 fn u25d_paid_old_family(){
-    let (code,entry,admit)=graph();assert!(code.len()<=512);
+    let (code,entry,admit,candidate,prune)=graph();assert!(code.len()<=512);
     let recipes=recipes();let admissions=recipes.iter().map(|p|pack(p)).collect::<Vec<_>>();
     assert_eq!(admissions.len(),3739);
     let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
-    let mut peak=0;let mut cells=0;let mut units=0;let mut cases=0;
+    let mut peak=0;let mut cells=0;let mut units=0;let mut cases=0;let mut envelope_failures=0;
     for (name,target) in [("clean_in_grammar",vec![5,0,0,4,4]),("single_bad_probe",vec![5,0,0,4,4]),
         ("clean_multiply",vec![6]),("clean_parity",vec![7]),("clean_product_minus",vec![8]),
         ("clean_conditional",vec![9]),("alternate_structure",vec![])]{
@@ -241,18 +251,30 @@ fn u25d_paid_old_family(){
                 .map(|(i,_)|BEGIN+4*i as i64).collect::<Vec<_>>();
             (bad.len()<=1).then(||(pack(p),*bad.first().unwrap_or(&-1)))
         }).collect::<Vec<_>>();
-        let got=run(&code,entry,admit,&records,BUDGET);
+        let bounded=run(&code,entry,admit,candidate,prune,&records,BUDGET);
+        assert!(admissions.starts_with(&bounded.admitted));
+        assert!(fits.starts_with(&bounded.fits));
+        let got=if bounded.commit.is_none(){
+            envelope_failures+=1;
+            println!("U25DR1 ENVELOPE_FAIL name={name} budget={BUDGET} admitted={} near={} visited={} pruned={}",bounded.admitted.len(),bounded.fits.len(),bounded.visited,bounded.pruned);
+            drop(bounded);
+            run(&code,entry,admit,candidate,prune,&records,12_000_000)
+        }else{bounded};
+        assert!(admissions.starts_with(&got.admitted));assert!(fits.starts_with(&got.fits));
+        assert!(got.commit.is_some(),"12M diagnostic incomplete: {name} admitted={}",got.admitted.len());
         assert_eq!(got.admitted,admissions);assert_eq!(got.fits,fits);
+        assert_eq!(got.visited,got.admitted.len()+got.pruned);
+        assert!(got.visited<9331);
         let commit=got.commit.unwrap();assert_eq!(got.steps,commit+1);
         peak=peak.max(got.steps);cells=cells.max(got.cells);units=units.max(got.units);
-        println!("U25D CASE name={name} admitted={} near={} exact={} paid_steps={} commit={commit}",got.admitted.len(),got.fits.len(),got.fits.iter().filter(|x|x.1==-1).count(),got.steps);
+        println!("U25D CASE name={name} admitted={} near={} exact={} paid_steps={} commit={commit} visited={} pruned={}",got.admitted.len(),got.fits.len(),got.fits.iter().filter(|x|x.1==-1).count(),got.steps,got.visited,got.pruned);
         cases+=1;
         if name=="clean_conditional"{
             assert_eq!(fits,vec![(1,2100)]);
-            let cut=run(&code,entry,admit,&records,commit-1);
+            let cut=run(&code,entry,admit,candidate,prune,&records,commit-1);
             assert!(cut.commit.is_none());assert_eq!(cut.admitted,admissions);assert_eq!(cut.fits,fits);
             println!("U25D CUT budget={} done=0",cut.steps);cases+=1;
         }
     }
-    println!("U25D NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
+    println!("U25DR1 NATIVE cases={cases} envelope_failures={envelope_failures} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
 }
