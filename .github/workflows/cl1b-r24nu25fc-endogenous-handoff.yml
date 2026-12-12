@@ -1,0 +1,29 @@
+name: CL-1B R24N-U25f-C endogenous handoff
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu25fc-endogenous-handoff.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nu25fc_endogenous_handoff.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  revalidation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify endogenous census-to-probe handoff
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25fc_endogenous_handoff u25fc_endogenous_probe_handoff -- --exact --nocapture | tee "$RUNNER_TEMP/native.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu25fc-native
+          path: ${{ runner.temp }}/native.log
