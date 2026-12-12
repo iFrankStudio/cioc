@@ -96,3 +96,4 @@ cl1b_c39_r24nu25e_dual_family	.github/workflows/cl1b-r24nu25e-dual-family.yml
 cl1b_c39_r24nu25fa_pair_prediction	.github/workflows/cl1b-r24nu25fa-pair-prediction.yml
 cl1b_c39_r24nu25fb_probe_selection	.github/workflows/cl1b-r24nu25fb-probe-selection.yml
 cl1b_c39_r24nu25fc_endogenous_handoff	.github/workflows/cl1b-r24nu25fc-endogenous-handoff.yml
+cl1b_c39_r24nu25g_bounded_diagnosis	.github/workflows/cl1b-r24nu25g-bounded-diagnosis.yml
