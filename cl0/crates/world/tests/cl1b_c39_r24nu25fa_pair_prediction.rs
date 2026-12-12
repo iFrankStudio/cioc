@@ -56,7 +56,11 @@ fn operation(c:&mut Vec<Op>,d:usize,acc:i64,next:usize)->usize{
     let rhs=read(c,if d==2||d==3{Y}else{X},1,op);
     read(c,acc,0,rhs)
 }
-pub(crate) fn graph()->(Vec<Op>,usize){
+pub(crate) fn graph()->(Vec<Op>,usize){graph_with_modes(false)}
+const MODE:i64=114;
+// Optional mode: 0=paired, 1=old only, 2=structural only.
+// Default builder remains instruction-for-instruction unchanged.
+fn graph_with_modes(modes:bool)->(Vec<Op>,usize){
     let mut c=vec![Op::Halt];
     let commit=constant(&mut c,VALID,1,0);
     let publish=write(&mut c,NPRED,0,commit);
@@ -85,7 +89,11 @@ pub(crate) fn graph()->(Vec<Op>,usize){
     let upper=less(&mut c,NEW,243,load,0);
     let structural=less(&mut c,NEW,0,0,upper);
 
-    let save_old=write(&mut c,OPRED,0,structural);
+    let old_exit=if modes{
+        let b=equal_reg(&mut c,1,commit,structural);
+        read(&mut c,MODE,0,b)
+    }else{structural};
+    let save_old=write(&mut c,OPRED,0,old_exit);
     let finish=read(&mut c,ACC,0,save_old);
     let head=emit(&mut c,Op::Halt);
     let reload=read(&mut c,REM,0,head);
@@ -129,7 +137,13 @@ pub(crate) fn graph()->(Vec<Op>,usize){
     let one=equal_reg(&mut c,1,finish,init);
     let id=read(&mut c,OLD,0,one);
     let acc=write(&mut c,ACC,0,id);let a=read(&mut c,A,0,acc);
-    let entry=constant(&mut c,VALID,0,a);
+    let begin=if modes{
+        let paired=equal_reg(&mut c,0,a,0);
+        let old=equal_reg(&mut c,1,a,paired);
+        let new=equal_reg(&mut c,2,structural,old);
+        read(&mut c,MODE,0,new)
+    }else{a};
+    let entry=constant(&mut c,VALID,0,begin);
     (c,entry)
 }
 fn recipes()->Vec<Vec<i64>>{
@@ -197,4 +211,66 @@ fn u25fa_paid_pair_prediction(){
     let (_,commit)=run(&code,entry,1,90,inputs[1],BUDGET,Some((inputs[1][0],predict(90,inputs[1]))));
     run(&code,entry,1,90,inputs[1],commit.unwrap()-1,None);cases+=1;
     println!("U25FA NATIVE cases={cases} nodes={} peak_paid_steps={peak}",code.len());
+}
+
+fn run_mode(code:&[Op],entry:usize,mode:i64,old:i64,new:i64,v:[i64;3],expected:Option<(Option<i64>,Option<i64>)>)->u64{
+    let mut w=World::with_strict_capacity(64,512,576);
+    let mut p=Process::new(1,code.to_vec(),BUDGET);p.pc=entry;w.load(p).unwrap();
+    for (key,value) in [(MODE,mode),(OLD,old),(NEW,new),(A,v[0]),(X,v[1]),(Y,v[2])]{
+        w.intervene(Intervention::SetCell{key,value}).unwrap();
+    }
+    let mut steps=0;let mut commit=None;
+    while w.step(){
+        steps+=1;assert_eq!(w.total_compute_inventory(),Some(BUDGET-steps));
+        let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        match &ev.kind{
+            EventKind::CellRead{key,..}=>{
+                if mode==1{assert_ne!(*key,NEW);}
+                if mode==2{assert_ne!(*key,OLD);}
+            },
+            EventKind::CellWritten{key,value}=>{
+                assert!((ACC..=VALID).contains(key));
+                if *key==VALID&&*value==1{assert!(commit.replace(steps).is_none());}
+            },
+            _=>{},
+        }
+        if matches!(&ev.kind,EventKind::Halted){break;}
+    }
+    for (key,value) in [(MODE,mode),(OLD,old),(NEW,new),(A,v[0]),(X,v[1]),(Y,v[2])]{assert_eq!(w.cell(key),Some(value));}
+    assert_eq!(w.cell(VALID),Some(i64::from(expected.is_some())));
+    if let Some((o,n))=expected{
+        assert_eq!(w.cell(OPRED),o);assert_eq!(w.cell(NPRED),n);
+        assert_eq!(steps,commit.unwrap()+1);
+    }else{assert!(commit.is_none());}
+    steps
+}
+#[test]
+fn u28a_shared_prediction_modes(){
+    let (base,be)=graph();let (code,entry)=graph_with_modes(true);
+    assert_eq!(base.len(),321);assert!(code.len()<=512);
+    let mut cases=0;let mut old_peak=0;let mut new_peak=0;let mut pair_peak=0;
+    let mut paired_base_peak=0;
+    for p in recipes(){for v in [[7,-2,4],[-3,5,-3]]{
+        let id=pack(&p);let o=fixture::old(&p,v);let n=predict(90,v);
+        old_peak=old_peak.max(run_mode(&code,entry,1,id,-1,v,Some((Some(o),None))));
+        pair_peak=pair_peak.max(run_mode(&code,entry,0,id,90,v,Some((Some(o),Some(n)))));
+        paired_base_peak=paired_base_peak.max(run(&base,be,id,90,v,BUDGET,Some((o,n))).0);
+        cases+=3;
+    }}
+    for g in 0..3{for t in 0..9{for f in 0..9{if t!=f{
+        let id=g*81+t*9+f;
+        for v in [[7,-2,4],[-3,5,-3]]{
+            let n=predict(id,v);
+            new_peak=new_peak.max(run_mode(&code,entry,2,-1,id,v,Some((None,Some(n)))));
+            pair_peak=pair_peak.max(run_mode(&code,entry,0,1,id,v,Some((Some(v[0]),Some(n)))));
+            paired_base_peak=paired_base_peak.max(run(&base,be,1,id,v,BUDGET,Some((v[0],n))).0);
+            cases+=3;
+        }
+    }}}}
+    for (mode,o,n) in [(-1,1,90),(3,1,90),(1,-1,90),(1,14,90),(2,1,-1),(2,1,91)]{
+        run_mode(&code,entry,mode,o,n,[7,-2,4],None);cases+=1;
+    }
+    assert_eq!(cases,23736);
+    println!("U28A NATIVE cases={cases} original={} shared={} old_peak={old_peak} structural_peak={new_peak} pair_peak={pair_peak} original_pair_peak={paired_base_peak} two_disjoint_shared_copies={}",
+        base.len(),code.len(),2*code.len());
 }
