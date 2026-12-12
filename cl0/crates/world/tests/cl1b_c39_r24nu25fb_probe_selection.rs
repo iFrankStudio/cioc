@@ -53,7 +53,7 @@ fn history_field(c:&mut Vec<Op>,offset:i64,next:usize)->usize{
     let a=emit(c,Op::Add{dst:3,lhs:3,rhs:2,next:r});
     let n=emit(c,Op::Const{dst:2,value:offset,next:a});read(c,HP,3,n)
 }
-pub(crate) fn graph()->(Vec<Op>,usize){
+pub(crate) fn graph_with_prediction()->(Vec<Op>,usize,usize){
     let (mut c,predict)=prediction::graph();
     assert!(matches!(&c[0],Op::Halt));
     let halt=emit(&mut c,Op::Halt);
@@ -108,8 +108,9 @@ pub(crate) fn graph()->(Vec<Op>,usize){
     for (key,value) in [(A,-3),(X,-3),(Y,-3),(NORM,0),(HP,BEGIN),(OUT,OUTPUT),(COUNT,0),(DONE,0)]{
         entry=constant(&mut c,key,value,entry);
     }
-    (c,entry)
+    (c,entry,predict)
 }
+pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_)=graph_with_prediction();(c,e)}
 fn oracle(old:i64,new:i64,v:[i64;3])->(i64,i64){
     let [a,x,y]=v;
     let left=match old{1=>a,8=>a+x,_=>unreachable!()};
