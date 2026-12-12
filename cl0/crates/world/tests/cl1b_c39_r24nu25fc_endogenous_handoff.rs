@@ -53,8 +53,8 @@ fn relocate(op:Op,base:usize)->Op{
         _=>panic!("unexpected selector opcode"),
     }
 }
-struct Graph{code:Vec<Op>,entry:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize}
-fn graph()->Graph{
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize}
+pub(crate) fn graph()->Graph{
     let (mut c,ce,oa,na)=census::graph();
     let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
