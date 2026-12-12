@@ -35,8 +35,9 @@ fn equal(c:&mut Vec<Op>,key:i64,value:i64,yes:usize,no:usize)->usize{
     let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let v=emit(c,Op::Const{dst:1,value,next:d});read(c,key,0,v)
 }
-pub(crate) fn graph()->(Vec<Op>,usize){
-    let (mut c,entry,pe,pr)=diagnosis::graph_with_prediction();
+pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_modes(false);(c,e)}
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){
+    let (mut c,entry,pe,pr)=diagnosis::graph_with_modes(modes);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let original=c[pr].clone();
@@ -81,7 +82,7 @@ pub(crate) fn graph()->(Vec<Op>,usize){
     for (k,v) in [(FAMILY,0),(MODEL,-1),(ADOPT,0),(PHASE,0),(TASK,0),(OUT_VALID,0),(COMPLETE,0)]{
         entry=constant(&mut c,k,v,entry);
     }
-    (c,entry)
+    (c,entry,pe,pr)
 }
 #[derive(Clone,Copy)]
 enum Reply{Old,New,Outsider}
