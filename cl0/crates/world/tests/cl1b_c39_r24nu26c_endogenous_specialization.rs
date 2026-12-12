@@ -38,7 +38,7 @@ fn equal(c:&mut Vec<Op>,key:i64,value:i64,yes:usize,no:usize)->usize{
     let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let v=emit(c,Op::Const{dst:1,value,next:d});read(c,key,0,v)
 }
-pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) edges:[usize;3],pub(crate) bases:[usize;3]}
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) spec_entry:usize,pub(crate) edges:[usize;3],pub(crate) bases:[usize;3]}
 pub(crate) fn graph()->Graph{
     let (mut c,entry)=review::graph();
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
@@ -69,7 +69,7 @@ pub(crate) fn graph()->Graph{
     let inc=read(c,SPEC_TASK,0,one);
     let reset=constant(c,SPEC_VALID,0,inc);
     c[again]=Op::Const{dst:3,value:0,next:reset};
-    Graph{code:spec.code,entry,edges:spec.edges,bases:spec.bases}
+    Graph{code:spec.code,entry,spec_entry:spec.entry,edges:spec.edges,bases:spec.bases}
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Reply{Old,New,Outsider}
