@@ -88,3 +88,4 @@ cl1b_c39_r24nu20b_packed_recipe	.github/workflows/cl1b-r24nu20b-paid-codec.yml
 cl1b_c39_r24nu21a_paid_ledger	.github/workflows/cl1b-r24nu21a-paid-ledger.yml
 cl1b_c39_r24nu21b_paid_allocation	.github/workflows/cl1b-r24nu21b-paid-allocation.yml
 cl1b_c39_r24nu21d_paid_revalidation	.github/workflows/cl1b-r24nu21d-paid-revalidation.yml
+cl1b_c39_r24nu22b_compact_revalidation	.github/workflows/cl1b-r24nu22b-compact-revalidation.yml
