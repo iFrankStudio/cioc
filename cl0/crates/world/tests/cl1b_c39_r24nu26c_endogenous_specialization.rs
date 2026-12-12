@@ -38,8 +38,8 @@ fn equal(c:&mut Vec<Op>,key:i64,value:i64,yes:usize,no:usize)->usize{
     let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let v=emit(c,Op::Const{dst:1,value,next:d});read(c,key,0,v)
 }
-struct Graph{code:Vec<Op>,entry:usize,edges:[usize;3],bases:[usize;3]}
-fn graph()->Graph{
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) edges:[usize;3],pub(crate) bases:[usize;3]}
+pub(crate) fn graph()->Graph{
     let (mut c,entry)=review::graph();
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
