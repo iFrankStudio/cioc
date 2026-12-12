@@ -434,3 +434,48 @@ fn u27c_phase_disjoint_scratch_reuse(){
     assert_eq!(cases,12);
     println!("U27C SUMMARY cases={cases} nodes={} min_saved={min_saved} max_saved={max_saved}",reused.code.len());
 }
+
+fn same_evolution_outcome(a:&Run,b:&Run){
+    assert_eq!(a.edits,b.edits);assert_eq!(a.rolled,b.rolled);
+    assert_eq!(a.first_reapply.is_some(),b.first_reapply.is_some());
+    assert_eq!(a.final_commit.is_some(),b.final_commit.is_some());
+    assert_eq!(a.outputs,b.outputs);assert_eq!(a.fresh,b.fresh);
+    assert_eq!(a.responses,b.responses);assert_eq!(a.intent,b.intent);
+    assert_eq!((a.adopt,a.ready,a.loss),(b.adopt,b.ready,b.loss));
+}
+#[test]
+fn u28g_shared_executable_evolution(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for compact in [false,true]{
+        let base=graph_with_shared(compact,false);let shared=graph_with_shared(compact,true);
+        assert!(shared.code.len()<base.code.len());
+        let mut cases=0;let mut peak=0;let mut cells=0;let mut units=0;
+        let mut compare=|later,recheck,error|{
+            let a=run(&base,&history,later,recheck,error,BUDGET);
+            let b=run(&shared,&history,later,recheck,error,BUDGET);
+            same_evolution_outcome(&a,&b);
+            assert!(b.units<a.units);
+            peak=peak.max(b.steps);cells=cells.max(b.cells);units=units.max(b.units);cases+=1;
+            println!("U28G CASE compact={compact} later={later:?} recheck={recheck:?} error={error:?} edits={} fresh={:?} base_steps={} shared_steps={} base_units={} shared_units={}",b.edits,b.fresh,a.steps,b.steps,a.units,b.units);
+            if later==Reply::Old&&recheck==Reply::New&&error.is_none(){
+                for (ca,cb) in [(a.first_reapply.unwrap()-1,b.first_reapply.unwrap()-1),(a.final_commit.unwrap()-1,b.final_commit.unwrap()-1)]{
+                    let x=run(&base,&history,later,recheck,error,ca);
+                    let y=run(&shared,&history,later,recheck,error,cb);
+                    assert_eq!(x.steps,ca);assert_eq!(y.steps,cb);
+                    assert!(x.final_commit.is_none()&&y.final_commit.is_none());
+                    same_evolution_outcome(&x,&y);cases+=1;
+                }
+            }
+        };
+        for recheck in [Reply::New,Reply::Old,Reply::Outsider]{
+            for error in [None,Some(0),Some(1),Some(2)]{
+                if recheck==Reply::Outsider&&error.is_some(){continue;}
+                compare(Reply::Old,recheck,error);
+            }
+        }
+        compare(Reply::New,Reply::New,None);
+        assert_eq!(cases,12);
+        println!("U28G NATIVE compact={compact} cases={cases} base_nodes={} shared_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.code.len(),shared.code.len());
+    }
+}
