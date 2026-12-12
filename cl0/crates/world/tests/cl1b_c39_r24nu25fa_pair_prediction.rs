@@ -60,7 +60,7 @@ pub(crate) fn graph()->(Vec<Op>,usize){graph_with_modes(false)}
 const MODE:i64=114;
 // Optional mode: 0=paired, 1=old only, 2=structural only.
 // Default builder remains instruction-for-instruction unchanged.
-fn graph_with_modes(modes:bool)->(Vec<Op>,usize){
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize){
     let mut c=vec![Op::Halt];
     let commit=constant(&mut c,VALID,1,0);
     let publish=write(&mut c,NPRED,0,commit);
