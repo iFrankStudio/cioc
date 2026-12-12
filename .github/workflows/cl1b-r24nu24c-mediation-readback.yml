@@ -1,0 +1,44 @@
+name: CL-1B R24N-U24c frozen mediation readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu24c-mediation-readback.yml'
+      - 'cl1b/analysis/r24nu24c_mediation_readback.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48933335382
+          name: r24nu24b-enabled
+          path: enabled
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48933335382
+          name: r24nu24b-masked
+          path: masked
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48933335382
+          name: r24nu24b-paired
+          path: paired
+      - name: Audit frozen downstream differences
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu24c_mediation_readback.py enabled/native.log masked/native.log paired/paired.json | tee mediation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu24c-mediation
+          path: mediation.json
