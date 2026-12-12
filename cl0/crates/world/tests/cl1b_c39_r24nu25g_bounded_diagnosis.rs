@@ -46,8 +46,9 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
     let rhs=read(c,pred,1,d);read(c,label,0,rhs)
 }
 pub(crate) fn graph_with_prediction()->(Vec<Op>,usize,usize,usize){graph_with_modes(false)}
-pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){
-    let g=prep::graph_with_modes(modes);let pe=g.prediction_entry;let pr=g.prediction_return;let mut c=g.code;
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){graph_with_shared(modes,false)}
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){
+    let g=prep::graph_with_shared(modes,shared);let pe=g.prediction_entry;let pr=g.prediction_return;let mut c=g.code;
     let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert!(!exits.is_empty());
     let halt=emit(&mut c,Op::Halt);
