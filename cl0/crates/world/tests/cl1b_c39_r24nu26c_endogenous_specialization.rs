@@ -39,8 +39,12 @@ fn equal(c:&mut Vec<Op>,key:i64,value:i64,yes:usize,no:usize)->usize{
     let v=emit(c,Op::Const{dst:1,value,next:d});read(c,key,0,v)
 }
 pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) spec_entry:usize,pub(crate) edges:[usize;3],pub(crate) bases:[usize;3]}
-pub(crate) fn graph()->Graph{
-    let (mut c,entry)=review::graph();
+#[path="c39_multislot/static_quotient.rs"]
+mod static_quotient;
+pub(crate) fn graph()->Graph{graph_with_quotient(false)}
+pub(crate) fn graph_with_quotient(compact:bool)->Graph{
+    let (c,entry)=review::graph();
+    let (mut c,entry)=if compact{static_quotient::quotient(c,entry)}else{(c,entry)};
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let halt=emit(&mut c,Op::Halt);
