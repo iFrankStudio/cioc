@@ -1,0 +1,63 @@
+name: CL-1B R24N-U23b-R1 shared native encoding
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu23br1-shared-encoding.yml'
+      - 'cl1b/analysis/r24nu23br1_shared_encoding.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize shared encoding
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu23br1"
+          python3 cl1b/analysis/r24nu23br1_shared_encoding.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu23br1/pilot.patch"
+      - name: Native lives
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture > "$RUNNER_TEMP/r24nu23br1/native.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/r24nu23br1/native.log"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48807394449
+          name: r24nu17-control
+          path: frozen
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48917317160
+          name: r24nu22d-compact
+          path: u22d
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48918402638
+          name: r24nu23b-outcomes
+          path: u23b
+      - name: Audit shared native encoding
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu23br1_shared_encoding.py audit "$RUNNER_TEMP/r24nu23br1/native.log" frozen/native.log u22d/native.log u23b/native.log | tee "$RUNNER_TEMP/r24nu23br1/outcomes.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu23br1-shared
+          path: ${{ runner.temp }}/r24nu23br1/
