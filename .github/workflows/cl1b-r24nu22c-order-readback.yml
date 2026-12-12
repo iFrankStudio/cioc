@@ -1,0 +1,32 @@
+name: CL-1B R24N-U22c observer traversal order
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu22c-order-readback.yml'
+      - 'cl1b/analysis/r24nu22c_order_readback.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48914921950
+          name: r24nu21f-witness
+          path: frozen
+      - name: Audit original native traversal order
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu22c_order_readback.py frozen/native.log frozen/coverage.json | tee order.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu22c-order
+          path: order.json
