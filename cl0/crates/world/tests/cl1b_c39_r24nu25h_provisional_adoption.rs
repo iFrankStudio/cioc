@@ -48,7 +48,8 @@ fn graph()->(Vec<Op>,usize){
     let a=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:1,next:inc});
     let one=emit(&mut c,Op::Const{dst:1,value:1,next:a});
     let increment=read(&mut c,TASK,0,one);
-    let next=equal(&mut c,TASK,3,complete,increment);
+    let reset=constant(&mut c,OUT_VALID,0,increment);
+    let next=equal(&mut c,TASK,3,complete,reset);
     let valid=constant(&mut c,OUT_VALID,1,next);
     let left=copy(&mut c,OPRED,RESULT,valid);
     let right=copy(&mut c,NPRED,RESULT,valid);
@@ -64,8 +65,7 @@ fn graph()->(Vec<Op>,usize){
     let choice=equal(&mut c,FAMILY,1,old,choice);
     // TASK write is the request event. OUT_VALID is reset before each
     // result, including before the first held-out input.
-    let reset=constant(&mut c,OUT_VALID,0,choice);
-    c[task]=Op::Const{dst:3,value:0,next:reset};
+    c[task]=Op::Const{dst:3,value:0,next:choice};
     let first=constant(&mut c,TASK,1,task);
     let phase=constant(&mut c,PHASE,1,first);
     let adopt=constant(&mut c,ADOPT,1,phase);
@@ -135,6 +135,7 @@ fn run(code:&[Op],entry:usize,history:&[[i64;4]],reply:Reply,error:Option<usize>
                 },
                 (TASK,n) if n>0=>{
                     assert!(r.adopt.is_some());assert_eq!(n,r.tasks as i64+1);
+                    assert_eq!(w.cell(OUT_VALID),Some(0));
                     assert_eq!(r.tasks,r.outputs.len());
                     let v=HELD[r.tasks];assert!(!history.iter().any(|h|h[..3]==v));
                     assert!(!r.requests.iter().any(|h|h[..3]==v));
