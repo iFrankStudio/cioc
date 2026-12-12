@@ -1,0 +1,223 @@
+//! U25c: paid native enumeration of a bounded structural hypothesis family.
+//! Host supplies evidence only. Descriptor generation, evaluation and fit
+//! bookkeeping are native CIL. This component does not alter the life graph.
+use cl0_world::{EventKind,Intervention,Op,Process,World};
+#[allow(dead_code)]
+mod fixture{
+    use cl0_world::{Intervention,World};
+    include!("c39_multislot/common.rs");
+    pub fn train()->[[i64;3];24]{TRAIN}
+    pub fn label(p:&[i64],v:[i64;3])->i64{target(p,v)}
+}
+const G:i64=100;
+const T:i64=101;
+const F:i64=102;
+const ID:i64=103;
+const PTR:i64=104;
+const COUNT:i64=105;
+const LAST:i64=106;
+const DONE:i64=107;
+const BEGIN:i64=2000;
+const END:i64=2108;
+const BUDGET:u64=500000;
+const GUARDS:[(usize,usize);3]=[(0,1),(0,2),(1,2)];
+
+fn emit(c:&mut Vec<Op>,op:Op)->usize{let pc=c.len();c.push(op);pc}
+fn read(c:&mut Vec<Op>,key:i64,dst:usize,next:usize)->usize{
+    let r=emit(c,Op::Read{dst,address:3,next});
+    emit(c,Op::Const{dst:3,value:key,next:r})
+}
+fn write(c:&mut Vec<Op>,key:i64,value:usize,next:usize)->usize{
+    let w=emit(c,Op::Write{address:3,value,next});
+    emit(c,Op::Const{dst:3,value:key,next:w})
+}
+fn constant(c:&mut Vec<Op>,key:i64,value:i64,next:usize)->usize{
+    let w=write(c,key,0,next);
+    emit(c,Op::Const{dst:0,value,next:w})
+}
+fn inc(c:&mut Vec<Op>,key:i64,amount:i64,next:usize)->usize{
+    let w=write(c,key,0,next);
+    let a=emit(c,Op::Add{dst:0,lhs:0,rhs:1,next:w});
+    let n=emit(c,Op::Const{dst:1,value:amount,next:a});
+    read(c,key,0,n)
+}
+fn inc_limit(c:&mut Vec<Op>,key:i64,limit:i64,yes:usize,no:usize)->usize{
+    let b=emit(c,Op::Branch{test:2,nonzero:yes,zero:no});
+    let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+    let n=emit(c,Op::Const{dst:1,value:limit,next:d});
+    inc(c,key,1,n)
+}
+// Read one live record field. Preserve r0/r1 unless it is the destination.
+fn field(c:&mut Vec<Op>,offset:usize,dst:usize,next:usize)->usize{
+    let r=emit(c,Op::Read{dst,address:3,next});
+    let a=emit(c,Op::Add{dst:3,lhs:3,rhs:2,next:r});
+    let o=emit(c,Op::Const{dst:2,value:offset as i64,next:a});
+    read(c,PTR,3,o)
+}
+fn dispatch(c:&mut Vec<Op>,id:i64,yes:usize,no:usize)->usize{
+    let b=emit(c,Op::Branch{test:2,nonzero:no,zero:yes});
+    let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+    emit(c,Op::Const{dst:1,value:id,next:d})
+}
+fn atom(c:&mut Vec<Op>,d:usize,next:usize)->usize{
+    if d<3{return field(c,d,0,next);}
+    let op=match d{
+        3|5=>Op::Add{dst:0,lhs:0,rhs:1,next},
+        4|6=>Op::Sub{dst:0,lhs:0,rhs:1,next},
+        7=>Op::LessThan{dst:0,lhs:0,rhs:1,next},
+        8=>Op::LessThan{dst:0,lhs:1,rhs:0,next},
+        _=>unreachable!(),
+    };
+    let op=emit(c,op);
+    let rhs=field(c,if d==5||d==6{2}else{1},1,op);
+    field(c,0,0,rhs)
+}
+fn graph()->(Vec<Op>,usize,usize){
+    let mut c=vec![Op::Halt];
+    let done=constant(&mut c,DONE,1,0);
+    let check=emit(&mut c,Op::Halt);
+    let next_g=inc_limit(&mut c,G,3,check,done);
+    let reset_t=constant(&mut c,T,0,next_g);
+    let next_t=inc_limit(&mut c,T,9,check,reset_t);
+    let reset_f=constant(&mut c,F,0,next_t);
+    let next_f=inc_limit(&mut c,F,9,check,reset_f);
+    let advance=inc(&mut c,ID,1,next_f);
+
+    let fit_count=inc(&mut c,COUNT,1,advance);
+    let last=write(&mut c,LAST,0,fit_count);
+    let survivor=read(&mut c,ID,0,last);
+    let evaluate=emit(&mut c,Op::Halt);
+    let more=emit(&mut c,Op::Branch{test:2,nonzero:evaluate,zero:survivor});
+    let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:more});
+    let end=emit(&mut c,Op::Const{dst:1,value:END,next:cmp});
+    let next_record=inc(&mut c,PTR,4,end);
+    let equal=emit(&mut c,Op::Branch{test:2,nonzero:advance,zero:next_record});
+    let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:equal});
+    let label=field(&mut c,3,1,diff);
+
+    let mut atoms=0;
+    for d in (0..9).rev(){
+        let calc=atom(&mut c,d,label);
+        atoms=dispatch(&mut c,d as i64,calc,atoms);
+    }
+    let on_true=read(&mut c,T,0,atoms);
+    let on_false=read(&mut c,F,0,atoms);
+    let mut guards=0;
+    for (g,(i,j)) in GUARDS.into_iter().enumerate().rev(){
+        let branch=emit(&mut c,Op::Branch{test:2,nonzero:on_false,zero:on_true});
+        let cmp=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:branch});
+        let rhs=field(&mut c,j,1,cmp);
+        let lhs=field(&mut c,i,0,rhs);
+        guards=dispatch(&mut c,g as i64,lhs,guards);
+    }
+    let guard_read=emit(&mut c,Op::Read{dst:0,address:3,next:guards});
+    c[evaluate]=Op::Const{dst:3,value:G,next:guard_read};
+
+    let admit=constant(&mut c,PTR,BEGIN,evaluate);
+    let distinct=emit(&mut c,Op::Branch{test:2,nonzero:admit,zero:advance});
+    let cmp=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:distinct});
+    let rhs=read(&mut c,F,1,cmp);
+    let lhs=read(&mut c,T,0,rhs);
+    c[check]=Op::Const{dst:3,value:0,next:lhs};
+    let mut entry=check;
+    for (key,value) in [(G,0),(T,0),(F,0),(ID,0),(PTR,BEGIN),(COUNT,0),(LAST,-1),(DONE,0)]{
+        entry=constant(&mut c,key,value,entry);
+    }
+    (c,entry,admit)
+}
+
+fn oracle_atom(d:usize,[a,x,y]:[i64;3])->i64{
+    [a,x,y,a+x,a-x,a+y,a-y,i64::from(a<x),i64::from(x<a)][d]
+}
+fn oracle(g:usize,t:usize,f:usize,v:[i64;3])->i64{
+    let (i,j)=GUARDS[g];
+    oracle_atom(if v[i]==v[j]{t}else{f},v)
+}
+fn expected(records:&[[i64;4]])->(Vec<i64>,Vec<i64>){
+    let mut admitted=vec![];let mut fits=vec![];
+    for g in 0..3{for t in 0..9{for f in 0..9{
+        if t==f{continue;}
+        let id=(g*81+t*9+f) as i64;
+        admitted.push(id);
+        if records.iter().all(|r|oracle(g,t,f,[r[0],r[1],r[2]])==r[3]){
+            fits.push(id);
+        }
+    }}}
+    (admitted,fits)
+}
+struct Run{steps:u64,commit:Option<u64>,admitted:Vec<i64>,fits:Vec<i64>,cells:usize,units:usize}
+fn run(code:&[Op],entry:usize,admit:usize,records:&[[i64;4]],budget:u64)->Run{
+    assert_eq!(records.len(),27);
+    let mut w=World::with_strict_capacity(160,512,672);
+    let mut p=Process::new(1,code.to_vec(),budget);p.pc=entry;w.load(p).unwrap();
+    for (i,row) in records.iter().enumerate(){for (j,&value) in row.iter().enumerate(){
+        w.intervene(Intervention::SetCell{key:BEGIN+(4*i+j) as i64,value}).unwrap();
+    }}
+    let mut out=Run{steps:0,commit:None,admitted:vec![],fits:vec![],cells:w.used_cells(),units:w.occupied_units()};
+    while w.step(){
+        out.steps+=1;
+        assert_eq!(w.total_compute_inventory(),Some(budget-out.steps));
+        out.cells=out.cells.max(w.used_cells());
+        out.units=out.units.max(w.occupied_units());
+        let ev=w.events().last().unwrap();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if ev.pc==admit{
+            let (g,t,f)=(w.cell(G).unwrap(),w.cell(T).unwrap(),w.cell(F).unwrap());
+            let id=w.cell(ID).unwrap();
+            assert!((0..3).contains(&g)&&(0..9).contains(&t)&&(0..9).contains(&f)&&t!=f);
+            assert_eq!(id,g*81+t*9+f);out.admitted.push(id);
+        }
+        if let EventKind::CellWritten{key,value}=&ev.kind{
+            assert!((G..=DONE).contains(key),"unexpected write to evidence or other storage");
+            if *key==LAST&&*value>=0{out.fits.push(*value);}
+            if *key==DONE&&*value==1{assert!(out.commit.replace(out.steps).is_none());}
+        }
+        if matches!(&ev.kind,EventKind::Halted){break;}
+    }
+    for (i,row) in records.iter().enumerate(){for (j,&value) in row.iter().enumerate(){
+        assert_eq!(w.cell(BEGIN+(4*i+j) as i64),Some(value));
+    }}
+    assert_eq!(w.cell(DONE).unwrap_or(0),i64::from(out.commit.is_some()));
+    if out.commit.is_some(){
+        assert_eq!(w.cell(ID),Some(243));assert_eq!(w.cell(G),Some(3));
+        assert_eq!(w.cell(COUNT),Some(out.fits.len() as i64));
+        assert_eq!(w.cell(LAST),Some(*out.fits.last().unwrap_or(&-1)));
+    }else{assert_eq!(out.steps,budget);}
+    out
+}
+
+#[test]
+fn u25c_paid_structural_family(){
+    let (code,entry,admit)=graph();
+    assert!(code.len()<=512);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let mut peak=0;let mut cells=0;let mut units=0;
+    let mut cases=0;
+    for (name,target) in [("clean_in_grammar",vec![5,0,0,4,4]),("single_bad_probe",vec![5,0,0,4,4]),
+        ("clean_multiply",vec![6]),("clean_parity",vec![7]),("clean_product_minus",vec![8]),
+        ("clean_conditional",vec![9]),("alternate_structure",vec![])]{
+        let records=inputs.iter().enumerate().map(|(i,&v)|{
+            let label=if name=="alternate_structure"{oracle(2,3,6,v)}
+                else{fixture::label(&target,v)+i64::from(name=="single_bad_probe"&&i==26)};
+            [v[0],v[1],v[2],label]
+        }).collect::<Vec<_>>();
+        let (admissions,fits)=expected(&records);
+        assert_eq!(admissions.len(),216);
+        if name=="clean_conditional"{assert_eq!(fits,vec![90]);}
+        if name=="alternate_structure"{assert!(fits.contains(&(2*81+3*9+6)));}
+        let got=run(&code,entry,admit,&records,BUDGET);
+        assert_eq!(got.admitted,admissions);assert_eq!(got.fits,fits);
+        let commit=got.commit.unwrap();
+        assert_eq!(got.steps,commit+1);
+        peak=peak.max(got.steps);cells=cells.max(got.cells);units=units.max(got.units);
+        println!("U25C CASE name={name} admitted={} fits={:?} paid_steps={} commit={commit}",got.admitted.len(),got.fits,got.steps);
+        cases+=1;
+        if name=="clean_conditional"{
+            let cut=run(&code,entry,admit,&records,commit-1);
+            assert!(cut.commit.is_none());assert_eq!(cut.admitted,admissions);assert_eq!(cut.fits,fits);
+            println!("U25C CUT budget={} done=0 fits={:?}",cut.steps,cut.fits);
+            cases+=1;
+        }
+    }
+    println!("U25C NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
+}
