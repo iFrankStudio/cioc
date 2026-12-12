@@ -73,7 +73,7 @@ fn atom(c:&mut Vec<Op>,d:usize,next:usize)->usize{
     field(c,0,0,rhs)
 }
 pub(crate) fn graph()->(Vec<Op>,usize,usize){let (c,e,a,_,_)=graph_with_external(false);(c,e,a)}
-fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize){
+pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let check=emit(&mut c,Op::Halt);
