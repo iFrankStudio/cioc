@@ -92,10 +92,20 @@ enum Reply{Old,New,Outsider}
 fn truth(r:Reply,[a,x,y]:[i64;3])->i64{match r{
     Reply::Old=>a,Reply::New=>if a==y{x}else{a},Reply::Outsider=>100}}
 #[derive(Default)]
+struct PhaseTrace{
+    pcs:std::collections::BTreeSet<usize>,
+    reads:std::collections::BTreeSet<i64>,
+    writes:std::collections::BTreeSet<i64>,
+    steps:u64,
+}
+#[derive(Default)]
 struct Run{steps:u64,edits:usize,rolled:bool,first_reapply:Option<u64>,final_commit:Option<u64>,
     outputs:Vec<i64>,fresh:Option<i64>,responses:Vec<i64>,intent:bool,adopt:i64,ready:i64,
-    loss:[i64;2],cells:usize,units:usize}
+    loss:[i64;2],cells:usize,units:usize,phases:Vec<PhaseTrace>}
 fn run(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Option<usize>,budget:u64)->Run{
+    run_observed(g,history,later,recheck,error,budget,false)
+}
+fn run_observed(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Option<usize>,budget:u64,audit:bool)->Run{
     let mut w=World::with_strict_capacity(320,2400,2720).with_native_executable_edit_trace();
     let mut p=Process::new(1,g.code.clone(),budget);p.pc=g.entry;w.load(p).unwrap();
     for (i,row) in history.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
@@ -105,13 +115,26 @@ fn run(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Option<usize>
     for row in 0..7{for d in 0..6{
         w.intervene(Intervention::SetCell{key:140+(row*6+d) as i64,value:i64::from(table[row*8..row*8+6].contains(&(d as i64)))}).unwrap();
     }}
-    let mut r=Run::default();let mut expected=g.code.clone();let mut probes=vec![];
+    let mut r=Run::default();let mut phase=0_usize;
+    if audit{r.phases=(0..8).map(|_|PhaseTrace::default()).collect();}
+    let mut expected=g.code.clone();let mut probes=vec![];
     let mut diag=vec![];let mut reviewed=vec![];let mut feedback=vec![];
     while w.step(){
         r.steps+=1;assert_eq!(w.total_compute_inventory(),Some(budget-r.steps));
         r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
         let ev=w.events().last().unwrap().clone();assert_eq!(ev.origin,Origin::Internal(1));
         assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if audit{
+            let p=&mut r.phases[phase];p.steps+=1;p.pcs.insert(ev.pc);
+            match &ev.kind{
+                EventKind::CellRead{key,..}=>{p.reads.insert(*key);},
+                EventKind::CellWritten{key,value}=>{
+                    p.writes.insert(*key);
+                    if *value==1&&matches!((phase,*key),(0,199)|(1,238)|(2,255)|(3,262)|(4,272)|(5,415)|(6,446)){phase+=1;}
+                },
+                _=>{},
+            }
+        }
         match &ev.kind{
             EventKind::ExecutableEdgePatched{node,before,after}=>{
                 assert!(r.edits<9);let j=r.edits%3;assert_eq!(*node,g.edges[j]);
@@ -240,4 +263,35 @@ fn u26e_native_reactivation(){
     assert!(!r.rolled&&r.final_commit.is_none()&&r.responses.is_empty()&&r.edits==3);
     cases+=1;
     println!("U26E NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",g.code.len());
+}
+
+#[test]
+fn u27a_actual_phase_residency(){
+    use std::collections::BTreeSet;
+    let g=graph();
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let r=run_observed(&g,&history,Reply::Old,Reply::New,None,BUDGET,true);
+    assert_eq!(g.code.len(),2173);assert_eq!(r.steps,3067612);
+    assert_eq!(r.edits,9);assert_eq!(r.fresh,Some(-5));assert!(r.final_commit.is_some());
+    assert_eq!(r.phases.iter().map(|p|p.steps).sum::<u64>(),r.steps);
+    let mut all_pcs=BTreeSet::new();let mut all_addresses=BTreeSet::new();
+    for (i,p) in r.phases.iter().enumerate(){
+        let other_pcs=r.phases.iter().enumerate().filter(|(j,_)|*j!=i)
+            .flat_map(|(_,v)|v.pcs.iter().copied()).collect::<BTreeSet<_>>();
+        let addresses=p.reads.union(&p.writes).copied().collect::<BTreeSet<_>>();
+        let other_addresses=r.phases.iter().enumerate().filter(|(j,_)|*j!=i)
+            .flat_map(|(_,v)|v.reads.union(&v.writes).copied()).collect::<BTreeSet<_>>();
+        assert!(p.steps>0);assert!(p.pcs.iter().all(|pc|*pc<g.code.len()));
+        println!("U27A PHASE index={i} name={} attempts={} pcs={} exclusive_pcs={} shared_pcs={} reads={} writes={} addresses={} exclusive_addresses={} shared_addresses={}",
+            ["census","selection","diagnosis","adoption","review","compile_and_revoke","reactivation","halt"][i],
+            p.steps,p.pcs.len(),p.pcs.difference(&other_pcs).count(),p.pcs.intersection(&other_pcs).count(),
+            p.reads.len(),p.writes.len(),addresses.len(),addresses.difference(&other_addresses).count(),addresses.intersection(&other_addresses).count());
+        all_pcs.extend(p.pcs.iter().copied());all_addresses.extend(addresses);
+    }
+    println!("U27A RESIDENCY installed={} visited={} unvisited={} touched_addresses={} peak_cells={} peak_units={} paid_steps={}",
+        g.code.len(),all_pcs.len(),g.code.len()-all_pcs.len(),all_addresses.len(),r.cells,r.units,r.steps);
+    // Conservative comparison, NOT an observed simultaneous allocation.
+    println!("U27A LIFE physical_headroom_nodes={} cells={} units={} incremental_headroom_nodes={} cells={}",
+        4096-3861,1024-944,5120-4996,3865-3861,949-944);
 }
