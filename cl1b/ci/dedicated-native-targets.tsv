@@ -99,3 +99,4 @@ cl1b_c39_r24nu25fc_endogenous_handoff	.github/workflows/cl1b-r24nu25fc-endogenou
 cl1b_c39_r24nu25g_bounded_diagnosis	.github/workflows/cl1b-r24nu25g-bounded-diagnosis.yml
 cl1b_c39_r24nu25h_provisional_adoption	.github/workflows/cl1b-r24nu25h-provisional-adoption.yml
 cl1b_c39_r24nu25i_reversible_review	.github/workflows/cl1b-r24nu25i-reversible-review.yml
+cl1b_c39_r24nu26a_executable_specialization	.github/workflows/cl1b-r24nu26a-executable-specialization.yml
