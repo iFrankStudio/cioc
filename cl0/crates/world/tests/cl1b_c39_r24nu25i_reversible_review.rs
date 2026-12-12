@@ -54,8 +54,9 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
     let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let rhs=read(c,pred,1,d);read(c,label,0,rhs)
 }
-pub(crate) fn graph()->(Vec<Op>,usize){
-    let (mut c,entry)=adoption::graph();
+pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_modes(false);(c,e)}
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){
+    let (mut c,entry,pe,pr)=adoption::graph_with_modes(modes);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     // Locate the actual native positive output commit, not initialization.
@@ -109,7 +110,7 @@ pub(crate) fn graph()->(Vec<Op>,usize){
     for (k,v) in [(OLD_LOSS,0),(NEW_LOSS,0),(REVIEW_COUNT,0),(REVIEW_DONE,0)]{
         entry=constant(&mut c,k,v,entry);
     }
-    (c,entry)
+    (c,entry,pe,pr)
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Reply{Old,New,Outsider}
