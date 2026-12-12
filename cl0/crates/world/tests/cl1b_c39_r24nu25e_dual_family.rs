@@ -49,9 +49,10 @@ fn relocate(op:Op,base:usize)->Op{
         _=>panic!("unexpected structural opcode"),
     }
 }
-pub(crate) fn graph()->(Vec<Op>,usize,usize,usize){
+pub(crate) fn graph()->(Vec<Op>,usize,usize,usize){let (c,e,o,n,_,_)=graph_with_external(false);(c,e,o,n)}
+pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize,usize){
     let (mut c,old_entry,old_admit,_,_)=old::graph();
-    let (new,new_entry,new_admit)=structural::graph();
+    let (new,new_entry,new_admit,evaluate,label)=structural::graph_with_external(external);
     let base=c.len();
     c.extend(new.into_iter().map(|op|relocate(op,base)));
     assert!(matches!(&c[0],Op::Halt)&&matches!(&c[base],Op::Halt));
@@ -68,7 +69,7 @@ pub(crate) fn graph()->(Vec<Op>,usize,usize,usize){
     c[base]=Op::Const{dst:3,value:0,next:old_done};
     let init=constant(&mut c,PAIR_READY,0,old_entry);
     let entry=constant(&mut c,BOTH_DONE,0,init);
-    (c,entry,old_admit,base+new_admit)
+    (c,entry,old_admit,base+new_admit,base+evaluate,base+label)
 }
 pub(crate) fn old_recipes()->Vec<Vec<i64>>{
     let table=fixture::table();let mut out=vec![vec![]];let mut level=vec![vec![]];
