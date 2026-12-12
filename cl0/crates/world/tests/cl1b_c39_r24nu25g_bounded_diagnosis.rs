@@ -45,8 +45,8 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
     let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
     let rhs=read(c,pred,1,d);read(c,label,0,rhs)
 }
-fn graph()->(Vec<Op>,usize){
-    let g=prep::graph();let mut c=g.code;
+pub(crate) fn graph_with_prediction()->(Vec<Op>,usize,usize,usize){
+    let g=prep::graph();let pe=g.prediction_entry;let pr=g.prediction_return;let mut c=g.code;
     let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert!(!exits.is_empty());
     let halt=emit(&mut c,Op::Halt);
@@ -73,8 +73,9 @@ fn graph()->(Vec<Op>,usize){
     for (key,value) in [(REQUEST,0),(OLD_LOSS,0),(NEW_LOSS,0),(DECISION,0),(DONE,0)]{
         entry=constant(&mut c,key,value,entry);
     }
-    (c,entry)
+    (c,entry,pe,pr)
 }
+fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_prediction();(c,e)}
 #[derive(Clone,Copy)]
 enum Reply{Old,New,Outsider}
 #[derive(Default)]
