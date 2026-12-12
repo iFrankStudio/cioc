@@ -1,0 +1,42 @@
+name: CL-1B R24N-U23d-C exact terminal interruptions
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu23dc-terminal-interruptions.yml'
+      - 'cl1b/analysis/r24nu23dc_terminal_interruptions.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize exact terminal graph test
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu23dc"
+          python3 cl1b/analysis/r24nu23dc_terminal_interruptions.py
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu23dc/pilot.patch"
+      - name: Exact terminal graph interruption test
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory u23dc_exact_terminal_interruptions -- --nocapture 2>&1 | tee "$RUNNER_TEMP/r24nu23dc/native.log"
+          grep -F "U23DC INTERRUPT" "$RUNNER_TEMP/r24nu23dc/native.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu23dc-interruptions
+          path: ${{ runner.temp }}/r24nu23dc/
