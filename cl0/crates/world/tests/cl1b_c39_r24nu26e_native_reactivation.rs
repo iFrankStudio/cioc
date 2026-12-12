@@ -45,8 +45,9 @@ fn mismatch(c:&mut Vec<Op>,response:i64,pred:i64,loss:i64,next:usize)->usize{
     let p=read(c,pred,1,d);read(c,response,0,p)
 }
 struct Graph{code:Vec<Op>,entry:usize,edges:[usize;3],bases:[usize;3]}
-fn graph()->Graph{
-    let g=revocation::graph();let mut c=g.code;
+fn graph()->Graph{graph_with_quotient(false)}
+fn graph_with_quotient(compact:bool)->Graph{
+    let g=revocation::graph_with_quotient(compact);let mut c=g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let commits=c.iter().filter_map(|op|{
