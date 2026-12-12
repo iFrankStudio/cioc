@@ -1,0 +1,35 @@
+name: CL-1B R24N-U27e pinned tail quotient
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu27e-pinned-tail-quotient.yml'
+      - 'cl1b/analysis/r24nu27e_pinned_tail_quotient.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48975067397
+          name: r24nu27d-lifecycle
+          path: frozen
+      - name: Exact static quotient feasibility with pinned actor addresses
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu27e_pinned_tail_quotient.py frozen/native.log > quotient.json
+          python3 -c 'import json; d=json.load(open("quotient.json")); print({k:v for k,v in d.items() if k not in ("literal_candidates","mapping","quotient_nodes")})'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu27e-quotient
+          path: quotient.json
