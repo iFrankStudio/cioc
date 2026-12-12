@@ -72,7 +72,7 @@ fn atom(c:&mut Vec<Op>,d:usize,next:usize)->usize{
     let rhs=field(c,if d==5||d==6{2}else{1},1,op);
     field(c,0,0,rhs)
 }
-fn graph()->(Vec<Op>,usize,usize){
+pub(crate) fn graph()->(Vec<Op>,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let check=emit(&mut c,Op::Halt);
