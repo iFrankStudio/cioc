@@ -29,8 +29,8 @@ fn divmod(c:&mut Vec<Op>,base:i64,next:usize)->usize{
     let v=emit(c,Op::Const{dst:2,value:base,next:head});
     emit(c,Op::Const{dst:1,value:0,next:v})
 }
-fn patch(c:&mut Vec<Op>,key:i64,base:usize,node:usize,next:usize)->usize{
-    let b=emit(c,Op::Branch{test:2,nonzero:0,zero:next});
+fn patch(c:&mut Vec<Op>,key:i64,base:usize,node:usize,next:usize,failure:usize)->usize{
+    let b=emit(c,Op::Branch{test:2,nonzero:failure,zero:next});
     let d=emit(c,Op::Sub{dst:2,lhs:2,rhs:0,next:b});
     let r=emit(c,Op::ReadNext{dst:2,node:1,next:d});
     let p=emit(c,Op::PatchNext{node:1,target:0,next:r});
@@ -44,16 +44,17 @@ fn trampoline(c:&mut Vec<Op>,targets:&[usize])->usize{
     for &next in targets{emit(c,Op::Const{dst:3,value:0,next});}
     base
 }
-struct Graph{code:Vec<Op>,entry:usize,edges:[usize;3],bases:[usize;3]}
-fn graph()->Graph{
-    let mut c=vec![Op::Halt];
-    let valid=constant(&mut c,VALID,1,0);
-    let result=write(&mut c,RESULT,0,valid);
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) edges:[usize;3],pub(crate) bases:[usize;3]}
+pub(crate) fn append(mut c:Vec<Op>,scratch:i64,success:usize,failure:usize)->Graph{
+    assert!(success<c.len()&&failure<c.len());
+    let [id,a,x,y,g,t,f,ready,result_key,valid_key]=std::array::from_fn(|i|scratch+i as i64);
+    let valid=constant(&mut c,valid_key,1,success);
+    let result=write(&mut c,result_key,0,valid);
     // Atom microblocks and equality-guard microblocks are generic
     // primitives, not task-specific full programs.
     let mut atoms=vec![];
     for d in 0..9{
-        let entry=if d<3{read(&mut c,A+d as i64,0,result)}else{
+        let entry=if d<3{read(&mut c,a+d as i64,0,result)}else{
             let op=match d{
                 3|5=>Op::Add{dst:0,lhs:0,rhs:1,next:result},
                 4|6=>Op::Sub{dst:0,lhs:0,rhs:1,next:result},
@@ -61,39 +62,40 @@ fn graph()->Graph{
                 _=>Op::LessThan{dst:0,lhs:1,rhs:0,next:result},
             };
             let op=emit(&mut c,op);
-            let rhs=read(&mut c,if d==5||d==6{Y}else{X},1,op);
-            read(&mut c,A,0,rhs)
+            let rhs=read(&mut c,if d==5||d==6{y}else{x},1,op);
+            read(&mut c,a,0,rhs)
         };atoms.push(entry);
     }
     let atom_base=trampoline(&mut c,&atoms);
-    let true_edge=emit(&mut c,Op::Const{dst:3,value:0,next:0});
-    let false_edge=emit(&mut c,Op::Const{dst:3,value:0,next:0});
+    let true_edge=emit(&mut c,Op::Const{dst:3,value:0,next:failure});
+    let false_edge=emit(&mut c,Op::Const{dst:3,value:0,next:failure});
     let mut guards=vec![];
-    for (i,j) in [(A,X),(A,Y),(X,Y)]{
+    for (i,j) in [(a,x),(a,y),(x,y)]{
         let b=emit(&mut c,Op::Branch{test:2,nonzero:false_edge,zero:true_edge});
         let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
         let rhs=read(&mut c,j,1,d);guards.push(read(&mut c,i,0,rhs));
     }
     let guard_base=trampoline(&mut c,&guards);
-    let guard_edge=emit(&mut c,Op::Const{dst:3,value:0,next:0});
-    let commit=constant(&mut c,READY,1,guard_edge);
-    let pf=patch(&mut c,F,atom_base,false_edge,commit);
-    let pt=patch(&mut c,T,atom_base,true_edge,pf);
-    let pg=patch(&mut c,G,guard_base,guard_edge,pt);
-    let b=emit(&mut c,Op::Branch{test:2,nonzero:pg,zero:0});
+    let guard_edge=emit(&mut c,Op::Const{dst:3,value:0,next:failure});
+    let commit=constant(&mut c,ready,1,guard_edge);
+    let pf=patch(&mut c,f,atom_base,false_edge,commit,failure);
+    let pt=patch(&mut c,t,atom_base,true_edge,pf,failure);
+    let pg=patch(&mut c,g,guard_base,guard_edge,pt,failure);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:pg,zero:failure});
     let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
-    let rhs=read(&mut c,F,1,d);let distinct=read(&mut c,T,0,rhs);
-    let st=write(&mut c,T,1,distinct);let sf=write(&mut c,F,0,st);
+    let rhs=read(&mut c,f,1,d);let distinct=read(&mut c,t,0,rhs);
+    let st=write(&mut c,t,1,distinct);let sf=write(&mut c,f,0,st);
     let tf=divmod(&mut c,9,sf);
-    let sg=write(&mut c,G,1,tf);
+    let sg=write(&mut c,g,1,tf);
     let decode=divmod(&mut c,81,sg);
-    let input=read(&mut c,ID,0,decode);
-    let upper=less(&mut c,ID,243,input,0);
-    let lower=less(&mut c,ID,0,0,upper);
-    let init=constant(&mut c,VALID,0,lower);
-    let entry=constant(&mut c,READY,0,init);
+    let input=read(&mut c,id,0,decode);
+    let upper=less(&mut c,id,243,input,failure);
+    let lower=less(&mut c,id,0,failure,upper);
+    let init=constant(&mut c,valid_key,0,lower);
+    let entry=constant(&mut c,ready,0,init);
     Graph{code:c,entry,edges:[guard_edge,true_edge,false_edge],bases:[guard_base,atom_base,atom_base]}
 }
+fn graph()->Graph{append(vec![Op::Halt],ID,0,0)}
 fn oracle(id:i64,v:[i64;3])->i64{
     let g=id/81;let t=(id%81)/9;let f=id%9;
     let (i,j)=[(0,1),(0,2),(1,2)][g as usize];
@@ -177,4 +179,57 @@ fn u26a_native_executable_specialization(){
     assert_eq!(cut.edits,3);assert!(cut.ready.is_none()&&cut.result.is_none());
     cases+=1;
     println!("U26A NATIVE cases={cases} correct_outputs=432 suppressed_controls=216 nodes={} peak_paid_steps={peak}",g.code.len());
+}
+
+#[test]
+fn u26b_relocated_specialization(){
+    const S:i64=400;
+    const STATUS:i64=420;
+    let v=[7,-2,7];
+    for (id,disabled,want) in [(90,false,Some(-2)),(90,true,None),(243,false,None)]{
+        // Two explicit exits in the prefix. Input words are written
+        // by the native prefix rather than an intervention.
+        let mut prefix=vec![Op::Halt];
+        let success=constant(&mut prefix,STATUS,1,0);
+        let failure=constant(&mut prefix,STATUS,-1,0);
+        let bridge=emit(&mut prefix,Op::Halt);
+        let mut entry=bridge;
+        for (key,value) in [(S,id),(S+1,v[0]),(S+2,v[1]),(S+3,v[2])]{
+            entry=constant(&mut prefix,key,value,entry);
+        }
+        let prefix_len=prefix.len();
+        let mut g=append(prefix,S,success,failure);
+        g.code[bridge]=Op::Const{dst:3,value:0,next:g.entry};
+        assert!(g.edges.iter().all(|e|*e>=prefix_len));
+        let mut expected=g.code.clone();
+        let mut w=World::with_strict_capacity(32,512,544).with_native_executable_edit_trace();
+        if disabled{w=w.with_native_patchnext_disabled();}
+        let mut p=Process::new(1,g.code.clone(),BUDGET);p.pc=entry;w.load(p).unwrap();
+        let mut steps=0;let mut edits=0;let mut suppressed=0;
+        while w.step(){
+            steps+=1;assert_eq!(w.total_compute_inventory(),Some(BUDGET-steps));
+            let ev=w.events().last().unwrap();
+            assert_eq!(ev.origin,Origin::Internal(1));assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+            match &ev.kind{
+                EventKind::ExecutableEdgePatched{node,before,after}=>{
+                    assert!(!disabled&&want.is_some());assert!(edits<3);
+                    assert_eq!(*node,g.edges[edits]);assert_eq!(*before,failure);
+                    let d=[id/81,(id%81)/9,id%9][edits] as usize;
+                    assert_eq!(*after,g.bases[edits]+d);
+                    expected[*node]=Op::Const{dst:3,value:0,next:*after};edits+=1;
+                },
+                EventKind::NativeCodeEditSuppressed{..}=>{assert!(disabled);suppressed+=1;},
+                _=>{},
+            }
+            if matches!(&ev.kind,EventKind::Halted){break;}
+        }
+        assert_eq!(w.process(1).unwrap().code.nodes,expected);
+        assert_eq!(w.cell(S+9),Some(i64::from(want.is_some())));
+        assert_eq!(w.cell(S+7),Some(i64::from(want.is_some())));
+        assert_eq!(w.cell(STATUS),Some(if want.is_some(){1}else{-1}));
+        assert_eq!(w.cell(S+8),want);
+        assert_eq!(edits,if want.is_some(){3}else{0});
+        assert_eq!(suppressed,usize::from(disabled));
+        println!("U26B CASE id={id} disabled={disabled} result={want:?} edits={edits} steps={steps}");
+    }
 }
