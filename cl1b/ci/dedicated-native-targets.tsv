@@ -94,3 +94,4 @@ cl1b_c39_r24nu25c_structural_family	.github/workflows/cl1b-r24nu25c-structural-f
 cl1b_c39_r24nu25d_old_family	.github/workflows/cl1b-r24nu25d-old-family.yml
 cl1b_c39_r24nu25e_dual_family	.github/workflows/cl1b-r24nu25e-dual-family.yml
 cl1b_c39_r24nu25fa_pair_prediction	.github/workflows/cl1b-r24nu25fa-pair-prediction.yml
+cl1b_c39_r24nu25fb_probe_selection	.github/workflows/cl1b-r24nu25fb-probe-selection.yml
