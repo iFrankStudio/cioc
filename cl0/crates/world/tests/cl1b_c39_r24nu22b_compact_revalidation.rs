@@ -80,12 +80,14 @@ fn graph()->(Vec<Op>,usize){
     let digit=stage(&mut c,advance);
     c[loop_head]=Op::Const{dst:3,value:0,next:digit};
 
+    // Share initialization too: r0 = remainder, r1 = first power.
+    let init=write(&mut c,POWER,1,reload);
+    let store=write(&mut c,REM,0,init);
     let mut choice=finish;
     for n in 1..=5_u32 {
         let power=8_i64.pow(n-1);
-        let init=constant(&mut c,POWER,power,reload);
-        let rem=write(&mut c,REM,0,init);
-        let sub=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:2,next:rem});
+        let set_power=emit(&mut c,Op::Const{dst:1,value:power,next:store});
+        let sub=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:2,next:set_power});
         let b=emit(&mut c,Op::Branch{test:1,nonzero:choice,zero:sub});
         let cmp=emit(&mut c,Op::LessThan{dst:1,lhs:0,rhs:2,next:b});
         choice=emit(&mut c,Op::Const{dst:2,value:8_i64.pow(n),next:cmp});
@@ -124,7 +126,7 @@ fn run(code:&[Op],entry:usize,id:i64,input:[i64;3],label:i64,budget:u64,expected
 
 #[test]
 fn u22b_compact_paid_revalidation(){
-    let (code,entry)=graph();assert!(code.len()<=160);
+    let (code,entry)=graph();assert!(code.len()<=160,"compact graph nodes={}",code.len());
     let mut peak=0;let mut total=0;let mut cases=0;
     for n in 0..=5_u32{
         for mut i in 0..6_usize.pow(n){
