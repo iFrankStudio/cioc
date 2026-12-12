@@ -1,0 +1,29 @@
+name: CL-1B R24N-U22b compact candidate revalidation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu22b-compact-revalidation.yml'
+      - 'cl0/crates/world/tests/cl1b_c39_r24nu22b_compact_revalidation.rs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  revalidation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify paid packed candidate revalidation
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu22b_compact_revalidation u22b_compact_paid_revalidation -- --exact --nocapture | tee "$RUNNER_TEMP/revalidation.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu22b-revalidation
+          path: ${{ runner.temp }}/revalidation.log
