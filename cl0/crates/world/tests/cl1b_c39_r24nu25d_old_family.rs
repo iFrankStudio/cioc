@@ -49,7 +49,7 @@ fn pos_less_len(c:&mut Vec<Op>,yes:usize,no:usize)->usize{
     let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let n=read(c,LEN,1,d);read(c,POS,0,n)
 }
-fn graph()->(Vec<Op>,usize,usize,usize,usize){
+pub(crate) fn graph()->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let candidate=emit(&mut c,Op::Halt);
