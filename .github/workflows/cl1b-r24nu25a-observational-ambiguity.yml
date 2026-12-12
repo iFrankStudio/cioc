@@ -1,0 +1,25 @@
+name: CL-1B R24N-U25a observational ambiguity
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu25a-observational-ambiguity.yml'
+      - 'cl1b/analysis/r24nu25a_observational_ambiguity.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reproduce exact finite-observation ambiguity
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu25a_observational_ambiguity.py | tee ambiguity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu25a-ambiguity
+          path: ambiguity.json
