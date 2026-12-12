@@ -72,7 +72,8 @@ fn atom(c:&mut Vec<Op>,d:usize,next:usize)->usize{
     let rhs=field(c,if d==5||d==6{2}else{1},1,op);
     field(c,0,0,rhs)
 }
-pub(crate) fn graph()->(Vec<Op>,usize,usize){
+pub(crate) fn graph()->(Vec<Op>,usize,usize){let (c,e,a,_,_)=graph_with_external(false);(c,e,a)}
+fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let check=emit(&mut c,Op::Halt);
@@ -95,6 +96,7 @@ pub(crate) fn graph()->(Vec<Op>,usize,usize){
     let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:equal});
     let label=field(&mut c,3,1,diff);
 
+    if !external{
     let mut atoms=0;
     for d in (0..9).rev(){
         let calc=atom(&mut c,d,label);
@@ -112,6 +114,7 @@ pub(crate) fn graph()->(Vec<Op>,usize,usize){
     }
     let guard_read=emit(&mut c,Op::Read{dst:0,address:3,next:guards});
     c[evaluate]=Op::Const{dst:3,value:G,next:guard_read};
+    }
 
     let admit=constant(&mut c,PTR,BEGIN,evaluate);
     let distinct=emit(&mut c,Op::Branch{test:2,nonzero:admit,zero:advance});
@@ -123,7 +126,7 @@ pub(crate) fn graph()->(Vec<Op>,usize,usize){
     for (key,value) in [(G,0),(T,0),(F,0),(ID,0),(PTR,BEGIN),(COUNT,0),(LAST,-1),(DONE,0)]{
         entry=constant(&mut c,key,value,entry);
     }
-    (c,entry,admit)
+    (c,entry,admit,evaluate,label)
 }
 
 fn oracle_atom(d:usize,[a,x,y]:[i64;3])->i64{
