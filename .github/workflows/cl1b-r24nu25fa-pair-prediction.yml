@@ -23,6 +23,7 @@ jobs:
           set -euo pipefail
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25fa_pair_prediction u25fa_paid_pair_prediction -- --exact --nocapture | tee "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25fa_pair_prediction u28a_shared_prediction_modes -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25fa_pair_prediction u28b_repeated_scoped_native_calls -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
