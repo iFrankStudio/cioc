@@ -54,8 +54,9 @@ fn history_field(c:&mut Vec<Op>,offset:i64,next:usize)->usize{
     let n=emit(c,Op::Const{dst:2,value:offset,next:a});read(c,HP,3,n)
 }
 pub(crate) fn graph_with_prediction()->(Vec<Op>,usize,usize){graph_with_modes(false)}
-pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize){
-    let (mut c,predict)=prediction::graph_with_modes(modes);
+pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize){let (c,e,p,_)=graph_with_core(modes);(c,e,p)}
+pub(crate) fn graph_with_core(modes:bool)->(Vec<Op>,usize,usize,usize){
+    let (mut c,predict,core)=prediction::graph_with_core(modes);
     if modes{for op in &mut c{if let Op::Const{dst:3,value,..}=op{if *value==114{*value=119;}}}}
     assert!(matches!(&c[0],Op::Halt));
     let halt=emit(&mut c,Op::Halt);
@@ -111,7 +112,7 @@ pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize){
         entry=constant(&mut c,key,value,entry);
     }
     if modes{entry=constant(&mut c,119,0,entry);}
-    (c,entry,predict)
+    (c,entry,predict,core)
 }
 pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_)=graph_with_prediction();(c,e)}
 fn oracle(old:i64,new:i64,v:[i64;3])->(i64,i64){
