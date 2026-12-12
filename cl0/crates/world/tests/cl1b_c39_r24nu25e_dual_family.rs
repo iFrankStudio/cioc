@@ -49,7 +49,7 @@ fn relocate(op:Op,base:usize)->Op{
         _=>panic!("unexpected structural opcode"),
     }
 }
-fn graph()->(Vec<Op>,usize,usize,usize){
+pub(crate) fn graph()->(Vec<Op>,usize,usize,usize){
     let (mut c,old_entry,old_admit,_,_)=old::graph();
     let (new,new_entry,new_admit)=structural::graph();
     let base=c.len();
@@ -70,7 +70,7 @@ fn graph()->(Vec<Op>,usize,usize,usize){
     let entry=constant(&mut c,BOTH_DONE,0,init);
     (c,entry,old_admit,base+new_admit)
 }
-fn old_recipes()->Vec<Vec<i64>>{
+pub(crate) fn old_recipes()->Vec<Vec<i64>>{
     let table=fixture::table();let mut out=vec![vec![]];let mut level=vec![vec![]];
     for _ in 0..5{
         let mut next=vec![];
@@ -84,11 +84,11 @@ fn old_recipes()->Vec<Vec<i64>>{
     }
     out
 }
-fn pack(p:&[i64])->i64{p.iter().fold(1,|a,d|8*a+d)}
+pub(crate) fn pack(p:&[i64])->i64{p.iter().fold(1,|a,d|8*a+d)}
 fn atom(d:usize,[a,x,y]:[i64;3])->i64{
     [a,x,y,a+x,a-x,a+y,a-y,i64::from(a<x),i64::from(x<a)][d]
 }
-fn predict(g:usize,t:usize,f:usize,v:[i64;3])->i64{
+pub(crate) fn predict(g:usize,t:usize,f:usize,v:[i64;3])->i64{
     let (i,j)=[(0,1),(0,2),(1,2)][g];atom(if v[i]==v[j]{t}else{f},v)
 }
 #[derive(Default)]
