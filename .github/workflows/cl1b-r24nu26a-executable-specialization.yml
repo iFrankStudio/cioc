@@ -21,7 +21,7 @@ jobs:
         working-directory: cl0
         run: |
           set -euo pipefail
-          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26a_executable_specialization u26a_native_executable_specialization -- --exact --nocapture | tee "$RUNNER_TEMP/native.log"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26a_executable_specialization -- --nocapture | tee "$RUNNER_TEMP/native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
