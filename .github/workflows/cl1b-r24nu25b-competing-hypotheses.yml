@@ -1,0 +1,25 @@
+name: CL-1B R24N-U25b competing hypotheses
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu25b-competing-hypotheses.yml'
+      - 'cl1b/analysis/r24nu25b_competing_hypotheses.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Screen structural alternatives and robust probe distances
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu25b_competing_hypotheses.py | tee hypotheses.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r24nu25b-hypotheses
+          path: hypotheses.json
