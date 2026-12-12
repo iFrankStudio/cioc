@@ -42,8 +42,9 @@ pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate
 #[path="c39_multislot/static_quotient.rs"]
 mod static_quotient;
 pub(crate) fn graph()->Graph{graph_with_quotient(false)}
-pub(crate) fn graph_with_quotient(compact:bool)->Graph{
-    let (c,entry)=review::graph();
+pub(crate) fn graph_with_quotient(compact:bool)->Graph{graph_with_shared(compact,false)}
+pub(crate) fn graph_with_shared(compact:bool,shared:bool)->Graph{
+    let (c,entry,_,_)=review::graph_with_shared(false,shared);
     let (mut c,entry)=if compact{static_quotient::quotient(c,entry)}else{(c,entry)};
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
