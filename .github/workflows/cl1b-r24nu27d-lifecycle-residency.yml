@@ -1,0 +1,53 @@
+name: CL-1B R24N-U27d lifecycle residency
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cl1b-r24nu27d-lifecycle-residency.yml'
+      - 'cl1b/analysis/r24nu27d_lifecycle_residency.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R24NJ_FAULT: recovering
+      U24B_MODE: enabled
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Materialize exact U24b enabled graph and observer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r24nu27d"
+          python3 cl1b/analysis/r24nu27d_lifecycle_residency.py instrument
+          git diff --check
+          test "$(git diff --name-only | wc -l)" = 3
+          git diff > "$RUNNER_TEMP/r24nu27d/observer.patch"
+      - name: Replay native lives under unchanged limits
+        working-directory: cl0
+        run: |
+          set -euo pipefail
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r22c_native_multislot_memory c39_r24k_customer_financed_cold_start -- --exact --nocapture > "$RUNNER_TEMP/r24nu27d/native.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/r24nu27d/native.log"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48933335382
+          name: r24nu24b-enabled
+          path: frozen
+      - name: Compare frozen lifecycle and audit actual resident graph
+        run: |
+          set -euo pipefail
+          python3 cl1b/analysis/r24nu27d_lifecycle_residency.py audit "$RUNNER_TEMP/r24nu27d/native.log" frozen/native.log > "$RUNNER_TEMP/r24nu27d/residency.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print({k:d[k] for k in ("status","nodes","visited","unvisited","paid","positive_epoch","requests","opcodes")}); print("bands:",d["bands"]); print("reflective sites:",len(d["reflective_sites"]),"potential literals:",d["potential_pc_literals"])' "$RUNNER_TEMP/r24nu27d/residency.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r24nu27d-lifecycle
+          path: ${{ runner.temp }}/r24nu27d/
