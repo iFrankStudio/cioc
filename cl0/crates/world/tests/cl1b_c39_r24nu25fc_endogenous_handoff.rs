@@ -53,14 +53,15 @@ fn relocate(op:Op,base:usize)->Op{
         _=>panic!("unexpected selector opcode"),
     }
 }
-pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) prediction_entry:usize,pub(crate) prediction_return:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize}
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) prediction_entry:usize,pub(crate) prediction_return:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize,shared_core:Option<usize>}
 pub(crate) fn graph()->Graph{graph_with_modes(false)}
-pub(crate) fn graph_with_modes(modes:bool)->Graph{
-    let (mut c,ce,oa,na)=census::graph();
-    let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
+pub(crate) fn graph_with_modes(modes:bool)->Graph{graph_with_shared(modes,false)}
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{
+    let (mut c,ce,oa,na,evaluate,label)=census::graph_with_external(shared);
+    let exits=c.iter().enumerate().filter_map(|(i,op)|(matches!(op,Op::Halt)&&(!shared||i!=evaluate)).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let base=c.len();
-    let (s,se,pe)=selector::graph_with_modes(modes);let end=base+s.len();
+    let (s,se,pe,core)=selector::graph_with_core(modes);let end=base+s.len();
     c.extend(s.into_iter().map(|op|relocate(op,base)));
     let halt=emit(&mut c,Op::Halt);
     let w=write(&mut c,NEW,0,base+se);
@@ -72,7 +73,26 @@ pub(crate) fn graph_with_modes(modes:bool)->Graph{
     c[exits[0]]=Op::Const{dst:3,value:0,next:both};
     let init=constant(&mut c,COUNT,0,ce);
     let entry=constant(&mut c,DONE,0,init);
-    Graph{code:c,entry,prediction_entry:base+pe,prediction_return:base,oa,na,selector_base:base,selector_end:end}
+    if shared{
+        let original=c[base].clone();let original=emit(&mut c,original);
+        let result=read(&mut c,NPRED,0,label);
+        let valid=equal(&mut c,VALID,1,result,halt);
+        let route=equal(&mut c,BOTH_DONE,1,original,valid);
+        c[base]=Op::Const{dst:3,value:0,next:route};
+        let mut next=constant(&mut c,VALID,0,base+core);
+        for (offset,key) in [(0,A),(1,X),(2,Y)].into_iter().rev(){
+            let w=write(&mut c,key,0,next);
+            let r=emit(&mut c,Op::Read{dst:0,address:3,next:w});
+            let a=emit(&mut c,Op::Add{dst:3,lhs:3,rhs:2,next:r});
+            let o=emit(&mut c,Op::Const{dst:2,value:offset,next:a});
+            next=read(&mut c,194,3,o);
+        }
+        for (src,dst) in [(190,228),(191,229),(192,230)].into_iter().rev(){
+            let w=write(&mut c,dst,0,next);next=read(&mut c,src,0,w);
+        }
+        assert!(matches!(&c[evaluate],Op::Halt));c[evaluate]=Op::Const{dst:3,value:0,next};
+    }
+    Graph{code:c,entry,prediction_entry:base+pe,prediction_return:base,oa,na,selector_base:base,selector_end:end,shared_core:shared.then_some(base+core)}
 }
 fn old_prediction(mut id:i64,v:[i64;3])->i64{
     let mut digits=vec![];
@@ -97,7 +117,7 @@ struct Run{
     old_ids:Vec<i64>,new_ids:Vec<i64>,old_fits:Vec<(i64,i64)>,new_fits:Vec<i64>,
     old_done:Option<u64>,new_done:Option<u64>,ready:Option<u64>,both:Option<u64>,
     old_copy:Option<u64>,new_copy:Option<u64>,first_prediction:Option<u64>,select_done:Option<u64>,
-    calls:usize,rows:Vec<[i64;5]>,selector_entered:bool,
+    calls:usize,rows:Vec<[i64;5]>,selector_entered:bool,census_calls:usize,
 }
 fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
     let mut w=World::with_strict_capacity(224,1200,1424);
@@ -118,7 +138,16 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
         let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
         if ev.pc==g.oa{assert!(r.old_done.is_none());r.old_ids.push(w.cell(OLD_ID).unwrap());}
         if ev.pc==g.na{assert!(r.old_done.is_some()&&r.new_done.is_none());r.new_ids.push(w.cell(NEW_ID).unwrap());}
-        if (g.selector_base..g.selector_end).contains(&ev.pc){
+        if g.shared_core.is_some()&&r.both.is_none(){
+            assert_ne!(ev.pc,g.prediction_entry,"full decoder entered during census");
+            if g.shared_core==Some(ev.pc){
+                let p=w.cell(194).unwrap();let v=[A,X,Y].map(|k|w.cell(k).unwrap());
+                assert_eq!(v,[w.cell(p).unwrap(),w.cell(p+1).unwrap(),w.cell(p+2).unwrap()]);
+                assert_eq!([228,229,230].map(|k|w.cell(k)),[190,191,192].map(|k|w.cell(k)));
+                assert_eq!(w.cell(VALID),Some(0));r.census_calls+=1;
+            }
+        }
+        if (g.selector_base..g.selector_end).contains(&ev.pc)&&(g.shared_core.is_none()||r.both.is_some()){
             assert!(r.both.is_some()&&r.ready.is_some()&&r.old_copy.is_some()&&r.new_copy.is_some());
             r.selector_entered=true;
             if let EventKind::CellRead{key,..}=&ev.kind{
@@ -127,7 +156,7 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
         }
         if let EventKind::CellWritten{key,value}=&ev.kind{
             assert!((100..=112).contains(key)||(120..125).contains(key)||(190..=199).contains(key)
-                ||(220..=238).contains(key)||(OUTPUT..OUTPUT+15).contains(key));
+                ||(220..=238).contains(key)||(g.shared_core.is_some()&&*key==239)||(OUTPUT..OUTPUT+15).contains(key));
             match (*key,*value){
                 (OLD_LAST,v) if v>=0=>r.old_fits.push((v,w.cell(OLD_BAD).unwrap())),
                 (NEW_LAST,v) if v>=0=>r.new_fits.push(v),
@@ -150,6 +179,11 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
                 (NEW,v)=>{
                     assert!(r.old_copy.is_some());assert_eq!(w.cell(NEW_LAST),Some(v));
                     assert_eq!(r.new_fits,vec![v]);assert!(r.new_copy.replace(r.steps).is_none());
+                },
+                (VALID,1) if g.shared_core.is_some()&&r.both.is_none()=>{
+                    let v=[A,X,Y].map(|k|w.cell(k).unwrap());
+                    let [g,t,f]=[190,191,192].map(|k|w.cell(k).unwrap() as usize);
+                    assert_eq!(w.cell(NPRED),Some(census::predict(g,t,f,v)));
                 },
                 (VALID,1)=>{
                     assert!(r.selector_entered);
@@ -195,8 +229,11 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
 }
 
 #[test]
-fn u25fc_endogenous_probe_handoff(){
-    let g=graph();assert!(g.code.len()<=1200);
+fn u25fc_endogenous_probe_handoff(){audit_handoff(false)}
+#[test]
+fn u28e_shared_endogenous_handoff(){audit_handoff(true)}
+fn audit_handoff(shared:bool){
+    let g=graph_with_shared(shared,shared);assert!(g.code.len()<=1200);
     let recipes=census::old_recipes();
     let old_ids=recipes.iter().map(|p|census::pack(p)).collect::<Vec<_>>();assert_eq!(old_ids.len(),3739);
     let mut family=vec![];
@@ -223,6 +260,14 @@ fn u25fc_endogenous_probe_handoff(){
             records.iter().all(|r|census::predict(g,t,f,[r[0],r[1],r[2]])==r[3]).then_some((g*81+t*9+f) as i64)
         }).collect::<Vec<_>>();
         let r=run(&g,&records,BUDGET);
+        if shared{
+            let want_calls=family.iter().map(|&(g,t,f)|records.iter().position(|v|census::predict(g,t,f,[v[0],v[1],v[2]])!=v[3]).map_or(records.len(),|i|i+1)).sum::<usize>();
+            assert_eq!(r.census_calls,want_calls);
+            let baseline=graph();let a=run(&baseline,&records,BUDGET);
+            assert_eq!(a.old_ids,r.old_ids);assert_eq!(a.new_ids,r.new_ids);
+            assert_eq!(a.old_fits,r.old_fits);assert_eq!(a.new_fits,r.new_fits);assert_eq!(a.rows,r.rows);
+            println!("U28E CASE name={name} core_calls={} baseline_steps={} shared_steps={} baseline_nodes={} shared_nodes={} baseline_cells={} shared_cells={}",r.census_calls,a.steps,r.steps,baseline.code.len(),g.code.len(),a.cells,r.cells);
+        }
         assert_eq!(r.old_ids,old_ids);assert_eq!(r.new_ids,new_ids);
         assert_eq!(r.old_fits,old_fits);assert_eq!(r.new_fits,new_fits);
         let eligible=old_fits.len()==1&&old_fits[0].1!=-1&&new_fits.len()==1;
@@ -253,4 +298,5 @@ fn u25fc_endogenous_probe_handoff(){
         }
     }
     println!("U25FC NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",g.code.len());
+    if shared{println!("U28E NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",g.code.len());}
 }
