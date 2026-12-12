@@ -20,6 +20,8 @@ def instrument():
          """let same=compare_range(c,4000,U23_PENDING,1,check,bad);
     let checked=equal_const(c,U23_OK,1,same,bad);
     let ready=emit(c,Op::Branch{test:0,nonzero:checked,zero:bad});"""),
+        ("let bad=write_const(c,U23_OK,0,next);\n    u23_gate(c,bad,next)",
+         "let bad=write_const(c,U21_READY,0,next);let bad=write_const(c,U23_OK,0,bad);\n    equal_const(c,U21_ACTIVE,1,bad,next)"),
         ("let invalid=write_const(c,U23_OK,0,resume);",
          """let invalid=write_const(c,U21_READY,0,resume);
     let invalid=write_const(c,U23_OK,0,invalid);"""),
