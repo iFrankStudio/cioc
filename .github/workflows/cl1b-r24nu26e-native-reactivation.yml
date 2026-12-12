@@ -25,6 +25,7 @@ jobs:
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26e_native_reactivation u27a_actual_phase_residency -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26e_native_reactivation u27b_exact_cognitive_quotient -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26e_native_reactivation u27c_phase_disjoint_scratch_reuse -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu26e_native_reactivation u28g_shared_executable_evolution -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
