@@ -56,7 +56,7 @@ fn operation(c:&mut Vec<Op>,d:usize,acc:i64,next:usize)->usize{
     let rhs=read(c,if d==2||d==3{Y}else{X},1,op);
     read(c,acc,0,rhs)
 }
-fn graph()->(Vec<Op>,usize){
+pub(crate) fn graph()->(Vec<Op>,usize){
     let mut c=vec![Op::Halt];
     let commit=constant(&mut c,VALID,1,0);
     let publish=write(&mut c,NPRED,0,commit);
