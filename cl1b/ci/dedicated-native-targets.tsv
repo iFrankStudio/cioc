@@ -90,3 +90,4 @@ cl1b_c39_r24nu21b_paid_allocation	.github/workflows/cl1b-r24nu21b-paid-allocatio
 cl1b_c39_r24nu21d_paid_revalidation	.github/workflows/cl1b-r24nu21d-paid-revalidation.yml
 cl1b_c39_r24nu22b_compact_revalidation	.github/workflows/cl1b-r24nu22b-compact-revalidation.yml
 cl1b_c39_r24nu23a_ordered_outcomes	.github/workflows/cl1b-r24nu23a-ordered-outcomes.yml
+cl1b_c39_r24nu25c_structural_family	.github/workflows/cl1b-r24nu25c-structural-family.yml
