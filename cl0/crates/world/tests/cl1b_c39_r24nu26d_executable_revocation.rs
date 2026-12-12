@@ -36,8 +36,9 @@ fn inc(c:&mut Vec<Op>,key:i64,next:usize)->usize{
     let w=write(c,key,0,next);let a=emit(c,Op::Add{dst:0,lhs:0,rhs:1,next:w});
     let v=emit(c,Op::Const{dst:1,value:1,next:a});read(c,key,0,v)
 }
-pub(crate) fn graph()->compiled::Graph{
-    let mut g=compiled::graph();let c=&mut g.code;
+pub(crate) fn graph()->compiled::Graph{graph_with_quotient(false)}
+pub(crate) fn graph_with_quotient(compact:bool)->compiled::Graph{
+    let mut g=compiled::graph_with_quotient(compact);let c=&mut g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let commits=c.iter().filter_map(|op|{
