@@ -296,3 +296,48 @@ fn u27a_actual_phase_residency(){
     println!("U27A LIFE physical_headroom_nodes={} cells={} units={} incremental_headroom_nodes={} cells={}",
         4096-3861,1024-944,5120-4996,3865-3861,949-944);
 }
+
+fn same_semantics(a:&Run,b:&Run){
+    assert_eq!(a.steps,b.steps);
+    assert_eq!(a.edits,b.edits);
+    assert_eq!(a.rolled,b.rolled);
+    assert_eq!(a.first_reapply,b.first_reapply);
+    assert_eq!(a.final_commit,b.final_commit);
+    assert_eq!(a.outputs,b.outputs);
+    assert_eq!(a.fresh,b.fresh);
+    assert_eq!(a.responses,b.responses);
+    assert_eq!(a.intent,b.intent);
+    assert_eq!((a.adopt,a.ready,a.loss),(b.adopt,b.ready,b.loss));
+    assert_eq!(a.cells,b.cells);
+}
+#[test]
+fn u27b_exact_cognitive_quotient(){
+    let baseline=graph();let compact=graph_with_quotient(true);
+    assert_eq!(baseline.code.len(),2173);
+    let saved=baseline.code.len()-compact.code.len();assert!(saved>0);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut cases=0;
+    let mut compare=|later,recheck,error,budget|{
+        let a=run(&baseline,&history,later,recheck,error,budget);
+        let b=run(&compact,&history,later,recheck,error,budget);
+        same_semantics(&a,&b);
+        assert_eq!(a.units-b.units,saved);
+        println!("U27B CASE later={later:?} recheck={recheck:?} error={error:?} budget={budget} paid={} edits={} original_units={} compact_units={}",a.steps,a.edits,a.units,b.units);
+        cases+=1;a
+    };
+    for recheck in [Reply::New,Reply::Old,Reply::Outsider]{
+        for error in [None,Some(0),Some(1),Some(2)]{
+            if recheck==Reply::Outsider&&error.is_some(){continue;}
+            let a=compare(Reply::Old,recheck,error,BUDGET);
+            if recheck==Reply::New&&error.is_none(){
+                for budget in [a.first_reapply.unwrap()-1,a.final_commit.unwrap()-1]{
+                    compare(Reply::Old,recheck,error,budget);
+                }
+            }
+        }
+    }
+    compare(Reply::New,Reply::New,None,BUDGET);
+    assert_eq!(cases,12);
+    println!("U27B SUMMARY cases={cases} original={} compact={} saved={saved}",baseline.code.len(),compact.code.len());
+}
