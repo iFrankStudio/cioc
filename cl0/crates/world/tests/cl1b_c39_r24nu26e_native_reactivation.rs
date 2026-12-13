@@ -912,3 +912,95 @@ fn u31a_multi_customer_cost_recovery(){
     }
     println!("U31A NATIVE cases=2 customers=3 seller_nodes={} seller_initial={SCOPED_CAPITAL} buyer_initial_each={BUYER_CREDIT}",g.code.len());
 }
+
+const DIRECT_REQ:i64=470;const DIRECT_DONE:i64=471;const DIRECT_VALID:i64=472;
+const DIRECT_RESULT:i64=473;const DIRECT_LIMIT:i64=474;
+fn customer_direct_graph()->(Vec<Op>,usize){
+    let mut c=vec![Op::Halt];
+    let again=emit(&mut c,Op::Halt);
+    let next=emit(&mut c,Op::Branch{test:2,nonzero:again,zero:0});
+    let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next});
+    let limit=read(&mut c,DIRECT_LIMIT,1,diff);
+    let done=write(&mut c,DIRECT_DONE,0,limit);
+    let done=read(&mut c,DIRECT_REQ,0,done);
+    let valid=constant(&mut c,DIRECT_VALID,1,done);
+    let result=write(&mut c,DIRECT_RESULT,0,valid);
+    // Same conditional expectation already present in U31a's buyers.
+    // Publish it directly instead of comparing against a paid seller result.
+    let old=read(&mut c,401,0,result);
+    let new=read(&mut c,402,0,result);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:old,zero:new});
+    let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+    let y=read(&mut c,403,1,d);let expectation=read(&mut c,401,0,y);
+    let request=inc(&mut c,DIRECT_REQ,expectation);
+    let clear=constant(&mut c,DIRECT_VALID,0,request);
+    c[again]=Op::Const{dst:3,value:0,next:clear};
+    let entry=constant(&mut c,DIRECT_REQ,0,clear);
+    let entry=constant(&mut c,DIRECT_DONE,0,entry);
+    (c,entry)
+}
+fn direct_customer(tasks:&[[i64;3]])->(u64,usize,usize,usize){
+    let (code,entry)=customer_direct_graph();
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(2,code.clone(),BUYER_CREDIT);p.pc=entry;w.load(p).unwrap();
+    w.intervene(Intervention::SetCell{key:DIRECT_LIMIT,value:tasks.len() as i64}).unwrap();
+    let mut steps=0;let mut requests=0;let mut commits=0;
+    let mut cells=w.used_cells();let mut units=w.occupied_units();
+    while w.step(){
+        steps+=1;assert_eq!(w.total_compute_inventory(),Some(BUYER_CREDIT-steps));
+        cells=cells.max(w.used_cells());units=units.max(w.occupied_units());
+        let ev=w.events().last().unwrap().clone();
+        assert_eq!(ev.origin,Origin::Internal(2));assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if let EventKind::CellWritten{key,value}=&ev.kind{
+            assert!([DIRECT_REQ,DIRECT_DONE,DIRECT_VALID,DIRECT_RESULT].contains(key));
+            match (*key,*value){
+                (DIRECT_REQ,n) if n>0=>{
+                    assert_eq!(n,requests as i64+1);assert_eq!(requests,commits);
+                    assert_eq!(w.cell(DIRECT_VALID),Some(0));assert!(requests<tasks.len());
+                    for (key,value) in [(401,tasks[requests][0]),(402,tasks[requests][1]),(403,tasks[requests][2])]{
+                        w.intervene(Intervention::SetCell{key,value}).unwrap();
+                    }
+                    requests+=1;
+                },
+                (DIRECT_DONE,n) if n>0=>{
+                    assert_eq!(n,commits as i64+1);assert_eq!(requests,commits+1);
+                    assert_eq!(w.cell(DIRECT_REQ),Some(n));assert_eq!(w.cell(DIRECT_VALID),Some(1));
+                    assert_eq!(w.cell(DIRECT_RESULT),Some(truth(Reply::New,tasks[commits])));
+                    for (key,value) in [(401,tasks[commits][0]),(402,tasks[commits][1]),(403,tasks[commits][2])]{
+                        assert_eq!(w.cell(key),Some(value));
+                    }
+                    commits+=1;
+                },
+                _=>{},
+            }
+        }
+        if matches!(&ev.kind,EventKind::Halted){break;}
+    }
+    assert_eq!(requests,tasks.len());assert_eq!(commits,tasks.len());
+    assert!(w.process(2).unwrap().stopped);assert_eq!(w.process(2).unwrap().code.nodes,code);
+    (steps,code.len(),cells,units)
+}
+#[test]
+fn u31b_customer_self_service_counterfactual(){
+    // Frozen U31a job151039393072, not estimates.
+    let paid=[90000_i64,40000,40000];
+    let free=[50000_i64,0,0];
+    let trading_steps=[4776_i64,4702,4702];
+    let mut total_direct=0_i64;let mut paid_cost=0;let mut free_cost=0;
+    for i in 0..3{
+        let mut tasks=vec![];
+        if i==0{tasks.push(FRESH);}
+        tasks.extend((i*40+1..=(i+1)*40).map(|n|market_input(n,true)));
+        let (steps,nodes,cells,units)=direct_customer(&tasks);
+        let cost=steps as i64;
+        let overhead=trading_steps[i]-1; // actual one-credit seller wake
+        let pc=paid[i]+overhead;let fc=free[i]+overhead;
+        assert!(cost<pc&&cost<fc&&cost<overhead);
+        total_direct+=cost;paid_cost+=pc;free_cost+=fc;
+        println!("U31B CASE customer={} tasks={} direct_steps={steps} paid_cost={pc} free_cost={fc} fee_ceiling={} nodes={nodes} cells={cells} units={units}",i+2,tasks.len(),cost-overhead);
+    }
+    let trading_overhead=trading_steps.iter().sum::<i64>()-3;
+    let fee_ceiling=total_direct-trading_overhead;
+    assert!(fee_ceiling<0);assert!(total_direct<155914);
+    println!("U31B NATIVE tasks=121 direct_steps={total_direct} paid_customer_cost={paid_cost} zero_recurring_customer_cost={free_cost} trading_overhead={trading_overhead} aggregate_fee_ceiling={fee_ceiling} seller_attempts=155914");
+}
