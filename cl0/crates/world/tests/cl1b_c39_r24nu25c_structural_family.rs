@@ -1193,3 +1193,171 @@ fn u31g_public_pool_competition(){
     }
     println!("U31G NATIVE cases=6 protected_reserve=false");
 }
+
+const CUSTODY:i64=111;
+struct CustodySeller{code:Vec<Op>,entry:usize,transfer:usize,resume:usize}
+fn custody_seller()->CustodySeller{
+    let (mut c,e,_)=first_fit_graph(false);
+    let halt=emit(&mut c,Op::Halt);
+    let full=constant(&mut c,RESTORE,1,halt);
+    let partial=constant(&mut c,RESTORE,-1,halt);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:partial,zero:full});
+    let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+    let add=emit(&mut c,Op::Add{dst:1,lhs:1,rhs:2,next:diff});
+    let paid=emit(&mut c,Op::Const{dst:2,value:KNOWLEDGE_PRICE-1,next:add});
+    let rejected=emit(&mut c,Op::Const{dst:2,value:-1,next:add});
+    let yes=read(&mut c,CUSTODY,1,paid);
+    let no=read(&mut c,CUSTODY,1,rejected);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:no,zero:yes});
+    let d=emit(&mut c,Op::Sub{dst:2,lhs:1,rhs:2,next:b});
+    let one=emit(&mut c,Op::Const{dst:2,value:1,next:d});
+    let receipt=read(&mut c,RECEIPT,1,one);
+    let resume=emit(&mut c,Op::SenseOwnCredits{dst:0,next:receipt});
+    let transfer=emit(&mut c,Op::TransferCompute{recipient:2,amount:0,next:resume});
+    let recipient=emit(&mut c,Op::Const{dst:2,value:2,next:transfer});
+    let save=write(&mut c,CUSTODY,0,recipient);
+    let sub=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:1,next:save});
+    let six=emit(&mut c,Op::Const{dst:1,value:6,next:sub});
+    c[0]=Op::SenseOwnCredits{dst:0,next:six};
+    let entry=constant(&mut c,RESTORE,0,e);
+    CustodySeller{code:c,entry,transfer,resume}
+}
+fn custody_buyer(withheld:i64,no_return:bool)->(Vec<Op>,usize){
+    let (mut c,e)=buyer_graph_dormant(true);
+    let commits=c.iter().filter_map(|op|{
+        if let Op::Const{dst:0,value:v,next:a}=op{
+            if [1,-1].contains(v){
+                if let Op::Const{dst:3,value:RECEIPT,next:w}=&c[*a]{
+                    if matches!(&c[*w],Op::Write{address:3,value:0,..}){return Some((*v,*w));}
+                }
+            }
+        }
+        None
+    }).collect::<Vec<_>>();
+    assert_eq!(commits.len(),2);
+    for (verdict,w) in commits{
+        let halt=emit(&mut c,Op::Halt);
+        let next=if no_return{halt}else{
+            let transfer=emit(&mut c,Op::TransferCompute{recipient:2,amount:0,next:halt});
+            let recipient=emit(&mut c,Op::Const{dst:2,value:1,next:transfer});
+            let add=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:1,next:recipient});
+            let adjust=emit(&mut c,Op::Const{dst:1,value:if verdict==1{KNOWLEDGE_PRICE-withheld}else{-withheld},next:add});
+            read(&mut c,CUSTODY,0,adjust)
+        };
+        c[w]=Op::Write{address:3,value:0,next};
+    }
+    (c,e)
+}
+#[derive(Default,Debug)]
+struct CustodyRun{
+    seller:u64,buyer:u64,principal:u64,restitution:u64,sleep_ticks:u64,
+    verdict:Option<i64>,status:i64,seller_credit:u64,buyer_credit:u64,
+    pool:u64,seller_stopped:bool,
+}
+fn custody_exchange(seller_rows:&[[i64;4]],buyer_rows:&[[i64;4]],withheld:i64,no_return:bool)->CustodyRun{
+    let sc=custody_seller();let (bc,be)=custody_buyer(withheld,no_return);
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,sc.code.clone(),CAPITAL);p.pc=sc.entry;w.load(p).unwrap();
+    let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,seller_rows);install_rows(&mut w,V_BEGIN,buyer_rows);
+    let mut r=CustodyRun::default();let mut sleeping=false;let mut checked=0_usize;
+    let mut offered=false;let mut resumed=false;
+    loop{
+        let before=w.process(1).unwrap().credits;
+        let buyer_before=w.process(2).unwrap().credits;
+        let pool=w.available_compute_pool();
+        if !w.step(){break;}
+        let ev=w.events().last().unwrap().clone();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if sleeping{
+            assert_eq!(before,0);assert_eq!(ev.process,2);
+            assert_eq!(w.process(1).unwrap().pc,sc.resume);
+            assert!(!w.process(1).unwrap().stopped);r.sleep_ticks+=1;
+        }
+        if ev.process==1{
+            r.seller+=1;
+            assert_eq!(pool,w.available_compute_pool(),"seller must not use public pool");
+            if ev.pc==sc.transfer{
+                assert!(offered&&!sleeping&&r.principal==0);assert_eq!(buyer_before,0);
+                assert_eq!(w.process(1).unwrap().credits,0);
+                r.principal=w.process(2).unwrap().credits-buyer_before;
+                assert_eq!(r.principal,before-1);assert_eq!(w.cell(CUSTODY),Some(r.principal as i64));
+                assert_eq!(w.process(1).unwrap().pc,sc.resume);sleeping=true;
+            }
+            if ev.pc==sc.resume{
+                assert!(!sleeping&&!resumed);assert_eq!(before,r.restitution);assert!(r.verdict.is_some());
+                resumed=true;
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==OFFER&&*value==1{assert!(!offered);offered=true;assert_eq!(w.cell(LAST),Some(90));}
+                if *key==RESTORE&&*value!=0{
+                    assert!(resumed&&r.status==0);r.status=*value;
+                }
+            }
+        }else{
+            assert_eq!(ev.process,2);r.buyer+=1;
+            let gain=w.process(1).unwrap().credits-before;
+            if gain>0{
+                assert!(sleeping&&!no_return&&r.restitution==0);
+                let fee=if r.verdict==Some(1){KNOWLEDGE_PRICE}else{assert_eq!(r.verdict,Some(-1));0};
+                assert_eq!(gain,(r.principal as i64+fee-withheld) as u64);
+                assert_eq!(w.process(2).unwrap().credits,buyer_before-1-gain);
+                r.restitution=gain;sleeping=false;
+            }
+            if let EventKind::CellRead{key,..}=&ev.kind{
+                assert!(!(BEGIN..END).contains(key));
+                if (G..=CUSTODY).contains(key){assert!([LAST,OFFER,CUSTODY].contains(key));}
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==S_VALID&&*value==1{
+                    let row=buyer_rows[checked];assert_eq!(w.cell(V_PTR),Some(V_BEGIN+4*checked as i64));
+                    let [a,x,y,_]=row;assert_eq!(w.cell(S_OUT),Some(if a==y{x}else{a}));checked+=1;
+                }
+                if *key==RECEIPT{
+                    assert!(r.verdict.replace(*value).is_none());assert_eq!(checked,27);
+                }
+            }
+        }
+        assert_eq!(w.total_compute_inventory(),Some(2*CAPITAL-r.seller-r.buyer));
+    }
+    assert!(offered&&r.verdict.is_some()&&r.principal>0&&r.sleep_ticks>0);
+    r.seller_credit=w.process(1).unwrap().credits;r.buyer_credit=w.process(2).unwrap().credits;
+    r.pool=w.available_compute_pool();assert_eq!(r.pool,0);
+    r.seller_stopped=w.process(1).unwrap().stopped;
+    assert!(w.process(2).unwrap().stopped);
+    assert_eq!(r.seller_credit,CAPITAL-r.seller-r.principal+r.restitution);
+    assert_eq!(r.buyer_credit,CAPITAL-r.buyer+r.principal-r.restitution);
+    assert_eq!(r.status,w.cell(RESTORE).unwrap());
+    assert_eq!(r.seller_stopped,!no_return);assert_eq!(resumed,!no_return);
+    if no_return{
+        assert!(sleeping);assert_eq!(r.seller_credit,0);assert_eq!(r.status,0);
+        assert_eq!(w.process(1).unwrap().pc,sc.resume);
+    }
+    assert_eq!(w.process(1).unwrap().code.nodes,sc.code);assert_eq!(w.process(2).unwrap().code.nodes,bc);
+    check_rows(&w,BEGIN,seller_rows);check_rows(&w,V_BEGIN,buyer_rows);
+    r
+}
+#[test]
+fn u31h_delegated_custody_restitution(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let seller=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut mismatched=seller.clone();mismatched[26][3]+=1000;
+    let mut control:Option<CustodyRun>=None;
+    for (name,withheld,no_return,reject) in [("full",0,false,false),("short_one",1,false,false),
+        ("short_thousand",1000,false,false),("rejected",0,false,true),("no_return",0,true,false)]{
+        let r=custody_exchange(&seller,if reject{&mismatched}else{&seller},withheld,no_return);
+        assert_eq!(r.verdict,Some(if reject{-1}else{1}));
+        assert_eq!(r.status,if no_return{0}else if withheld>0{-1}else{1});
+        if let Some(a)=&control{
+            assert_eq!(r.principal,a.principal);
+            if withheld>0{
+                assert_eq!(r.buyer,a.buyer);assert_eq!(r.seller,a.seller);
+                assert_eq!(a.seller_credit-r.seller_credit,withheld as u64);
+            }
+        }
+        println!("U31H CASE name={name} principal={} restitution={} verdict={:?} status={} seller_steps={} buyer_steps={} seller_credit={} buyer_credit={} pool={} sleep_ticks={} seller_stopped={}",
+            r.principal,r.restitution,r.verdict,r.status,r.seller,r.buyer,r.seller_credit,r.buyer_credit,r.pool,r.sleep_ticks,r.seller_stopped);
+        if name=="full"{control=Some(r);}
+    }
+    println!("U31H NATIVE cases=5 protected_reserve=false trust_required=true");
+}
