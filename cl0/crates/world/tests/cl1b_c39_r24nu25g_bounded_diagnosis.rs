@@ -47,16 +47,18 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
 }
 pub(crate) fn graph_with_prediction()->(Vec<Op>,usize,usize,usize){graph_with_modes(false)}
 pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){graph_with_shared(modes,false)}
-pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){
-    let g=prep::graph_with_shared(modes,shared);let pe=g.prediction_entry;let pr=g.prediction_return;let mut c=g.code;
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){graph_with_scope(modes,shared,false)}
+pub(crate) fn graph_with_scope(modes:bool,shared:bool,tier:bool)->(Vec<Op>,usize,usize,usize){
+    let g=prep::graph_with_scope(modes,shared,tier);let pe=g.prediction_entry;let pr=g.prediction_return;let mut c=g.code;
     let exits=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert!(!exits.is_empty());
     let halt=emit(&mut c,Op::Halt);
     let done=constant(&mut c,DONE,1,halt);
+    let unknown=if tier{let request=constant(&mut c,201,1,done);equal(&mut c,114,1,request,done)}else{done};
     let old=constant(&mut c,DECISION,1,done);
     let new=constant(&mut c,DECISION,2,done);
-    let old_ok=less(&mut c,NEW_LOSS,2,done,old);
-    let old_bad=less(&mut c,NEW_LOSS,2,new,done);
+    let old_ok=less(&mut c,NEW_LOSS,2,unknown,old);
+    let old_bad=less(&mut c,NEW_LOSS,2,new,unknown);
     let mut next=less(&mut c,OLD_LOSS,2,old_ok,old_bad);
     for i in (0..3_i64).rev(){
         let addr=OUTPUT+5*i;
@@ -69,12 +71,13 @@ pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,us
     let count=equal(&mut c,COUNT,3,next,halt);
     let selected=equal(&mut c,SELECT_DONE,1,count,halt);
     let ready=equal(&mut c,READY,1,selected,halt);
-    let both=equal(&mut c,BOTH,1,ready,halt);
+    let both=equal(&mut c,if tier{200}else{BOTH},1,ready,halt);
     for i in exits{c[i]=Op::Const{dst:3,value:0,next:both};}
     let mut entry=g.entry;
     for (key,value) in [(REQUEST,0),(OLD_LOSS,0),(NEW_LOSS,0),(DECISION,0),(DONE,0)]{
         entry=constant(&mut c,key,value,entry);
     }
+    if tier{entry=constant(&mut c,201,0,entry);}
     (c,entry,pe,pr)
 }
 fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_prediction();(c,e)}
