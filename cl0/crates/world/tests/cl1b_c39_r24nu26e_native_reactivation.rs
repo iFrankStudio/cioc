@@ -640,8 +640,9 @@ fn buyer_graph(m:Market)->Vec<Op>{
     c
 }
 fn market_graph()->Graph{market_graph_variant(false)}
-fn market_graph_variant(repeated:bool)->Graph{
-    let mut g=graph_with_shared(true,true);let c=&mut g.code;
+fn market_graph_variant(repeated:bool)->Graph{market_graph_scope(repeated,false)}
+fn market_graph_scope(repeated:bool,tier:bool)->Graph{
+    let mut g=graph_with_scope(true,true,tier);let c=&mut g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let commits=c.iter().filter_map(|op|{
@@ -778,4 +779,72 @@ fn u30d_scoped_executable_evolution(){
     compare(Reply::New,Reply::New,None);
     assert_eq!(cases,13);
     println!("U30D NATIVE cases={cases} baseline_nodes={} scoped_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.code.len(),scoped.code.len());
+}
+
+const SCOPED_CAPITAL:u64=152_500;
+fn audit_full_low_capital_prefix(g:&Graph,history:&[[i64;4]]){
+    let mut w=World::with_strict_capacity(1024,4096,5120).with_native_executable_edit_trace();
+    let mut p=Process::new(1,g.code.clone(),SCOPED_CAPITAL);p.pc=g.entry;w.load(p).unwrap();
+    let m=Market{reward:50000,law:Reply::New,repeat:Some(RepeatMarket{reward:1000,reject_second:false})};
+    w.load(Process::new(2,buyer_graph(m),BUYER_CREDIT)).unwrap();
+    for (i,row) in history.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
+        w.intervene(Intervention::SetCell{key:2000+(4*i+j) as i64,value:v}).unwrap();
+    }}
+    let table=fixture::table();
+    for row in 0..7{for d in 0..6{
+        w.intervene(Intervention::SetCell{key:140+(row*6+d) as i64,
+            value:i64::from(table[row*8..row*8+6].contains(&(d as i64)))}).unwrap();
+    }}
+    let mut seller=0_u64;let mut buyer=0_u64;
+    while w.step(){
+        let ev=w.events().last().unwrap();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)|EventKind::Halted|EventKind::ExecutableEdgePatched{..}));
+        if ev.process==1{seller+=1;}else{assert_eq!(ev.process,2);buyer+=1;}
+        assert_eq!(w.total_compute_inventory(),Some(SCOPED_CAPITAL+BUYER_CREDIT-seller-buyer));
+        if let EventKind::CellWritten{key,value}=&ev.kind{
+            assert!(!(*value>0&&[112,197,199,250,262,409,446,460,461,462,463].contains(key)));
+        }
+    }
+    assert_eq!(seller,SCOPED_CAPITAL);assert_eq!(buyer,4);
+    assert_eq!(w.process(1).unwrap().credits,0);assert_eq!(w.process(2).unwrap().credits,0);
+    assert_eq!(w.process(1).unwrap().code.nodes,g.code);
+    assert_eq!(w.available_compute_pool(),BUYER_CREDIT-buyer);
+    println!("U30E CENSORED full_search seller_initial={SCOPED_CAPITAL} seller_steps={seller} buyer_steps={buyer} paid=0 publication=0");
+}
+#[test]
+fn u30e_low_capital_scoped_market(){
+    let base=market_graph_variant(true);let scoped=market_graph_scope(true,true);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    audit_full_low_capital_prefix(&base,&history);
+    for (name,recheck,first,recurring,reject_second,requests,ack,paid) in [
+        ("recurring_paid",Reply::New,50000,1000,false,4,5,54000),
+        ("recurring_free",Reply::New,50000,0,false,4,5,50000),
+        ("second_rejected",Reply::New,50000,1000,true,2,-1,51000),
+        ("first_free",Reply::New,0,1000,false,0,1,0),
+        ("unknown",Reply::Outsider,50000,1000,false,0,-1,0)]{
+        let m=Market{reward:first,law:Reply::New,repeat:Some(RepeatMarket{reward:recurring,reject_second})};
+        let a=run_configured(&base,&history,Reply::Old,recheck,None,SELLER_CREDIT,false,Some(m));
+        let b=run_configured(&scoped,&history,Reply::Old,recheck,None,SCOPED_CAPITAL,false,Some(m));
+        same_evolution_outcome(&a,&b);
+        assert!(b.scoped&&!a.scoped);assert_eq!(b.deep_request.is_some(),name=="unknown");
+        assert_eq!(b.market_requests,requests);assert_eq!(a.market_requests,b.market_requests);
+        assert_eq!(a.market_results,b.market_results);assert_eq!(a.market_ack,b.market_ack);
+        assert_eq!(b.market_ack,ack);assert_eq!(b.paid,paid);assert_eq!(a.paid,b.paid);
+        assert_eq!(b.edits,if name=="unknown"{6}else{9});assert_eq!(b.wakes,1);
+        assert!(b.final_commit.is_some()&&b.market_closed);
+        assert_eq!(b.settlements.len(),requests+1);
+        assert!(b.steps<200_000);
+        assert_eq!(b.market_results,MARKET_INPUTS[..requests].iter().map(|&v|truth(Reply::New,v)).collect::<Vec<_>>());
+        let net=b.seller_credit as i64-SCOPED_CAPITAL as i64;
+        let marginal=b.seller_credit as i64-b.settlements[0].1 as i64;
+        if name=="recurring_paid"{assert!(marginal>0);}
+        if name=="recurring_free"{assert!(marginal<0);}
+        if name=="first_free"{assert!(b.seller_credit<20000);}
+        if name=="unknown"{assert!(b.rolled&&b.fresh.is_none());assert_eq!((b.adopt,b.ready),(0,0));}
+        assert!(net<0);
+        println!("U30E CASE name={name} initial={SCOPED_CAPITAL} baseline_initial={SELLER_CREDIT} requests={requests} ack={ack} paid={} baseline_steps={} scoped_steps={} buyer_steps={} final_balance={} whole_net={net} marginal_net={marginal} escalation={} settlements={:?} results={:?} cells={} units={}",
+            b.paid,a.steps,b.steps,b.buyer_steps,b.seller_credit,b.deep_request.is_some(),b.settlements,b.market_results,b.cells,b.units);
+    }
+    println!("U30E NATIVE cases=6 base_seller_nodes={} scoped_seller_nodes={}",base.code.len(),scoped.code.len());
 }
