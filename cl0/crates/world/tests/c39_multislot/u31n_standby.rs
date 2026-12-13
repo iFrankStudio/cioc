@@ -1,8 +1,8 @@
 //! U31n: bounded paid standby, without transferring private reserve.
 use super::*;
 const PAUSES:i64=494;const RESUMES:i64=495;const EMERGENCY_GUARD:i64=18050;
-fn standby_graph()->(Vec<Op>,usize,usize,usize){
-    let (mut c,mut e,guard,_)=workload_graph(true,40,true,false);
+fn standby_graph(measured:bool)->(Vec<Op>,usize,usize,usize,Option<usize>){
+    let (mut c,mut e,guard,sample)=workload_graph(true,40,true,measured);
     let guard=guard.unwrap();
     let (stop,_,_)=const_write(&c,STOP_REASON,-3);
     let branches=c.iter().enumerate().filter_map(|(pc,op)|{
@@ -19,12 +19,16 @@ fn standby_graph()->(Vec<Op>,usize,usize,usize){
     let limit=emit(&mut c,Op::Const{dst:1,value:EMERGENCY_GUARD,next:cmp});
     let b=emit(&mut c,Op::Branch{test:2,nonzero:limit,zero:resume});
     let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
-    let limit=emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp});
+    let limit=if measured{
+        let add=emit(&mut c,Op::Add{dst:1,lhs:1,rhs:2,next:cmp});
+        let floor=emit(&mut c,Op::Const{dst:2,value:FLOOR,next:add});
+        read(&mut c,COST_EST,1,floor)
+    }else{emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp})};
     c[retry]=Op::SenseOwnCredits{dst:0,next:limit};
     let pause=inc(&mut c,PAUSES,1,retry);
     c[branch]=Op::Branch{test:2,nonzero:pause,zero:clear};
     for key in [PAUSES,RESUMES]{e=constant(&mut c,key,0,e);}
-    (c,e,guard,retry)
+    (c,e,guard,retry,sample)
 }
 #[derive(Default)]
 struct Run{
@@ -34,15 +38,22 @@ struct Run{
     pause_step:u64,resume_step:u64,fee_step:u64,stop_step:u64,at_stop:u64,
     senses:u64,min_sense:u64,last_sense:u64,guards:Vec<u64>,reason:Option<i64>,
     reconciled:bool,final_credit:u64,cells:usize,units:usize,
+    allowances:Vec<u64>,samples:Vec<u64>,censored:usize,estimate:u64,last_allowance:u64,
 }
 fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
-    let (sc,se,guard,retry)=standby_graph();let (bc,be)=buyer(silent,delay);
+    run_standby_policy(rows,capital,silent,delay,false)
+}
+fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured:bool)->Run{
+    let (sc,se,guard,retry,sample)=standby_graph(measured);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
     install_rows(&mut w,BEGIN,rows);install_rows(&mut w,V_BEGIN,rows);
     let mut r=Run::default();let mut offered=false;let mut result=None;
     let mut last_receipt_read=None;
+    let mut sample_start:Option<(u64,u64,u64)>=None;
+    let mut expected_sample:Option<i64>=None;
+    let mut pending_estimate:Option<u64>=None;
     loop{
         let before=w.process(1).unwrap().credits;let cb=w.process(2).unwrap().credits;
         let pool=w.available_compute_pool();
@@ -57,12 +68,25 @@ fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
             if ev.pc==guard{
                 assert_eq!(r.pauses,r.resumes);assert_eq!(r.requested,r.completed);
                 assert_eq!(r.guards.len(),r.completed as usize+r.resumes as usize);
-                r.guards.push(w.process(1).unwrap().credits);
+                let balance=w.process(1).unwrap().credits;
+                r.guards.push(balance);
+                r.allowances.push(if measured{w.cell(COST_EST).unwrap() as u64}else{500});
+                if measured{assert!(sample_start.is_none()&&expected_sample.is_none()&&pending_estimate.is_none());sample_start=Some((r.seller,r.paid,balance));}
             }
             if ev.pc==retry{
                 assert_eq!(r.pauses,r.resumes+1);assert_eq!(r.requested,r.completed);
                 assert_eq!(r.completed,r.pause_ordinal);r.senses+=1;r.last_sense=w.process(1).unwrap().credits;
                 r.min_sense=if r.senses==1{r.last_sense}else{r.min_sense.min(r.last_sense)};
+                r.last_allowance=if measured{w.cell(COST_EST).unwrap() as u64}else{500};
+            }
+            if sample==Some(ev.pc){
+                assert!(measured&&r.requested==r.completed&&expected_sample.is_none());
+                let (start,paid,balance)=sample_start.take().unwrap();
+                let spent=r.seller-start;let inflow=r.paid-paid;
+                let observed=balance as i64-w.process(1).unwrap().credits as i64;
+                assert_eq!(observed,spent as i64-inflow as i64);
+                assert!(spent>0&&spent<KNOWLEDGE_PRICE as u64);
+                assert_eq!(observed<0,inflow>0);expected_sample=Some(observed);
             }
             if let EventKind::CellRead{key,..}=&ev.kind{
                 assert!(!(V_BEGIN..V_END).contains(key));
@@ -75,20 +99,21 @@ fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
                     WAITSTATUS if *value!=0=>assert_eq!(*value,-5),
                     PAUSES if *value>0=>{
                         assert_eq!(r.pauses,r.resumes);assert_eq!(*value,r.pauses+1);
-                        assert_eq!(r.requested,r.completed);assert!(*r.guards.last().unwrap()<RESERVE_GUARD as u64);
+                        assert_eq!(r.requested,r.completed);assert!(*r.guards.last().unwrap()<FLOOR as u64+*r.allowances.last().unwrap());
+                        if measured{assert!(sample_start.take().is_some());}
                         r.pauses=*value;r.pause_ordinal=r.completed;r.pause_credit=w.process(1).unwrap().credits;
                         r.pause_step=r.seller+r.buyer;
                     },
                     RESUMES if *value>0=>{
                         assert_eq!(r.pauses,r.resumes+1);assert_eq!(*value,r.resumes+1);
                         assert_eq!(r.requested,r.completed);assert_eq!(r.completed,r.pause_ordinal);
-                        assert!(r.last_sense>=RESERVE_GUARD as u64&&r.paid>0&&r.fee_step>r.pause_step);
+                        assert!(r.last_sense>=FLOOR as u64+r.last_allowance&&r.paid>0&&r.fee_step>r.pause_step);
                         r.resumes=*value;r.resume_credit=w.process(1).unwrap().credits;r.resume_step=r.seller+r.buyer;
                     },
                     OWN_TASK if *value>0=>{
                         assert_eq!(*value,r.requested+1);assert_eq!(r.requested,r.completed);assert_eq!(r.pauses,r.resumes);
                         assert_eq!(r.guards.len(),*value as usize+r.resumes as usize);
-                        assert!(*r.guards.last().unwrap()>=RESERVE_GUARD as u64);
+                        assert!(*r.guards.last().unwrap()>=FLOOR as u64+*r.allowances.last().unwrap());
                         assert_eq!(w.cell(501),Some(90));assert_eq!(w.cell(513),Some(0));assert!(result.is_none());
                         let input=task_input(*value);assert!(!rows.iter().any(|row|row[..3]==input));
                         for (i,&v) in input.iter().enumerate(){w.intervene(Intervention::SetCell{key:502+i as i64,value:v}).unwrap();}
@@ -103,6 +128,21 @@ fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
                         assert_eq!(*value,r.completed+1);assert_eq!(*value,r.requested);
                         let v=result.take().unwrap();assert_eq!(w.cell(OWN_RESULT),Some(v));
                         r.results.push(v);r.completed=*value;
+                    },
+                    COST_START=>{assert!(measured);assert_eq!(*value,sample_start.unwrap().2 as i64);},
+                    COST_SAMPLE=>{
+                        assert!(measured);assert_eq!(expected_sample.take(),Some(*value));assert!(*value>0);
+                        r.samples.push(*value as u64);pending_estimate=Some(*value as u64+MARGIN as u64);
+                    },
+                    COST_EST=>{
+                        assert!(measured);if r.estimate==0{assert_eq!(*value,500);}else{assert_eq!(pending_estimate.take(),Some(*value as u64));}
+                        r.estimate=*value as u64;
+                    },
+                    COST_CENSORED=>{
+                        assert!(measured);if *value>0{
+                            assert!(expected_sample.take().unwrap()<0);assert_eq!(*value,r.censored as i64+1);
+                            r.censored+=1;assert_eq!(w.cell(COST_EST),Some(r.estimate as i64));
+                        }else{assert_eq!(r.censored,0);}
                     },
                     STOP_REASON=>{
                         assert!(r.reason.replace(*value).is_none());assert_eq!(r.requested,r.completed);
@@ -130,6 +170,7 @@ fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
     }
     assert!(offered&&r.reconciled);assert_eq!(r.wake,1);assert_eq!(r.rows,27);assert_eq!(r.requested,r.completed);
     assert_eq!(r.results.len(),r.completed as usize);assert!(result.is_none());
+    if measured{assert_eq!(r.samples.len()+r.censored,r.completed as usize);assert!(sample_start.is_none()&&expected_sample.is_none()&&pending_estimate.is_none());}
     assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
     r.final_credit=w.process(1).unwrap().credits;
     assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wake);
@@ -175,4 +216,39 @@ fn u31n_bounded_standby_continuation(){
         }
     }
     println!("U31N NATIVE cases=10 paid_standby=true emergency_guard={EMERGENCY_GUARD} private_reserve=true");
+}
+
+#[test]
+fn u31o_measured_standby_composition(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,capital,silent,delay) in [
+        ("high_paid",CAPITAL,false,0),("low_paid",39000,false,0),
+        ("initial_insufficient",38600,false,0),("medium_silent",42000,true,0),
+        ("low_delayed",39000,false,450)]{
+        let a=run_standby(&rows,capital,silent,delay);
+        let b=run_standby_policy(&rows,capital,silent,delay,true);
+        let prefix=a.results.len().min(b.results.len());
+        assert_eq!(a.results[..prefix],b.results[..prefix]);assert_eq!(a.paid,b.paid);
+        assert_eq!(a.buyer,b.buyer);assert_eq!(a.receipt,b.receipt);
+        println!("U31O CASE name={name} initial={capital} fixed_tasks={} measured_tasks={} fixed_pause_ordinal={} measured_pause_ordinal={} pauses={} resumes={} fixed_senses={} measured_senses={} min_standby={} fixed_steps={} measured_steps={} fixed_final={} measured_final={} at_stop={} samples={:?} censored={} estimate={} reason={:?} snapshot={:?} common_prefix={prefix} cells={} units={}",
+            a.completed,b.completed,a.pause_ordinal,b.pause_ordinal,b.pauses,b.resumes,a.senses,b.senses,b.min_sense,a.seller,b.seller,a.final_credit,b.final_credit,b.at_stop,b.samples,b.censored,b.estimate,b.reason,b.snapshot,b.cells,b.units);
+        assert!(b.at_stop>=18000&&b.final_credit>=18000);
+        if b.senses>0{assert!(b.min_sense>=18000);}
+        match name{
+            "high_paid"=>{assert_eq!((b.completed,b.pauses,b.resumes),(40,0,0));assert_eq!(b.results,a.results);},
+            "low_paid"|"initial_insufficient"=>{
+                assert_eq!((b.completed,b.pauses,b.resumes),(40,1,1));
+                assert!(b.pause_step<b.fee_step&&b.fee_step<b.resume_step);
+                assert_eq!(b.reason,Some(1));assert_eq!(b.snapshot,Some(1));
+                if name=="low_paid"{assert!(b.pause_ordinal>a.pause_ordinal);}
+            },
+            "medium_silent"|"low_delayed"=>{
+                assert_eq!((b.pauses,b.resumes),(1,0));assert_eq!(b.reason,Some(-3));assert_eq!(b.snapshot,Some(0));
+                if name=="medium_silent"{assert_eq!(b.paid,0);}else{assert!(b.stop_step<b.fee_step);}
+            },
+            _=>unreachable!(),
+        }
+    }
+    println!("U31O NATIVE cases=10 observed_cost=true paid_standby=true emergency_guard={EMERGENCY_GUARD}");
 }
