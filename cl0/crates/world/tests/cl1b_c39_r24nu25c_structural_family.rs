@@ -1037,3 +1037,159 @@ fn u31f_settlement_driven_dormancy(){
     }
     println!("U31F NATIVE cases=3 buyers={BUYERS} price={KNOWLEDGE_PRICE} same_pid_resumed=true");
 }
+
+const RESTORE:i64=110;
+struct RestoreGraph{code:Vec<Op>,entry:usize,deposit:usize,restore:usize,partial:Option<usize>}
+fn restore_seller(recover:bool)->RestoreGraph{
+    let (mut c,e,_)=first_fit_graph(false);
+    let halt=emit(&mut c,Op::Halt);
+    let full=constant(&mut c,RESTORE,1,halt);
+    let (restore,partial)=if recover{
+        let degraded=constant(&mut c,RESTORE,-1,halt);
+        let partial=emit(&mut c,Op::DrawCompute{amount:0,next:degraded});
+        let sense=emit(&mut c,Op::SenseComputePool{dst:0,next:partial});
+        let b=emit(&mut c,Op::Branch{test:1,nonzero:full,zero:sense});
+        (emit(&mut c,Op::TryDrawCompute{amount:0,dst:1,next:b}),Some(partial))
+    }else{(emit(&mut c,Op::DrawCompute{amount:0,next:full}),None)};
+    let deposit=emit(&mut c,Op::ReturnCompute{amount:0,next:restore});
+    let sub=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:1,next:deposit});
+    let three=emit(&mut c,Op::Const{dst:1,value:3,next:sub});
+    let sense=emit(&mut c,Op::SenseOwnCredits{dst:0,next:three});
+    let wake=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:sense});
+    let one=emit(&mut c,Op::Const{dst:3,value:1,next:wake});
+    c[0]=Op::Const{dst:2,value:2,next:one};
+    let entry=constant(&mut c,RESTORE,0,e);
+    RestoreGraph{code:c,entry,deposit,restore,partial}
+}
+fn competing_buyer(extra:i64)->(Vec<Op>,usize,usize){
+    let (mut c,e)=buyer_graph_dormant(true);
+    let commits=c.iter().filter_map(|op|{
+        if let Op::Const{dst:0,value:1,next:a}=op{
+            if let Op::Const{dst:3,value:RECEIPT,next:w}=&c[*a]{
+                if matches!(&c[*w],Op::Write{address:3,value:0,..}){return Some(*w);}
+            }
+        }
+        None
+    }).collect::<Vec<_>>();
+    assert_eq!(commits.len(),1);
+    let w=commits[0];let next=match &c[w]{Op::Write{next,..}=>*next,_=>unreachable!()};
+    let draw=emit(&mut c,Op::DrawCompute{amount:0,next});
+    let amount=emit(&mut c,Op::Const{dst:0,value:extra,next:draw});
+    c[w]=Op::Write{address:3,value:0,next:amount};
+    (c,e,draw)
+}
+#[derive(Default,Debug)]
+struct RestoreRun{
+    seller:u64,buyer:u64,deposit:u64,restored:u64,withdrawn:u64,
+    paid:u64,sleep_ticks:u64,status:i64,trapped:bool,seller_credit:u64,buyer_credit:u64,pool:u64,
+}
+fn restore_competition(rows:&[[i64;4]],extra:i64,recover:bool)->RestoreRun{
+    let sc=restore_seller(recover);let (bc,be,extra_pc)=competing_buyer(extra);
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,sc.code.clone(),CAPITAL);p.pc=sc.entry;w.load(p).unwrap();
+    let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,rows);install_rows(&mut w,V_BEGIN,rows);
+    let mut r=RestoreRun::default();let mut sleeping=false;let mut checked=0_usize;let mut wake=0;
+    let mut offered=false;let mut extra_seen=false;let mut receipt=false;
+    loop{
+        let before=w.process(1).unwrap().credits;let buyer_before=w.process(2).unwrap().credits;
+        let pool=w.available_compute_pool();
+        if !w.step(){break;}
+        let ev=w.events().last().unwrap().clone();
+        if sleeping{
+            assert_eq!(before,0);assert_eq!(ev.process,2);assert_eq!(w.process(1).unwrap().pc,sc.restore);
+            assert!(!w.process(1).unwrap().stopped);r.sleep_ticks+=1;
+        }
+        if ev.process==1{
+            r.seller+=1;
+            if w.process(2).unwrap().credits>buyer_before{
+                assert_eq!((buyer_before,w.process(2).unwrap().credits),(0,1));assert!(offered);wake+=1;
+            }
+            if ev.pc==sc.deposit{
+                assert!(!sleeping&&wake==1&&!receipt);assert_eq!(w.process(1).unwrap().credits,0);
+                r.deposit=w.available_compute_pool()-pool;assert_eq!(r.deposit,before-1);
+                sleeping=true;
+            }
+            if ev.pc==sc.restore{
+                assert!(!sleeping&&receipt&&extra_seen);assert_eq!(r.paid,KNOWLEDGE_PRICE as u64);
+                assert_eq!(pool,r.deposit-extra as u64);
+                match &ev.kind{
+                    EventKind::Trapped(message)=>{
+                        assert!(!recover&&extra>0);assert_eq!(message,"insufficient world compute pool");
+                        r.trapped=true;assert_eq!(w.available_compute_pool(),pool);
+                    },
+                    EventKind::ComputeDrawTried{requested,available_before,success}=>{
+                        assert!(recover);assert_eq!(*requested,r.deposit);assert_eq!(*available_before,pool);
+                        assert_eq!(*success,extra==0);r.restored+=pool-w.available_compute_pool();
+                    },
+                    _=>{assert!(!recover&&extra==0);r.restored+=pool-w.available_compute_pool();}
+                }
+            }else{assert!(!matches!(&ev.kind,EventKind::Trapped(_)));}
+            if sc.partial==Some(ev.pc){
+                assert!(recover&&extra>0);assert_eq!(r.restored,0);assert_eq!(pool,r.deposit-extra as u64);
+                r.restored+=pool-w.available_compute_pool();
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==OFFER&&*value==1{assert!(!offered);offered=true;assert_eq!(w.cell(LAST),Some(90));}
+                if *key==RESTORE&&*value!=0{
+                    assert_eq!(r.status,0);r.status=*value;
+                    assert_eq!(r.restored,r.deposit-extra as u64);
+                }
+            }
+        }else{
+            assert_eq!(ev.process,2);r.buyer+=1;assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+            if ev.pc==extra_pc{
+                assert!(sleeping&&receipt&&!extra_seen);assert_eq!(pool,r.deposit);
+                r.withdrawn=pool-w.available_compute_pool();assert_eq!(r.withdrawn,extra as u64);
+                assert_eq!(w.process(2).unwrap().credits,buyer_before-1+r.withdrawn);extra_seen=true;
+            }
+            let gain=w.process(1).unwrap().credits-before;
+            if gain>0{
+                assert!(sleeping&&receipt&&extra_seen);assert_eq!(gain,KNOWLEDGE_PRICE as u64);
+                assert_eq!(checked,27);r.paid+=gain;sleeping=false;
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==S_VALID&&*value==1{
+                    let row=rows[checked];assert_eq!(w.cell(V_PTR),Some(V_BEGIN+4*checked as i64));
+                    assert_eq!(w.cell(S_OUT),Some(row[3]));checked+=1;
+                }
+                if *key==RECEIPT{assert_eq!(*value,1);assert_eq!(checked,27);assert!(!receipt);receipt=true;}
+            }
+        }
+        assert_eq!(w.total_compute_inventory(),Some(2*CAPITAL-r.seller-r.buyer));
+    }
+    assert!(offered&&receipt&&extra_seen&&!sleeping);assert_eq!(wake,1);
+    assert!(r.sleep_ticks>0);assert_eq!(r.paid,KNOWLEDGE_PRICE as u64);
+    r.seller_credit=w.process(1).unwrap().credits;r.buyer_credit=w.process(2).unwrap().credits;
+    r.pool=w.available_compute_pool();
+    assert_eq!(r.seller_credit,CAPITAL+r.paid-r.seller-1-r.deposit+r.restored);
+    assert_eq!(r.buyer_credit,CAPITAL+1+r.withdrawn-r.paid-r.buyer);
+    assert_eq!(r.pool,r.deposit-r.withdrawn-r.restored);
+    assert_eq!(r.status,w.cell(RESTORE).unwrap());
+    assert!(w.process(1).unwrap().stopped&&w.process(2).unwrap().stopped);
+    assert_eq!(w.process(1).unwrap().code.nodes,sc.code);assert_eq!(w.process(2).unwrap().code.nodes,bc);
+    check_rows(&w,BEGIN,rows);check_rows(&w,V_BEGIN,rows);
+    r
+}
+#[test]
+fn u31g_public_pool_competition(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for recover in [false,true]{
+        let mut control=None;
+        for extra in [0,1,1000]{
+            let r=restore_competition(&rows,extra,recover);
+            assert_eq!(r.withdrawn,extra as u64);assert_eq!(r.trapped,!recover&&extra>0);
+            assert_eq!(r.status,if extra==0{1}else if recover{-1}else{0});
+            if extra==0||recover{assert_eq!(r.restored,r.deposit-extra as u64);assert_eq!(r.pool,0);}
+            else{assert_eq!(r.restored,0);assert_eq!(r.pool,r.deposit-extra as u64);}
+            if let Some((credit,steps,buyer_steps,deposit))=control{
+                assert_eq!(r.buyer,buyer_steps);assert_eq!(r.deposit,deposit);
+                if recover{assert_eq!(credit as i64-r.seller_credit as i64,extra+r.seller as i64-steps as i64);}
+            }else{control=Some((r.seller_credit,r.seller,r.buyer,r.deposit));}
+            println!("U31G CASE recover={recover} extra={extra} deposit={} restored={} paid={} status={} trapped={} seller_steps={} buyer_steps={} seller_credit={} buyer_credit={} pool={} sleep_ticks={}",
+                r.deposit,r.restored,r.paid,r.status,r.trapped,r.seller,r.buyer,r.seller_credit,r.buyer_credit,r.pool,r.sleep_ticks);
+        }
+    }
+    println!("U31G NATIVE cases=6 protected_reserve=false");
+}
