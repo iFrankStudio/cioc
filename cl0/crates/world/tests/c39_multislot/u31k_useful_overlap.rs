@@ -349,3 +349,6 @@ fn u31m_observed_cost_admission(){
     }
     println!("U31M NATIVE cases=10 native_cost_samples=true empirical_margin={MARGIN} floor={FLOOR}");
 }
+
+#[path="u31n_standby.rs"]
+mod u31n_standby;
