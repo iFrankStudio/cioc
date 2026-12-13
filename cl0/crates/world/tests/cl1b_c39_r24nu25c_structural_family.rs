@@ -73,9 +73,11 @@ fn atom(c:&mut Vec<Op>,d:usize,next:usize)->usize{
     field(c,0,0,rhs)
 }
 pub(crate) fn graph()->(Vec<Op>,usize,usize){let (c,e,a,_,_)=graph_with_external(false);(c,e,a)}
-pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize){
+pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize){graph_with_goal(external,false)}
+fn graph_with_goal(external:bool,first:bool)->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
-    let done=constant(&mut c,DONE,1,0);
+    let exhausted=if first{constant(&mut c,OFFER,-1,0)}else{0};
+    let done=constant(&mut c,DONE,1,exhausted);
     let check=emit(&mut c,Op::Halt);
     let next_g=inc_limit(&mut c,G,3,check,done);
     let reset_t=constant(&mut c,T,0,next_g);
@@ -84,7 +86,8 @@ pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usi
     let next_f=inc_limit(&mut c,F,9,check,reset_f);
     let advance=inc(&mut c,ID,1,next_f);
 
-    let fit_count=inc(&mut c,COUNT,1,advance);
+    let found=if first{constant(&mut c,OFFER,1,0)}else{advance};
+    let fit_count=inc(&mut c,COUNT,1,found);
     let last=write(&mut c,LAST,0,fit_count);
     let survivor=read(&mut c,ID,0,last);
     let evaluate=emit(&mut c,Op::Halt);
@@ -126,6 +129,7 @@ pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usi
     for (key,value) in [(G,0),(T,0),(F,0),(ID,0),(PTR,BEGIN),(COUNT,0),(LAST,-1),(DONE,0)]{
         entry=constant(&mut c,key,value,entry);
     }
+    if first{entry=constant(&mut c,OFFER,0,entry);}
     (c,entry,admit,evaluate,label)
 }
 
@@ -393,4 +397,200 @@ fn u28d_shared_structural_census_core(){
     }
     println!("U28D NATIVE cases={cases} separate_nodes={} shared_nodes={} delta={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",
         base.len()+pred.len(),g.code.len(),g.code.len() as i64-(base.len()+pred.len()) as i64);
+}
+
+const OFFER:i64=108;const RECEIPT:i64=241;const V_PTR:i64=240;
+const V_BEGIN:i64=2200;const V_END:i64=2308;
+const KNOWLEDGE_PRICE:i64=10000;const CAPITAL:u64=100000;
+fn first_fit_graph(trade:bool)->(Vec<Op>,usize,usize){
+    let (mut c,e,a,_,_)=graph_with_goal(false,true);
+    if trade{
+        let halt=emit(&mut c,Op::Halt);
+        let wake=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:halt});
+        let one=emit(&mut c,Op::Const{dst:3,value:1,next:wake});
+        c[0]=Op::Const{dst:2,value:2,next:one};
+    }
+    (c,e,a)
+}
+fn vfield(c:&mut Vec<Op>,offset:i64,dst:usize,next:usize)->usize{
+    let r=emit(c,Op::Read{dst,address:3,next});
+    let a=emit(c,Op::Add{dst:3,lhs:3,rhs:2,next:r});
+    let o=emit(c,Op::Const{dst:2,value:offset,next:a});read(c,V_PTR,3,o)
+}
+fn buyer_graph()->(Vec<Op>,usize){
+    let (pred,pe,core)=shared_prediction::graph_with_core(true);
+    // Relocate memory only; all predictor edges retain their node indices.
+    let mut c=pred.into_iter().map(|op|match op{
+        Op::Const{dst:3,value,next} if (100..=114).contains(&value)=>Op::Const{dst:3,value:value+120,next},
+        op=>op,
+    }).collect::<Vec<_>>();
+    let halt=emit(&mut c,Op::Halt);
+    let reject=constant(&mut c,RECEIPT,-1,halt);
+    let accept=constant(&mut c,RECEIPT,1,halt);
+    let pay=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:accept});
+    let amount=emit(&mut c,Op::Const{dst:3,value:KNOWLEDGE_PRICE,next:pay});
+    let recipient=emit(&mut c,Op::Const{dst:2,value:1,next:amount});
+    let repeat=emit(&mut c,Op::Halt);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:repeat,zero:recipient});
+    let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+    let end=emit(&mut c,Op::Const{dst:1,value:V_END,next:cmp});
+    let next_record=inc(&mut c,V_PTR,4,end);
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:reject,zero:next_record});
+    let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+    let label=vfield(&mut c,3,1,diff);
+    let result=read(&mut c,S_OUT,0,label);
+    let b=emit(&mut c,Op::Branch{test:0,nonzero:result,zero:reject});
+    let valid=read(&mut c,S_VALID,0,b);
+    c[0]=Op::Const{dst:3,value:0,next:valid};
+    let copy_inputs=|c:&mut Vec<Op>,next:usize|{
+        let mut next=next;
+        for (offset,key) in [(0,S_A),(1,S_X),(2,S_Y)].into_iter().rev(){
+            let w=write(c,key,0,next);next=vfield(c,offset,0,w);
+        }
+        next
+    };
+    let clear=constant(&mut c,S_VALID,0,core);
+    let next=copy_inputs(&mut c,clear);
+    c[repeat]=Op::Const{dst:3,value:0,next};
+    let first=copy_inputs(&mut c,pe);
+    let ptr=constant(&mut c,V_PTR,V_BEGIN,first);
+    let mode=constant(&mut c,S_MODE,2,ptr);
+    let w=write(&mut c,S_NEW,0,mode);
+    let offer=read(&mut c,LAST,0,w);
+    let b=dispatch(&mut c,1,offer,reject);
+    let gate=read(&mut c,OFFER,0,b);
+    let draw=emit(&mut c,Op::DrawCompute{amount:0,next:gate});
+    let ret=emit(&mut c,Op::ReturnCompute{amount:0,next:draw});
+    let sub=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:1,next:ret});
+    let three=emit(&mut c,Op::Const{dst:1,value:3,next:sub});
+    let entry=emit(&mut c,Op::SenseOwnCredits{dst:0,next:three});
+    (c,entry)
+}
+fn install_rows(w:&mut World,base:i64,rows:&[[i64;4]]){
+    assert_eq!(rows.len(),27);
+    for (i,row) in rows.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
+        w.intervene(Intervention::SetCell{key:base+(4*i+j) as i64,value:v}).unwrap();
+    }}
+}
+fn check_rows(w:&World,base:i64,rows:&[[i64;4]]){
+    for (i,row) in rows.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
+        assert_eq!(w.cell(base+(4*i+j) as i64),Some(v));
+    }}
+}
+fn self_search(rows:&[[i64;4]])->(u64,Option<i64>){
+    let (code,entry,admit)=first_fit_graph(false);
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,code.clone(),CAPITAL);p.pc=entry;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,rows);
+    let (ids,fits)=expected(rows);let mut seen=vec![];let mut steps=0;
+    while w.step(){
+        steps+=1;assert_eq!(w.total_compute_inventory(),Some(CAPITAL-steps));
+        let ev=w.events().last().unwrap();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if ev.pc==admit{seen.push(w.cell(ID).unwrap());}
+        if matches!(&ev.kind,EventKind::Halted){break;}
+    }
+    let want=fits.first().copied();
+    assert_eq!(w.cell(OFFER),Some(if want.is_some(){1}else{-1}));
+    assert_eq!(w.cell(DONE),Some(i64::from(want.is_none())));
+    let last=w.cell(LAST).unwrap();assert_eq!(last,want.unwrap_or(-1));
+    let length=want.map_or(ids.len(),|id|ids.iter().position(|&x|x==id).unwrap()+1);
+    assert_eq!(seen,ids[..length]);
+    check_rows(&w,BEGIN,rows);assert_eq!(w.process(1).unwrap().code.nodes,code);
+    (steps,want)
+}
+#[derive(Default)]
+struct Exchange{seller:u64,buyer:u64,paid:u64,wakes:u64,rows:usize,offer:Option<i64>,receipt:Option<i64>,units:usize,cells:usize}
+fn exchange(seller_rows:&[[i64;4]],buyer_rows:&[[i64;4]])->Exchange{
+    let (sc,se,admit)=first_fit_graph(true);let (bc,be)=buyer_graph();
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,sc.clone(),CAPITAL);p.pc=se;w.load(p).unwrap();
+    let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,seller_rows);install_rows(&mut w,V_BEGIN,buyer_rows);
+    let (ids,fits)=expected(seller_rows);let mut seen=vec![];
+    let mut r=Exchange::default();
+    while w.total_compute_inventory().unwrap()>0{
+        let before=w.process(1).unwrap().credits;let cb=w.process(2).unwrap().credits;
+        if !w.step(){break;}
+        let ev=w.events().last().unwrap().clone();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
+        if ev.process==1{
+            r.seller+=1;
+            if ev.pc==admit{seen.push(w.cell(ID).unwrap());}
+            if w.process(2).unwrap().credits>cb{
+                assert_eq!((cb,w.process(2).unwrap().credits),(0,1));
+                assert_eq!(before-w.process(1).unwrap().credits,2);assert!(r.offer.is_some());r.wakes+=1;
+            }
+            match &ev.kind{
+                EventKind::CellRead{key,..}=>assert!(!(V_BEGIN..V_END).contains(key)),
+                EventKind::CellWritten{key,value}=>{
+                    assert!((G..=OFFER).contains(key));
+                    if *key==OFFER&&*value!=0{
+                        assert!(r.offer.replace(*value).is_none());
+                        assert_eq!(w.cell(LAST),Some(fits.first().copied().unwrap_or(-1)));
+                    }
+                },
+                _=>{},
+            }
+        }else{
+            assert_eq!(ev.process,2);r.buyer+=1;
+            let gain=w.process(1).unwrap().credits-before;
+            if gain>0{assert_eq!(gain,KNOWLEDGE_PRICE as u64);assert_eq!(r.rows,27);assert!(r.receipt.is_none());r.paid+=gain;}
+            match &ev.kind{
+                EventKind::CellRead{key,..}=>{
+                    assert!(!(BEGIN..END).contains(key));
+                    if (G..=OFFER).contains(key){assert!([LAST,OFFER].contains(key));assert!(r.offer.is_some());}
+                },
+                EventKind::CellWritten{key,value}=>{
+                    assert!((220..=234).contains(key)||[RECEIPT,V_PTR].contains(key));
+                    if *key==S_VALID&&*value==1{
+                        let id=w.cell(S_NEW).unwrap() as usize;
+                        let ptr=w.cell(V_PTR).unwrap();
+                        assert_eq!(ptr,V_BEGIN+4*r.rows as i64);let row=buyer_rows[r.rows];
+                        assert_eq!(w.cell(S_OUT),Some(oracle(id/81,(id%81)/9,id%9,[row[0],row[1],row[2]])));
+                        r.rows+=1;
+                    }
+                    if *key==RECEIPT{assert!(r.receipt.replace(*value).is_none());}
+                },
+                _=>{},
+            }
+        }
+        assert_eq!(w.total_compute_inventory(),Some(2*CAPITAL-r.seller-r.buyer));
+    }
+    let want=fits.first().copied();
+    let length=want.map_or(ids.len(),|id|ids.iter().position(|&x|x==id).unwrap()+1);
+    assert_eq!(seen,ids[..length]);
+    let accepted=want.is_some_and(|id|expected(buyer_rows).1.contains(&id));
+    assert_eq!(r.offer,Some(if want.is_some(){1}else{-1}));
+    assert_eq!(r.receipt,Some(if accepted{1}else{-1}));
+    assert_eq!(r.paid,if accepted{KNOWLEDGE_PRICE as u64}else{0});
+    assert_eq!(r.wakes,1);assert_eq!(w.available_compute_pool(),0);
+    assert_eq!(w.process(1).unwrap().credits,CAPITAL+r.paid-r.seller-r.wakes);
+    assert_eq!(w.process(2).unwrap().credits,CAPITAL+r.wakes-r.paid-r.buyer);
+    assert!(w.process(1).unwrap().stopped&&w.process(2).unwrap().stopped);
+    assert_eq!(w.process(1).unwrap().code.nodes,sc);assert_eq!(w.process(2).unwrap().code.nodes,bc);
+    check_rows(&w,BEGIN,seller_rows);check_rows(&w,V_BEGIN,buyer_rows);
+    r
+}
+#[test]
+fn u31c_native_model_certificate_exchange(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    for name in ["conditional","alternate","buyer_mismatch","no_fit"]{
+        let seller=inputs.iter().map(|&v|{
+            let [a,x,y]=v;
+            let label=match name{"alternate"=>oracle(2,3,6,v),"no_fit"=>1000,_=>if a==y{x}else{a}};
+            [a,x,y,label]
+        }).collect::<Vec<_>>();
+        let mut buyer=seller.clone();if name=="buyer_mismatch"{buyer[26][3]+=1000;}
+        let (direct,id)=self_search(&buyer);let r=exchange(&seller,&buyer);
+        let cost=r.buyer+r.paid-r.wakes;
+        if name=="conditional"||name=="alternate"{
+            assert!(id.is_some());assert_eq!(r.receipt,Some(1));assert_eq!(r.rows,27);
+            assert!(cost<direct,"certificate purchase fails buyer advantage {name}");
+        }else{assert_eq!(r.receipt,Some(-1));assert_eq!(r.paid,0);}
+        println!("U31C CASE name={name} direct_steps={direct} offer={:?} receipt={:?} seller_steps={} buyer_steps={} checked_rows={} paid={} buyer_cost={cost} buyer_saving={} seller_net={} world_spent={} cells={} units={}",
+            r.offer,r.receipt,r.seller,r.buyer,r.rows,r.paid,direct as i64-cost as i64,r.paid as i64-r.seller as i64-r.wakes as i64,r.seller+r.buyer,r.cells,r.units);
+    }
+    println!("U31C NATIVE cases=4 price={KNOWLEDGE_PRICE} capital_each={CAPITAL}");
 }
