@@ -1,6 +1,7 @@
 //! U31k: compare productive overlap and serial waiting on matched workloads.
 use super::*;
 const SNAPSHOT:i64=487;const RECONCILED:i64=488;
+const STOP_REASON:i64=489;
 fn task_input(n:i64)->[i64;3]{
     if n==1{return FRESH_INPUT;}
     let a=100+n;[a,-n,if n%2==0{a}else{a-1}]
@@ -19,7 +20,8 @@ fn const_write(c:&[Op],key:i64,value:i64)->(usize,usize,usize){
     assert_eq!(hits.len(),1,"ambiguous constant write {key}={value}");
     hits[0]
 }
-fn workload_graph(overlap:bool,tasks:i64)->(Vec<Op>,usize){
+fn workload_graph(overlap:bool,tasks:i64,guarded:bool)->(Vec<Op>,usize,Option<usize>){
+    assert!(!guarded||overlap);
     let (mut c,e)=seller_graph(false);
     let (req,_,predict)=const_write(&c,OWN_TASK,1);
     let (done,_,halt)=const_write(&c,OWN_DONE,1);
@@ -29,8 +31,17 @@ fn workload_graph(overlap:bool,tasks:i64)->(Vec<Op>,usize){
     let reconcile=read(&mut c,RECEIPT,0,snapshot);
     let request=inc(&mut c,OWN_TASK,1,predict);
     let clear=constant(&mut c,513,0,request);
-    c[req]=Op::Const{dst:3,value:0,next:clear};
-    let advance=inc_limit(&mut c,OWN_DONE,tasks,req,reconcile);
+    let (admission,guard_pc)=if guarded{
+        let stop=constant(&mut c,STOP_REASON,-3,reconcile);
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:stop,zero:clear});
+        let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+        let limit=emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp});
+        let sense=emit(&mut c,Op::SenseOwnCredits{dst:0,next:limit});
+        (sense,Some(sense))
+    }else{(clear,None)};
+    c[req]=Op::Const{dst:3,value:0,next:admission};
+    let finish=if guarded{constant(&mut c,STOP_REASON,1,reconcile)}else{reconcile};
+    let advance=inc_limit(&mut c,OWN_DONE,tasks,req,finish);
     c[done]=Op::Const{dst:3,value:0,next:advance};
     if overlap{
         // Reuse the existing model-load continuation after WAITSTATUS.
@@ -41,7 +52,7 @@ fn workload_graph(overlap:bool,tasks:i64)->(Vec<Op>,usize){
         c[wakes[0]]=Op::TransferCompute{recipient:2,amount:3,next:start};
     }
     let entry=constant(&mut c,RECONCILED,0,e);
-    (c,entry)
+    (c,entry,guard_pc)
 }
 #[derive(Default,Debug)]
 struct WorkRun{
@@ -50,9 +61,13 @@ struct WorkRun{
     requested:i64,completed:i64,results:Vec<i64>,at_done:u64,final_credit:u64,
     first_task:u64,last_task:u64,fee_step:u64,receipt_step:u64,before_fee:i64,
     first_task_seller:u64,last_task_seller:u64,nodes:usize,cells:usize,units:usize,
+    stop_reason:Option<i64>,at_stop:u64,stop_step:u64,guards:Vec<u64>,
 }
 fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64)->WorkRun{
-    let (sc,se)=workload_graph(overlap,tasks);let (bc,be)=buyer(silent,delay);
+    work_run_configured(rows,buyer_rows,capital,silent,delay,overlap,tasks,false)
+}
+fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64,guarded:bool)->WorkRun{
+    let (sc,se,guard_pc)=workload_graph(overlap,tasks,guarded);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
@@ -70,12 +85,17 @@ fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:
         r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
         if ev.process==1{
             r.seller+=1;assert_eq!(pool,w.available_compute_pool());
+            if guard_pc==Some(ev.pc){
+                assert!(guarded&&r.stop_reason.is_none());assert_eq!(r.requested,r.completed);
+                assert_eq!(r.guards.len(),r.completed as usize);
+                r.guards.push(w.process(1).unwrap().credits);
+            }
             let gain=w.process(2).unwrap().credits.saturating_sub(buyer_before);
             if gain>0{assert!(offered);assert_eq!(gain,1);r.wakes+=gain;}
             assert_eq!(w.process(1).unwrap().credits,before-1-gain);
             if let EventKind::CellRead{key,..}=&ev.kind{
                 if *key==RECEIPT{
-                    if overlap{assert_eq!(r.completed,tasks);}
+                    if overlap{assert!(r.completed==tasks||guarded&&r.stop_reason.is_some());}
                     last_receipt_read=w.cell(RECEIPT);
                 }
                 assert!(!(V_BEGIN..V_END).contains(key));
@@ -98,6 +118,7 @@ fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:
                     },
                     OWN_TASK if *value>0=>{
                         assert_eq!(*value,r.requested+1);assert_eq!(r.requested,r.completed);assert!(r.status!=0);
+                        if guarded{assert!(r.stop_reason.is_none());assert_eq!(r.guards.len(),*value as usize);assert!(r.guards.last().unwrap()>= &(RESERVE_GUARD as u64));}
                         assert_eq!(w.cell(501),Some(90));assert_eq!(w.cell(513),Some(0));
                         let input=task_input(*value);
                         assert!(!rows.iter().any(|row|row[..3]==input));
@@ -117,8 +138,16 @@ fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:
                         if r.paid==0{r.before_fee+=1;}
                         r.last_task=r.seller+r.buyer;r.last_task_seller=r.seller;r.at_done=w.process(1).unwrap().credits;
                     },
+                    STOP_REASON=>{
+                        assert!(guarded&&r.stop_reason.replace(*value).is_none());assert_eq!(r.requested,r.completed);
+                        if *value==1{assert_eq!(r.completed,tasks);}else{
+                            assert_eq!(*value,-3);assert!(r.completed<tasks);assert_eq!(r.guards.len(),r.completed as usize+1);
+                            assert!(*r.guards.last().unwrap()<RESERVE_GUARD as u64);
+                        }
+                        r.at_stop=w.process(1).unwrap().credits;r.stop_step=r.seller+r.buyer;
+                    },
                     SNAPSHOT=>{
-                        assert_eq!(r.completed,tasks);assert!(r.snapshot.replace(*value).is_none());
+                        assert!(r.completed==tasks||guarded&&r.stop_reason.is_some());assert!(r.snapshot.replace(*value).is_none());
                         assert_eq!(Some(*value),last_receipt_read);
                     },
                     RECONCILED if *value==1=>{assert!(r.snapshot.is_some()&&!r.reconciled);r.reconciled=true;},
@@ -146,8 +175,9 @@ fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:
         }
         assert_eq!(w.total_compute_inventory(),Some(capital+CAPITAL-r.seller-r.buyer));
     }
-    assert!(offered&&r.reconciled);assert_eq!(r.wakes,1);assert_eq!(r.requested,tasks);assert_eq!(r.completed,tasks);
-    assert_eq!(r.results.len(),tasks as usize);assert!(current_result.is_none());
+    assert!(offered&&r.reconciled);assert_eq!(r.wakes,1);assert_eq!(r.requested,r.completed);
+    if guarded{assert!(r.stop_reason.is_some());assert!(r.completed<=tasks);}else{assert_eq!(r.completed,tasks);}
+    assert_eq!(r.results.len(),r.completed as usize);assert!(current_result.is_none());
     assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
     r.final_credit=w.process(1).unwrap().credits;
     assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wakes);
@@ -186,4 +216,43 @@ fn u31k_useful_work_overlaps_settlement(){
         }
     }
     println!("U31K NATIVE cases=10 matched_workload=true seller_polling_overlap=0 fixed_task_horizon=true");
+}
+
+#[test]
+fn u31l_resource_conditioned_task_admission(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,capital,silent,fixed_tasks) in [
+        ("high_paid",CAPITAL,false,40),("medium_paid",42000,false,40),
+        ("medium_silent",42000,true,40),("low_paid",39000,false,1),
+        ("insufficient",38600,false,1)]{
+        let a=work_run(&rows,&rows,capital,silent,0,true,fixed_tasks);
+        let b=work_run_configured(&rows,&rows,capital,silent,0,true,40,true);
+        let prefix=a.results.len().min(b.results.len());
+        assert_eq!(a.results[..prefix],b.results[..prefix]);
+        assert_eq!(a.paid,b.paid);assert_eq!(a.buyer,b.buyer);assert_eq!(a.receipt,b.receipt);
+        assert_eq!(b.wait,0);assert_eq!(b.status,-5);assert!(b.at_stop>=20000);
+        println!("U31L CASE name={name} capital={capital} fixed_tasks={} guarded_tasks={} reason={:?} guards={} fixed_steps={} guarded_steps={} buyer_steps={} paid={} fixed_final={} guarded_final={} at_stop={} stop_step={} fee_step={} snapshot={:?} common_prefix={prefix} nodes={} cells={} units={}",
+            a.completed,b.completed,b.stop_reason,b.guards.len(),a.seller,b.seller,b.buyer,b.paid,a.final_credit,b.final_credit,b.at_stop,b.stop_step,b.fee_step,b.snapshot,b.nodes,b.cells,b.units);
+        match name{
+            "high_paid"|"medium_paid"=>{
+                assert_eq!(b.completed,40);assert_eq!(b.stop_reason,Some(1));assert_eq!(b.snapshot,Some(1));
+                assert!(b.fee_step<b.stop_step);assert_eq!(b.results,a.results);
+            },
+            "medium_silent"=>{
+                assert!(b.completed>0&&b.completed<40);assert_eq!(b.stop_reason,Some(-3));
+                assert_eq!(b.snapshot,Some(0));assert!(a.final_credit<20000);assert!(b.final_credit>=20000);
+            },
+            "low_paid"=>{
+                assert!(b.completed>=1&&b.completed<40);assert_eq!(b.stop_reason,Some(-3));
+                assert_eq!(b.snapshot,Some(0));assert!(b.stop_step<b.fee_step);
+            },
+            "insufficient"=>{
+                assert_eq!(b.completed,0);assert_eq!(b.stop_reason,Some(-3));
+                assert_eq!(b.snapshot,Some(0));assert!(b.stop_step<b.fee_step);assert!(b.results.is_empty());
+            },
+            _=>unreachable!(),
+        }
+    }
+    println!("U31L NATIVE cases=10 native_admission=true fixed_guard={RESERVE_GUARD} horizon=40");
 }
