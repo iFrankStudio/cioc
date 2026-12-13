@@ -104,7 +104,7 @@ struct PhaseTrace{
 #[derive(Default)]
 struct Run{steps:u64,edits:usize,rolled:bool,first_reapply:Option<u64>,final_commit:Option<u64>,
     outputs:Vec<i64>,fresh:Option<i64>,responses:Vec<i64>,intent:bool,adopt:i64,ready:i64,
-    loss:[i64;2],cells:usize,units:usize,phases:Vec<PhaseTrace>,buyer_steps:u64,paid:u64,wakes:u64,market_result:Option<i64>,market_ack:i64,seller_credit:u64,buyer_credit:u64,market_requests:usize}
+    loss:[i64;2],cells:usize,units:usize,phases:Vec<PhaseTrace>,buyer_steps:u64,paid:u64,wakes:u64,market_result:Option<i64>,market_ack:i64,seller_credit:u64,buyer_credit:u64,market_requests:usize,market_results:Vec<i64>,settlements:Vec<(i64,u64,u64)>,market_closed:bool}
 fn run(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Option<usize>,budget:u64)->Run{
     run_observed(g,history,later,recheck,error,budget,false)
 }
@@ -115,6 +115,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
     let mut w=if market.is_some(){World::with_strict_capacity(1024,4096,5120)}else{World::with_strict_capacity(320,2400,2720)}.with_native_executable_edit_trace();
     let mut p=Process::new(1,g.code.clone(),budget);p.pc=g.entry;w.load(p).unwrap();
     let initial=budget+if market.is_some(){BUYER_CREDIT}else{0};
+    let repeated=market.is_some_and(|m|m.repeat.is_some());
     if let Some(m)=market{w.load(Process::new(2,buyer_graph(m),BUYER_CREDIT)).unwrap();}
     for (i,row) in history.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
         w.intervene(Intervention::SetCell{key:2000+(4*i+j) as i64,value:v}).unwrap();
@@ -138,10 +139,20 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
             assert_eq!(ev.origin,Origin::Internal(2));assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
             assert_eq!(w.total_compute_inventory(),Some(initial-r.steps-r.buyer_steps));
             let gain=w.process(1).unwrap().credits-before;
-            if gain>0{assert_eq!(gain,m.reward as u64);assert!(r.final_commit.is_some()&&r.fresh.is_some());r.paid+=gain;}
+            let price=if r.market_ack==0{m.reward}else{m.repeat.expect("unexpected repeat payment").reward} as u64;
+            if gain>0{
+                assert_eq!(gain,price);assert!(r.final_commit.is_some()&&r.fresh.is_some());
+                if r.market_ack>0{assert_eq!(w.cell(MARKET_DONE),Some(r.market_ack));assert_eq!(r.market_results.len(),r.market_ack as usize);}
+                r.paid+=gain;
+            }
             if let EventKind::CellWritten{key,value}=&ev.kind{
-                assert_eq!(*key,MARKET_ACK);assert_eq!(r.market_ack,0);r.market_ack=*value;
-                assert_eq!(r.paid,if *value==1{m.reward as u64}else{0});
+                assert_eq!(*key,MARKET_ACK);
+                let prior=r.market_ack;assert!(prior>=0);
+                assert!(*value==-1||*value==prior+1);
+                if prior>0{assert!(repeated);assert_eq!(w.cell(MARKET_DONE),Some(prior));assert_eq!(r.market_results.len(),prior as usize);}
+                let previous_paid=r.settlements.last().map_or(0,|x|x.2);
+                assert_eq!(r.paid-previous_paid,if *value>0{price}else{0});
+                r.market_ack=*value;r.settlements.push((*value,w.process(1).unwrap().credits,r.paid));
             }
             continue;
         }
@@ -199,22 +210,27 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
                         let v=HELD[(n-1) as usize];
                         for (k,value) in [(401,v[0]),(402,v[1]),(403,v[2])]{w.intervene(Intervention::SetCell{key:k,value}).unwrap();}
                     },
-                    (MARKET_TASK,1)=>{
-                        assert!(market.is_some()&&r.market_ack==1&&r.fresh.is_some());
-                        assert_eq!(w.cell(VALID),Some(0));assert_eq!(r.edits,9);assert_eq!(r.market_requests,0);
+                    (MARKET_TASK,n) if n>0=>{
+                        assert!(market.is_some()&&r.market_ack==n&&r.fresh.is_some());
+                        assert_eq!(w.cell(VALID),Some(0));assert_eq!(r.edits,9);assert_eq!(n,r.market_requests as i64+1);
+                        assert_eq!(r.market_results.len(),r.market_requests);assert!(repeated||n==1);
                         assert!(w.process(1).unwrap().credits>=19000);
-                        for (key,value) in [(401,MARKET_INPUT[0]),(402,MARKET_INPUT[1]),(403,MARKET_INPUT[2])]{w.intervene(Intervention::SetCell{key,value}).unwrap();}
+                        let v=MARKET_INPUTS[(n-1) as usize];assert!(!history.iter().any(|h|h[..3]==v));
+                        assert!(!probes.iter().any(|h|h[..3]==v));assert!(!REVIEW.contains(&v)&&!HELD.contains(&v)&&v!=FRESH);
+                        for (key,value) in [(401,v[0]),(402,v[1]),(403,v[2])]{w.intervene(Intervention::SetCell{key,value}).unwrap();}
                         r.market_requests+=1;
                     },
-                    (MARKET_DONE,1)=>{
-                        assert!(market.is_some()&&r.market_requests==1);assert_eq!(w.cell(VALID),Some(1));
-                        assert_eq!(w.cell(RESULT),Some(truth(Reply::New,MARKET_INPUT)));
-                        assert!(r.market_result.replace(w.cell(RESULT).unwrap()).is_none());
+                    (MARKET_DONE,n) if n>0=>{
+                        assert!(market.is_some()&&r.market_requests==n as usize);assert_eq!(w.cell(VALID),Some(1));
+                        assert_eq!(r.market_results.len()+1,n as usize);
+                        let result=w.cell(RESULT).unwrap();assert_eq!(result,truth(Reply::New,MARKET_INPUTS[(n-1) as usize]));
+                        r.market_result=Some(result);r.market_results.push(result);
                     },
+                    (MARKET_CLOSE,1)=>{assert!(repeated&&!r.market_closed);r.market_closed=true;}
                     (VALID,1)=>{
                         let p=w.cell(RESULT).unwrap();
-                        if market.is_some()&&w.cell(MARKET_TASK)==Some(1){
-                            assert_eq!(p,truth(Reply::New,MARKET_INPUT));assert_eq!(w.cell(ADOPT),Some(1));
+                        if market.is_some()&&w.cell(MARKET_TASK).unwrap_or(0)>0{
+                            assert_eq!(p,truth(Reply::New,MARKET_INPUTS[r.market_requests-1]));assert_eq!(w.cell(ADOPT),Some(1));
                         }else if w.cell(PHASE)==Some(1){
                             assert!(r.intent&&r.rolled);assert_eq!(r.edits,9);assert_eq!(w.cell(ADOPT),Some(0));
                             assert_eq!(p,truth(Reply::New,FRESH));assert!(r.fresh.replace(p).is_none());
@@ -254,7 +270,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
             },
             _=>{},
         }
-        if matches!(&ev.kind,EventKind::Halted){break;}
+        if matches!(&ev.kind,EventKind::Halted)&&!repeated{break;}
     }
     assert_eq!(w.process(1).unwrap().code.nodes,expected);
     if r.rolled&&r.edits==6{assert_eq!(expected,g.code);}
@@ -271,6 +287,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
         assert_eq!(r.seller_credit,budget+r.paid-r.steps-r.wakes);
         assert_eq!(w.total_compute_inventory(),Some(initial-r.steps-r.buyer_steps));
         assert_eq!(r.market_ack,w.cell(MARKET_ACK).unwrap_or(0));
+        if repeated{assert!(r.market_closed);assert!(w.process(1).unwrap().stopped&&w.process(2).unwrap().stopped);}
     }
     r.adopt=w.cell(ADOPT).unwrap_or(0);r.ready=w.cell(READY).unwrap_or(0);
     r.loss=[w.cell(OL).unwrap_or(0),w.cell(NL).unwrap_or(0)];
@@ -530,7 +547,11 @@ const SELLER_CREDIT:u64=3_120_000;
 const MARKET_ACK:i64=460;const MARKET_TASK:i64=461;const MARKET_DONE:i64=462;
 const MARKET_INPUT:[i64;3]=[13,-6,13];
 #[derive(Clone,Copy)]
-struct Market{reward:i64,law:Reply}
+struct Market{reward:i64,law:Reply,repeat:Option<RepeatMarket>}
+#[derive(Clone,Copy)]
+struct RepeatMarket{reward:i64,reject_second:bool}
+const MARKET_CLOSE:i64=463;
+const MARKET_INPUTS:[[i64;3];4]=[MARKET_INPUT,[14,4,14],[6,-4,9],[-12,8,-12]];
 fn buyer_graph(m:Market)->Vec<Op>{
     let mut c=vec![Op::Halt];
     let accept=constant(&mut c,MARKET_ACK,1,0);
@@ -557,6 +578,40 @@ fn buyer_graph(m:Market)->Vec<Op>{
     c[0]=Op::Halt;
     // Entry is a separate first instruction, relocated to index zero by
     // swapping the halt to the end and redirecting its two callers.
+    if let Some(repeat)=m.repeat{
+        let poll=emit(&mut c,Op::Halt);
+        let ack=inc(&mut c,MARKET_ACK,poll);
+        let pay=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:ack});
+        let amount=emit(&mut c,Op::Const{dst:3,value:repeat.reward,next:pay});
+        let recipient=emit(&mut c,Op::Const{dst:2,value:1,next:amount});
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:reject,zero:recipient});
+        let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let result=read(&mut c,RESULT,1,d);
+        let old=read(&mut c,401,0,result);
+        let new=read(&mut c,402,0,result);
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:old,zero:new});
+        let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let y=read(&mut c,403,1,d);let conditional=read(&mut c,401,0,y);
+        let expectation=if repeat.reject_second{compare(&mut c,MARKET_DONE,2,false,old,conditional)}else{conditional};
+        let mut gate=expectation;
+        for key in [FINAL,READY,ADOPT,VALID]{gate=compare(&mut c,key,1,false,gate,reject);}
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:poll,zero:gate});
+        let d=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let done=read(&mut c,MARKET_DONE,1,d);let ack=read(&mut c,MARKET_ACK,0,done);
+        let check=compare(&mut c,MARKET_CLOSE,1,false,0,ack);
+        c[poll]=Op::Const{dst:3,value:0,next:check};
+        let address=match &c[accept]{Op::Const{next,..}=>*next,_=>unreachable!()};
+        let writer=match &c[address]{Op::Const{next,..}=>*next,_=>unreachable!()};
+        assert!(matches!(&c[writer],Op::Write{next:0,..}));
+        c[writer]=Op::Write{address:3,value:0,next:poll};
+        // All stop continuations still point to the original Halt index0;
+        // below, relocate them before replacing it with the sleeping entry.
+        let stop=emit(&mut c,Op::Halt);
+        for op in &mut c[..stop]{
+            if let Op::Branch{nonzero,zero,..}=op{if *nonzero==0{*nonzero=stop;}if *zero==0{*zero=stop;}}
+        }
+        // Route initial and subsequent rejection to the original final halt.
+    }
     let halt=emit(&mut c,Op::Halt);
     for op in &mut c[..halt]{
         if let Op::Write{next,..}=op{if *next==0{*next=halt;}}
@@ -564,7 +619,8 @@ fn buyer_graph(m:Market)->Vec<Op>{
     c[0]=Op::SenseOwnCredits{dst:0,next:three};
     c
 }
-fn market_graph()->Graph{
+fn market_graph()->Graph{market_graph_variant(false)}
+fn market_graph_variant(repeated:bool)->Graph{
     let mut g=graph_with_shared(true,true);let c=&mut g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
@@ -578,19 +634,34 @@ fn market_graph()->Graph{
     assert_eq!(commits.len(),1);
     let w=commits[0];let resume=match &c[w]{Op::Write{next,..}=>*next,_=>unreachable!()};
     let halt=emit(c,Op::Halt);
-    let done=constant(c,MARKET_DONE,1,halt);
-    let route=compare(c,MARKET_TASK,1,false,done,resume);
+    let stop=if repeated{constant(c,MARKET_CLOSE,1,halt)}else{halt};
+    let next_round=if repeated{emit(c,Op::Halt)}else{halt};
+    let done=if repeated{let w=write(c,MARKET_DONE,0,next_round);read(c,MARKET_TASK,0,w)}else{constant(c,MARKET_DONE,1,halt)};
+    let route=if repeated{compare(c,MARKET_TASK,0,false,resume,done)}else{compare(c,MARKET_TASK,1,false,done,resume)};
     c[w]=Op::Write{address:3,value:0,next:route};
-    let request=constant(c,MARKET_TASK,1,g.edges[0]);
+    let request=if repeated{inc(c,MARKET_TASK,g.edges[0])}else{constant(c,MARKET_TASK,1,g.edges[0])};
     let reset=constant(c,VALID,0,request);
-    let b=emit(c,Op::Branch{test:2,nonzero:halt,zero:reset});
+    let b=emit(c,Op::Branch{test:2,nonzero:stop,zero:reset});
     let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let limit=emit(c,Op::Const{dst:1,value:20000,next:d});
     let sense=emit(c,Op::SenseOwnCredits{dst:0,next:limit});
-    let accepted=compare(c,MARKET_ACK,1,false,sense,halt);
     let wait=emit(c,Op::Halt);
-    let check=compare(c,MARKET_ACK,0,false,wait,accepted);
+    let check=if repeated{
+        let limit=compare(c,MARKET_TASK,4,false,stop,sense);
+        let b=emit(c,Op::Branch{test:2,nonzero:wait,zero:limit});
+        let d=emit(c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let one=emit(c,Op::Const{dst:2,value:1,next:d});
+        // r0=ack, r1=task; require ack=task+1.
+        let a=emit(c,Op::Add{dst:1,lhs:1,rhs:2,next:d});
+        c[one]=Op::Const{dst:2,value:1,next:a};
+        let task=read(c,MARKET_TASK,1,one);let ack=read(c,MARKET_ACK,0,task);
+        compare(c,MARKET_ACK,0,true,stop,ack)
+    }else{
+        let accepted=compare(c,MARKET_ACK,1,false,sense,halt);
+        compare(c,MARKET_ACK,0,false,wait,accepted)
+    };
     c[wait]=Op::Const{dst:3,value:0,next:check};
+    if repeated{c[next_round]=Op::Const{dst:3,value:0,next:wait};g.entry=constant(c,MARKET_CLOSE,0,g.entry);}
     let wake=emit(c,Op::TransferCompute{recipient:2,amount:3,next:wait});
     let one=emit(c,Op::Const{dst:3,value:1,next:wake});
     c[exits[0]]=Op::Const{dst:2,value:2,next:one};
@@ -608,7 +679,7 @@ fn u29a_customer_funded_continuation(){
         ("wrong_customer_law",Reply::New,Reply::Old,50000,-1,false),
         ("old_supported",Reply::Old,Reply::Old,50000,-1,false),
         ("unknown",Reply::Outsider,Reply::New,50000,-1,false)]{
-        let r=run_configured(&g,&history,Reply::Old,recheck,None,SELLER_CREDIT,false,Some(Market{reward,law}));
+        let r=run_configured(&g,&history,Reply::Old,recheck,None,SELLER_CREDIT,false,Some(Market{reward,law,repeat:None}));
         assert_eq!(r.market_ack,ack);assert_eq!(r.wakes,1);
         assert_eq!(r.paid,if ack==1{reward as u64}else{0});
         assert_eq!(r.market_result,continued.then_some(-6));assert_eq!(r.market_requests,usize::from(continued));
@@ -618,4 +689,31 @@ fn u29a_customer_funded_continuation(){
         println!("U29A CASE name={name} ack={ack} paid={} seller_steps={} buyer_steps={} seller_credit={} buyer_credit={} second_result={:?} edits={} cells={} units={}",r.paid,r.steps,r.buyer_steps,r.seller_credit,r.buyer_credit,r.market_result,r.edits,r.cells,r.units);
     }
     println!("U29A NATIVE cases=5 seller_nodes={} buyer_initial={BUYER_CREDIT} seller_initial={SELLER_CREDIT}",g.code.len());
+}
+
+#[test]
+fn u29b_repeated_native_sales(){
+    let g=market_graph_variant(true);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,initial_price,recurring,reject_second,requests,ack,paid) in [
+        ("recurring_paid",50000,1000,false,4,5,54000),
+        ("recurring_free",50000,0,false,4,5,50000),
+        ("second_rejected",50000,1000,true,2,-1,51000),
+        ("first_free",0,1000,false,0,1,0)]{
+        let r=run_configured(&g,&history,Reply::Old,Reply::New,None,SELLER_CREDIT,false,
+            Some(Market{reward:initial_price,law:Reply::New,repeat:Some(RepeatMarket{reward:recurring,reject_second})}));
+        assert_eq!(r.market_requests,requests);assert_eq!(r.market_results.len(),requests);
+        assert_eq!(r.market_ack,ack);assert_eq!(r.paid,paid);
+        assert_eq!(r.edits,9);assert_eq!(r.wakes,1);assert!(r.final_commit.is_some()&&r.market_closed);
+        assert_eq!(r.settlements.len(),requests+1);
+        assert_eq!(r.market_results,MARKET_INPUTS[..requests].iter().map(|&v|truth(Reply::New,v)).collect::<Vec<_>>());
+        let first=r.settlements[0].1;
+        let net=r.seller_credit as i64-first as i64;
+        if name=="recurring_paid"{assert!(net>0);assert!(r.settlements.windows(2).all(|p|p[1].1>p[0].1));}
+        if name=="recurring_free"{assert!(net<0);assert!(r.settlements.windows(2).all(|p|p[1].1<p[0].1));}
+        println!("U29B CASE name={name} requests={requests} ack={ack} paid={} seller_steps={} buyer_steps={} marginal_net={net} settlements={:?} results={:?} cells={} units={}",
+            r.paid,r.steps,r.buyer_steps,r.settlements,r.market_results,r.cells,r.units);
+    }
+    println!("U29B NATIVE cases=4 seller_nodes={}",g.code.len());
 }
