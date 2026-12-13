@@ -2,6 +2,8 @@
 use super::*;
 const SNAPSHOT:i64=487;const RECONCILED:i64=488;
 const STOP_REASON:i64=489;
+const COST_EST:i64=490;const COST_SAMPLE:i64=491;const COST_START:i64=492;const COST_CENSORED:i64=493;
+const FLOOR:i64=20000;const MARGIN:i64=64;
 fn task_input(n:i64)->[i64;3]{
     if n==1{return FRESH_INPUT;}
     let a=100+n;[a,-n,if n%2==0{a}else{a-1}]
@@ -20,8 +22,8 @@ fn const_write(c:&[Op],key:i64,value:i64)->(usize,usize,usize){
     assert_eq!(hits.len(),1,"ambiguous constant write {key}={value}");
     hits[0]
 }
-fn workload_graph(overlap:bool,tasks:i64,guarded:bool)->(Vec<Op>,usize,Option<usize>){
-    assert!(!guarded||overlap);
+fn workload_graph(overlap:bool,tasks:i64,guarded:bool,measured:bool)->(Vec<Op>,usize,Option<usize>,Option<usize>){
+    assert!(!guarded||overlap);assert!(!measured||guarded);
     let (mut c,e)=seller_graph(false);
     let (req,_,predict)=const_write(&c,OWN_TASK,1);
     let (done,_,halt)=const_write(&c,OWN_DONE,1);
@@ -35,13 +37,35 @@ fn workload_graph(overlap:bool,tasks:i64,guarded:bool)->(Vec<Op>,usize,Option<us
         let stop=constant(&mut c,STOP_REASON,-3,reconcile);
         let b=emit(&mut c,Op::Branch{test:2,nonzero:stop,zero:clear});
         let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
-        let limit=emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp});
+        let limit=if measured{
+            let add=emit(&mut c,Op::Add{dst:1,lhs:1,rhs:2,next:cmp});
+            let floor=emit(&mut c,Op::Const{dst:2,value:FLOOR,next:add});
+            let estimate=read(&mut c,COST_EST,1,floor);
+            write(&mut c,COST_START,0,estimate)
+        }else{emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp})};
         let sense=emit(&mut c,Op::SenseOwnCredits{dst:0,next:limit});
         (sense,Some(sense))
     }else{(clear,None)};
     c[req]=Op::Const{dst:3,value:0,next:admission};
     let finish=if guarded{constant(&mut c,STOP_REASON,1,reconcile)}else{reconcile};
-    let advance=inc_limit(&mut c,OWN_DONE,tasks,req,finish);
+    let (advance,sample_pc)=if measured{
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:req,zero:finish});
+        let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+        let limit=emit(&mut c,Op::Const{dst:1,value:tasks,next:cmp});
+        let post=read(&mut c,OWN_DONE,0,limit);
+        let censored=inc(&mut c,COST_CENSORED,1,post);
+        let estimate=write(&mut c,COST_EST,0,post);
+        let add=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:1,next:estimate});
+        let margin=emit(&mut c,Op::Const{dst:1,value:MARGIN,next:add});
+        let sample=write(&mut c,COST_SAMPLE,0,margin);
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:censored,zero:sample});
+        let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+        let zero=emit(&mut c,Op::Const{dst:1,value:0,next:cmp});
+        let diff=emit(&mut c,Op::Sub{dst:0,lhs:0,rhs:1,next:zero});
+        let start=read(&mut c,COST_START,0,diff);
+        let sense=emit(&mut c,Op::SenseOwnCredits{dst:1,next:start});
+        (inc(&mut c,OWN_DONE,1,sense),Some(sense))
+    }else{(inc_limit(&mut c,OWN_DONE,tasks,req,finish),None)};
     c[done]=Op::Const{dst:3,value:0,next:advance};
     if overlap{
         // Reuse the existing model-load continuation after WAITSTATUS.
@@ -51,8 +75,9 @@ fn workload_graph(overlap:bool,tasks:i64,guarded:bool)->(Vec<Op>,usize,Option<us
         assert_eq!(wakes.len(),1);
         c[wakes[0]]=Op::TransferCompute{recipient:2,amount:3,next:start};
     }
-    let entry=constant(&mut c,RECONCILED,0,e);
-    (c,entry,guard_pc)
+    let mut entry=constant(&mut c,RECONCILED,0,e);
+    if measured{entry=constant(&mut c,COST_CENSORED,0,entry);entry=constant(&mut c,COST_EST,500,entry);}
+    (c,entry,guard_pc,sample_pc)
 }
 #[derive(Default,Debug)]
 struct WorkRun{
@@ -62,12 +87,16 @@ struct WorkRun{
     first_task:u64,last_task:u64,fee_step:u64,receipt_step:u64,before_fee:i64,
     first_task_seller:u64,last_task_seller:u64,nodes:usize,cells:usize,units:usize,
     stop_reason:Option<i64>,at_stop:u64,stop_step:u64,guards:Vec<u64>,
+    allowances:Vec<u64>,samples:Vec<u64>,censored:usize,estimate:u64,
 }
 fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64)->WorkRun{
     work_run_configured(rows,buyer_rows,capital,silent,delay,overlap,tasks,false)
 }
 fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64,guarded:bool)->WorkRun{
-    let (sc,se,guard_pc)=workload_graph(overlap,tasks,guarded);let (bc,be)=buyer(silent,delay);
+    work_run_policy(rows,buyer_rows,capital,silent,delay,overlap,tasks,guarded,false)
+}
+fn work_run_policy(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64,guarded:bool,measured:bool)->WorkRun{
+    let (sc,se,guard_pc,sample_pc)=workload_graph(overlap,tasks,guarded,measured);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
@@ -75,6 +104,9 @@ fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:
     let mut r=WorkRun::default();r.nodes=sc.len()+bc.len();
     let mut offered=false;let mut last_receipt_read=None;
     let mut current_result=None;
+    let mut sample_start:Option<(u64,u64,u64)>=None;
+    let mut expected_sample:Option<i64>=None;
+    let mut pending_estimate:Option<u64>=None;
     loop{
         let before=w.process(1).unwrap().credits;
         let buyer_before=w.process(2).unwrap().credits;
@@ -88,7 +120,21 @@ fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:
             if guard_pc==Some(ev.pc){
                 assert!(guarded&&r.stop_reason.is_none());assert_eq!(r.requested,r.completed);
                 assert_eq!(r.guards.len(),r.completed as usize);
-                r.guards.push(w.process(1).unwrap().credits);
+                let balance=w.process(1).unwrap().credits;
+                r.guards.push(balance);
+                let allowance=if measured{w.cell(COST_EST).unwrap() as u64}else{500};
+                r.allowances.push(allowance);
+                if measured{assert!(expected_sample.is_none()&&pending_estimate.is_none());sample_start=Some((r.seller,r.paid,balance));}
+            }
+            if sample_pc==Some(ev.pc){
+                assert!(measured&&r.completed==r.requested&&expected_sample.is_none());
+                let (start,paid,balance)=sample_start.take().unwrap();
+                let spent=r.seller-start;let inflow=r.paid-paid;
+                let observed=balance as i64-w.process(1).unwrap().credits as i64;
+                assert_eq!(observed,spent as i64-inflow as i64);
+                assert!(spent>0&&spent<KNOWLEDGE_PRICE as u64);
+                assert_eq!(observed<0,inflow>0);
+                expected_sample=Some(observed);
             }
             let gain=w.process(2).unwrap().credits.saturating_sub(buyer_before);
             if gain>0{assert!(offered);assert_eq!(gain,1);r.wakes+=gain;}
@@ -118,7 +164,7 @@ fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:
                     },
                     OWN_TASK if *value>0=>{
                         assert_eq!(*value,r.requested+1);assert_eq!(r.requested,r.completed);assert!(r.status!=0);
-                        if guarded{assert!(r.stop_reason.is_none());assert_eq!(r.guards.len(),*value as usize);assert!(r.guards.last().unwrap()>= &(RESERVE_GUARD as u64));}
+                        if guarded{assert!(r.stop_reason.is_none());assert_eq!(r.guards.len(),*value as usize);assert!(*r.guards.last().unwrap()>=FLOOR as u64+*r.allowances.last().unwrap());}
                         assert_eq!(w.cell(501),Some(90));assert_eq!(w.cell(513),Some(0));
                         let input=task_input(*value);
                         assert!(!rows.iter().any(|row|row[..3]==input));
@@ -138,11 +184,27 @@ fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:
                         if r.paid==0{r.before_fee+=1;}
                         r.last_task=r.seller+r.buyer;r.last_task_seller=r.seller;r.at_done=w.process(1).unwrap().credits;
                     },
+                    COST_START=>{assert!(measured);assert_eq!(*value,sample_start.unwrap().2 as i64);},
+                    COST_SAMPLE=>{
+                        assert!(measured);assert_eq!(expected_sample.take(),Some(*value));assert!(*value>0);
+                        r.samples.push(*value as u64);pending_estimate=Some(*value as u64+MARGIN as u64);
+                    },
+                    COST_EST=>{
+                        assert!(measured);
+                        if r.estimate==0{assert_eq!(*value,500);}else{assert_eq!(pending_estimate.take(),Some(*value as u64));}
+                        r.estimate=*value as u64;
+                    },
+                    COST_CENSORED=>{
+                        assert!(measured);if *value>0{
+                            assert!(expected_sample.take().unwrap()<0);assert_eq!(*value,r.censored as i64+1);
+                            r.censored+=1;assert_eq!(w.cell(COST_EST),Some(r.estimate as i64));
+                        }else{assert_eq!(r.censored,0);}
+                    },
                     STOP_REASON=>{
                         assert!(guarded&&r.stop_reason.replace(*value).is_none());assert_eq!(r.requested,r.completed);
                         if *value==1{assert_eq!(r.completed,tasks);}else{
                             assert_eq!(*value,-3);assert!(r.completed<tasks);assert_eq!(r.guards.len(),r.completed as usize+1);
-                            assert!(*r.guards.last().unwrap()<RESERVE_GUARD as u64);
+                            assert!(*r.guards.last().unwrap()<FLOOR as u64+*r.allowances.last().unwrap());
                         }
                         r.at_stop=w.process(1).unwrap().credits;r.stop_step=r.seller+r.buyer;
                     },
@@ -178,6 +240,11 @@ fn work_run_configured(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:
     assert!(offered&&r.reconciled);assert_eq!(r.wakes,1);assert_eq!(r.requested,r.completed);
     if guarded{assert!(r.stop_reason.is_some());assert!(r.completed<=tasks);}else{assert_eq!(r.completed,tasks);}
     assert_eq!(r.results.len(),r.completed as usize);assert!(current_result.is_none());
+    if measured{
+        assert_eq!(r.samples.len()+r.censored,r.completed as usize);
+        assert!(expected_sample.is_none()&&pending_estimate.is_none());
+        assert_eq!(sample_start.is_some(),r.stop_reason==Some(-3));
+    }
     assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
     r.final_credit=w.process(1).unwrap().credits;
     assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wakes);
@@ -255,4 +322,30 @@ fn u31l_resource_conditioned_task_admission(){
         }
     }
     println!("U31L NATIVE cases=10 native_admission=true fixed_guard={RESERVE_GUARD} horizon=40");
+}
+
+#[test]
+fn u31m_observed_cost_admission(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,capital,silent) in [
+        ("high_paid",CAPITAL,false),("medium_paid",42000,false),
+        ("medium_silent",42000,true),("low_paid",39000,false),
+        ("insufficient",38600,false)]{
+        let a=work_run_configured(&rows,&rows,capital,silent,0,true,40,true);
+        let b=work_run_policy(&rows,&rows,capital,silent,0,true,40,true,true);
+        let prefix=a.results.len().min(b.results.len());
+        assert_eq!(a.results[..prefix],b.results[..prefix]);assert_eq!(a.paid,b.paid);assert_eq!(a.buyer,b.buyer);
+        assert_eq!(a.receipt,b.receipt);assert_eq!(b.wait,0);assert!(b.at_stop>=FLOOR as u64);
+        println!("U31M CASE name={name} initial={capital} fixed_tasks={} measured_tasks={} fixed_steps={} measured_steps={} sample_count={} censored={} samples={:?} final_estimate={} stop_reason={:?} at_stop={} paid={} fixed_final={} measured_final={} before_fee={} nodes={} cells={} units={}",
+            a.completed,b.completed,a.seller,b.seller,b.samples.len(),b.censored,b.samples,b.estimate,b.stop_reason,b.at_stop,b.paid,a.final_credit,b.final_credit,b.before_fee,b.nodes,b.cells,b.units);
+        match name{
+            "high_paid"|"medium_paid"=>{assert_eq!(b.completed,40);assert_eq!(b.stop_reason,Some(1));assert!(b.samples.len()>0);},
+            "medium_silent"=>{assert!(b.completed>0&&b.completed<40);assert_eq!(b.censored,0);assert_eq!(b.stop_reason,Some(-3));},
+            "low_paid"=>{assert!(b.completed>a.completed&&b.completed<40);assert_eq!(b.completed,b.before_fee);assert!(b.stop_step<b.fee_step);assert_eq!(b.stop_reason,Some(-3));},
+            "insufficient"=>{assert_eq!(b.completed,0);assert_eq!(b.estimate,500);assert_eq!(b.stop_reason,Some(-3));},
+            _=>unreachable!(),
+        }
+    }
+    println!("U31M NATIVE cases=10 native_cost_samples=true empirical_margin={MARGIN} floor={FLOOR}");
 }
