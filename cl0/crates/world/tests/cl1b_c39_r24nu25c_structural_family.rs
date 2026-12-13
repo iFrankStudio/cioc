@@ -1364,3 +1364,6 @@ fn u31h_delegated_custody_restitution(){
 
 #[path="c39_multislot/u31i_private_reserve.rs"]
 mod u31i_private_reserve;
+
+#[path="c39_multislot/u32a_knowledge_renewal.rs"]
+mod u32a_knowledge_renewal;
