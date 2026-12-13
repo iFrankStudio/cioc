@@ -42,7 +42,7 @@ fn seller()->(Vec<Op>,usize,usize){
     let first=constant(&mut c,EPOCH,1,reset);
     (c,first,admit)
 }
-fn customer(i:usize,free:bool)->(Vec<Op>,usize,usize){
+fn customer(i:usize,fee:i64)->(Vec<Op>,usize,usize){
     let (mut c,e)=batch_buyer(i);
     let draw=c.iter().enumerate().filter_map(|(pc,o)|matches!(o,Op::DrawCompute{..}).then_some(pc)).collect::<Vec<_>>();
     assert_eq!(draw.len(),1);let draw=draw[0];
@@ -59,9 +59,9 @@ fn customer(i:usize,free:bool)->(Vec<Op>,usize,usize){
     }else{None}).collect::<Vec<_>>();
     assert_eq!(writes.len(),2);
     for w in writes{c[w]=Op::Write{address:3,value:0,next:repeat};}
-    if free{
+    if fee!=KNOWLEDGE_PRICE{
         let mut n=0;
-        for op in &mut c{if let Op::Const{dst:3,value,..}=op{if *value==KNOWLEDGE_PRICE{*value=0;n+=1;}}}
+        for op in &mut c{if let Op::Const{dst:3,value,..}=op{if *value==KNOWLEDGE_PRICE{*value=fee;n+=1;}}}
         assert_eq!(n,1);
     }
     (c,e,draw)
@@ -71,26 +71,25 @@ struct Episode{
     seen:Vec<i64>,offer:Option<i64>,model:Option<i64>,
     paid:[u64;BUYERS],wakes:[u64;BUYERS],rows:[usize;BUYERS],receipt:[Option<i64>;BUYERS],
 }
-#[test]
-fn u32a_revenue_funded_knowledge_renewal(){
+fn renewal_cases(cases:&[(i64,bool)]){
     let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
     let histories:[Vec<[i64;4]>;2]=std::array::from_fn(|i|inputs.iter().map(|&v|{
         let [a,x,y]=v;[a,x,y,if i==0{if a==y{x}else{a}}else{oracle(2,3,6,v)}]
     }).collect());
     let direct:[u64;2]=std::array::from_fn(|i|self_search(&histories[i]).0);
-    for free in [false,true]{
+    for &(fee,renew) in cases{
         let (sc,se,admit)=seller();
         let mut w=World::with_strict_capacity(1024,4096,5120);
         let mut p=Process::new(1,sc.clone(),START_CAPITAL);p.pc=se;w.load(p).unwrap();
         let mut codes=vec![];let mut draws=vec![];
         for i in 0..BUYERS{
-            let (bc,be,draw)=customer(i,free);let mut p=Process::new(2+i as u64,bc.clone(),CAPITAL);p.pc=be;
+            let (bc,be,draw)=customer(i,fee);let mut p=Process::new(2+i as u64,bc.clone(),CAPITAL);p.pc=be;
             w.load(p).unwrap();codes.push(bc);draws.push(draw);
         }
         let mut episodes:[Episode;2]=std::array::from_fn(|_|Episode::default());
         let mut epoch=0_i64;let mut active=0_usize;
         let mut seller_steps=0_u64;let mut buyer_steps=[0_u64;BUYERS];
-        let mut close_wakes=[0_u64;BUYERS];let mut cells=0;let mut units=0;let mut second_balance=None;
+        let mut close_wakes=[0_u64;BUYERS];let mut cells=0;let mut units=0;let mut second_balance=None;let mut gate_balance=None;
         loop{
             let before=w.process(1).unwrap().credits;
             let pool=w.available_compute_pool();
@@ -112,6 +111,14 @@ fn u32a_revenue_funded_knowledge_renewal(){
                     }
                 }
                 assert_eq!(w.process(1).unwrap().credits,before-1-transferred);
+                if epoch==1 {
+                    if let Op::SenseOwnCredits{next,..}=sc[ev.pc] {
+                        if matches!(sc[next],Op::Const{value:SECOND_BUDGET,..}) {
+                            assert!(gate_balance.replace(before).is_none());
+                            assert_eq!(before>=SECOND_BUDGET as u64,renew);
+                        }
+                    }
+                }
                 if ev.pc==admit{assert!(epoch>0);episodes[active].seen.push(w.cell(ID).unwrap());}
                 if let EventKind::CellWritten{key,value}=&ev.kind{
                     match *key{
@@ -125,8 +132,8 @@ fn u32a_revenue_funded_knowledge_renewal(){
                                     check_rows(&w,buyer_key(i,V_BEGIN),&histories[0]);
                                 }
                                 check_rows(&w,BEGIN,&histories[0]);
-                                if *value==2{assert!(!free);assert!(before>=49990);second_balance=Some(before-1);}
-                                else{assert!(free);assert!(before<SECOND_BUDGET as u64);}
+                                if *value==2{assert!(renew);assert!(before>=49990);second_balance=Some(before-1);}
+                                else{assert!(!renew);assert!(before<SECOND_BUDGET as u64);}
                             }
                             epoch=*value;
                             if epoch>0{
@@ -152,7 +159,7 @@ fn u32a_revenue_funded_knowledge_renewal(){
             }else{
                 let i=(ev.process-2) as usize;assert!(i<BUYERS);buyer_steps[i]+=1;
                 let ep=&mut episodes[active];let gain=w.process(1).unwrap().credits-before;
-                if gain>0{assert!(!free&&epoch>0);assert_eq!(gain,KNOWLEDGE_PRICE as u64);assert_eq!(ep.rows[i],27);assert!(ep.receipt[i].is_none());ep.paid[i]+=gain;}
+                if gain>0{assert!(fee>0&&epoch>0);assert_eq!(gain,fee as u64);assert_eq!(ep.rows[i],27);assert!(ep.receipt[i].is_none());ep.paid[i]+=gain;}
                 if let EventKind::CellWritten{key,value}=&ev.kind{
                     if *key==buyer_key(i,S_VALID)&&*value==1{
                         assert!(epoch>0&&ep.wakes[i]==1);assert_eq!(ep.receipt[i],None);
@@ -163,23 +170,23 @@ fn u32a_revenue_funded_knowledge_renewal(){
                     }
                     if *key==buyer_key(i,RECEIPT){
                         assert!(epoch>0);assert_eq!(*value,1);assert_eq!(ep.rows[i],27);
-                        assert_eq!(ep.paid[i],if free{0}else{KNOWLEDGE_PRICE as u64});
+                        assert_eq!(ep.paid[i],fee as u64);
                         assert!(ep.receipt[i].replace(*value).is_none());
                     }
                 }
             }
             assert_eq!(w.total_compute_inventory(),Some(START_CAPITAL+BUYERS as u64*CAPITAL-seller_steps-buyer_steps.iter().sum::<u64>()));
         }
-        let rounds=if free{1}else{2};assert_eq!(epoch,if free{-1}else{2});
+        let rounds=if renew{2}else{1};assert_eq!(epoch,if renew{2}else{-1});assert!(gate_balance.is_some());
         let mut total_paid=0_u64;let mut total_wakes=0_u64;
         for ep in &episodes[..rounds]{
             assert_eq!(ep.rows,[27;BUYERS]);assert_eq!(ep.receipt,[Some(1);BUYERS]);assert_eq!(ep.wakes,[1;BUYERS]);
             total_paid+=ep.paid.iter().sum::<u64>();total_wakes+=ep.wakes.iter().sum::<u64>();
         }
         total_wakes+=close_wakes.iter().sum::<u64>();
-        assert_eq!(close_wakes,if free{[1;BUYERS]}else{[0;BUYERS]});
+        assert_eq!(close_wakes,if renew{[0;BUYERS]}else{[1;BUYERS]});
         assert_eq!(w.cell(MODEL_ONE),episodes[0].model);assert_eq!(w.cell(MODEL_TWO),episodes[1].model);
-        if !free{assert_ne!(episodes[0].model,episodes[1].model);}
+        if renew{assert_ne!(episodes[0].model,episodes[1].model);}
         assert_eq!(w.available_compute_pool(),0);
         let seller_final=w.process(1).unwrap().credits;
         assert_eq!(seller_final,START_CAPITAL+total_paid-seller_steps-total_wakes);
@@ -196,9 +203,21 @@ fn u32a_revenue_funded_knowledge_renewal(){
         check_rows(&w,BEGIN,&histories[rounds-1]);
         let spent=seller_steps+buyer_steps.iter().sum::<u64>();let reference=BUYERS as u64*direct[..rounds].iter().sum::<u64>();
         assert!(spent<reference);
-        println!("U32A CASE free={free} rounds={rounds} models={:?} second_balance={second_balance:?} seller_steps={seller_steps} paid={total_paid} seller_final={seller_final} buyer_steps={buyer_steps:?} buyer_costs={buyer_costs:?} direct={direct:?} world_spent={spent} self_search_reference={reference} cells={cells} units={units}",episodes.iter().map(|ep|ep.model).collect::<Vec<_>>());
-        if free{assert!(second_balance.is_none());assert_eq!(total_paid,0);assert!(seller_final<START_CAPITAL);}
-        else{assert!(second_balance.is_some());assert_eq!(total_paid,100000);assert!(seller_final>START_CAPITAL);}
+        println!("U32 RENEWAL CASE fee={fee} renew={renew} rounds={rounds} gate_balance={gate_balance:?} models={:?} second_balance={second_balance:?} seller_steps={seller_steps} paid={total_paid} seller_final={seller_final} buyer_steps={buyer_steps:?} buyer_costs={buyer_costs:?} direct={direct:?} world_spent={spent} self_search_reference={reference} cells={cells} units={units}",episodes.iter().map(|ep|ep.model).collect::<Vec<_>>());
+        assert_eq!(total_paid,fee as u64*BUYERS as u64*rounds as u64);
+        assert_eq!(second_balance.is_some(),renew);
+        if fee==0{assert!(seller_final<START_CAPITAL);}
+        if renew{assert!(seller_final>START_CAPITAL);}
     }
-    println!("U32A NATIVE cases=2 repeated_seller=true repeated_buyers=true host_topup=false");
+    println!("U32 RENEWAL NATIVE cases={} repeated_seller=true repeated_buyers=true host_topup=false",cases.len());
+}
+
+#[test]
+fn u32a_revenue_funded_knowledge_renewal(){
+    renewal_cases(&[(KNOWLEDGE_PRICE,true),(0,false)]);
+}
+
+#[test]
+fn u32b_causal_revenue_threshold(){
+    renewal_cases(&[(8000,false),(9000,false),(9500,true)]);
 }
