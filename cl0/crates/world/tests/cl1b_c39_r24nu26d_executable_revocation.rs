@@ -38,8 +38,9 @@ fn inc(c:&mut Vec<Op>,key:i64,next:usize)->usize{
 }
 pub(crate) fn graph()->compiled::Graph{graph_with_quotient(false)}
 pub(crate) fn graph_with_quotient(compact:bool)->compiled::Graph{graph_with_shared(compact,false)}
-pub(crate) fn graph_with_shared(compact:bool,shared:bool)->compiled::Graph{
-    let mut g=compiled::graph_with_shared(compact,shared);let c=&mut g.code;
+pub(crate) fn graph_with_shared(compact:bool,shared:bool)->compiled::Graph{graph_with_scope(compact,shared,false)}
+pub(crate) fn graph_with_scope(compact:bool,shared:bool,tier:bool)->compiled::Graph{
+    let mut g=compiled::graph_with_scope(compact,shared,tier);let c=&mut g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let commits=c.iter().filter_map(|op|{
