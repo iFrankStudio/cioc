@@ -1,8 +1,10 @@
 //! U31n: bounded paid standby, without transferring private reserve.
 use super::*;
 const PAUSES:i64=494;const RESUMES:i64=495;const EMERGENCY_GUARD:i64=18050;
-fn standby_graph(measured:bool)->(Vec<Op>,usize,usize,usize,Option<usize>){
-    let (mut c,mut e,guard,sample)=workload_graph(true,40,true,measured);
+const NEXT_SAMPLE:i64=496;const SAMPLE_PERIOD:i64=8;
+fn standby_graph(measured:bool,sparse:bool,drift:bool)->(Vec<Op>,usize,usize,usize,Option<usize>,Option<usize>){
+    assert!(!sparse||measured);assert!(!drift||measured);
+    let (mut c,mut e,guard,mut sample)=workload_graph(true,40,true,measured);
     let guard=guard.unwrap();
     let (stop,_,_)=const_write(&c,STOP_REASON,-3);
     let branches=c.iter().enumerate().filter_map(|(pc,op)|{
@@ -26,9 +28,39 @@ fn standby_graph(measured:bool)->(Vec<Op>,usize,usize,usize,Option<usize>){
     }else{emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp})};
     c[retry]=Op::SenseOwnCredits{dst:0,next:limit};
     let pause=inc(&mut c,PAUSES,1,retry);
-    c[branch]=Op::Branch{test:2,nonzero:pause,zero:clear};
+    let admitted=if drift{
+        let mut extra=clear;
+        for _ in 0..16{extra=emit(&mut c,Op::Const{dst:3,value:0,next:extra});}
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:clear,zero:extra});
+        let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
+        let limit=emit(&mut c,Op::Const{dst:1,value:8,next:cmp});
+        read(&mut c,OWN_DONE,0,limit)
+    }else{clear};
+    c[branch]=Op::Branch{test:2,nonzero:pause,zero:admitted};
+    let mut skip_pc=None;
+    if sparse{
+        let old=sample.unwrap();
+        let post=c.iter().enumerate().filter_map(|(pc,op)|{
+            if let Op::Const{dst:3,value:OWN_DONE,next:r}=op{
+                if let Op::Read{dst:0,address:3,next:v}=&c[*r]{
+                    if matches!(&c[*v],Op::Const{dst:1,value:40,..}){return Some(pc);}
+                }
+            }None
+        }).collect::<Vec<_>>();
+        assert_eq!(post.len(),1);
+        let op=c[old].clone();let actual=emit(&mut c,op);
+        let due=inc(&mut c,NEXT_SAMPLE,SAMPLE_PERIOD,actual);
+        let skip=emit(&mut c,Op::Const{dst:3,value:0,next:post[0]});
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:skip,zero:due});
+        let cmp=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let next=read(&mut c,NEXT_SAMPLE,1,cmp);
+        let ordinal=read(&mut c,OWN_DONE,0,next);
+        c[old]=Op::Const{dst:3,value:0,next:ordinal};
+        sample=Some(actual);skip_pc=Some(skip);
+        e=constant(&mut c,NEXT_SAMPLE,1,e);
+    }
     for key in [PAUSES,RESUMES]{e=constant(&mut c,key,0,e);}
-    (c,e,guard,retry,sample)
+    (c,e,guard,retry,sample,skip_pc)
 }
 #[derive(Default)]
 struct Run{
@@ -39,12 +71,16 @@ struct Run{
     senses:u64,min_sense:u64,last_sense:u64,guards:Vec<u64>,reason:Option<i64>,
     reconciled:bool,final_credit:u64,cells:usize,units:usize,
     allowances:Vec<u64>,samples:Vec<u64>,censored:usize,estimate:u64,last_allowance:u64,
+    skipped:usize,sample_ordinals:Vec<i64>,sample_values:Vec<(i64,i64)>,next_sample:i64,
 }
 fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
     run_standby_policy(rows,capital,silent,delay,false)
 }
 fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured:bool)->Run{
-    let (sc,se,guard,retry,sample)=standby_graph(measured);let (bc,be)=buyer(silent,delay);
+    run_standby_profile(rows,capital,silent,delay,measured,false,false)
+}
+fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured:bool,sparse:bool,drift:bool)->Run{
+    let (sc,se,guard,retry,sample,skip_pc)=standby_graph(measured,sparse,drift);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
@@ -79,6 +115,11 @@ fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured
                 r.min_sense=if r.senses==1{r.last_sense}else{r.min_sense.min(r.last_sense)};
                 r.last_allowance=if measured{w.cell(COST_EST).unwrap() as u64}else{500};
             }
+            if skip_pc==Some(ev.pc){
+                assert!(sparse&&r.completed==r.requested);assert_ne!((r.completed-1)%SAMPLE_PERIOD,0);
+                assert!(sample_start.take().is_some());assert!(expected_sample.is_none()&&pending_estimate.is_none());
+                assert_eq!(w.cell(COST_EST),Some(r.estimate as i64));r.skipped+=1;
+            }
             if sample==Some(ev.pc){
                 assert!(measured&&r.requested==r.completed&&expected_sample.is_none());
                 let (start,paid,balance)=sample_start.take().unwrap();
@@ -87,6 +128,8 @@ fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured
                 assert_eq!(observed,spent as i64-inflow as i64);
                 assert!(spent>0&&spent<KNOWLEDGE_PRICE as u64);
                 assert_eq!(observed<0,inflow>0);expected_sample=Some(observed);
+                if sparse{assert_eq!((r.completed-1)%SAMPLE_PERIOD,0);assert_eq!(r.next_sample,r.completed+SAMPLE_PERIOD);}
+                r.sample_ordinals.push(r.completed);r.sample_values.push((r.completed,observed));
             }
             if let EventKind::CellRead{key,..}=&ev.kind{
                 assert!(!(V_BEGIN..V_END).contains(key));
@@ -129,6 +172,11 @@ fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured
                         let v=result.take().unwrap();assert_eq!(w.cell(OWN_RESULT),Some(v));
                         r.results.push(v);r.completed=*value;
                     },
+                    NEXT_SAMPLE=>{
+                        assert!(sparse);if r.next_sample==0{assert_eq!(*value,1);}else{
+                            assert_eq!(r.completed,r.next_sample);assert_eq!(*value,r.next_sample+SAMPLE_PERIOD);
+                        }r.next_sample=*value;
+                    },
                     COST_START=>{assert!(measured);assert_eq!(*value,sample_start.unwrap().2 as i64);},
                     COST_SAMPLE=>{
                         assert!(measured);assert_eq!(expected_sample.take(),Some(*value));assert!(*value>0);
@@ -170,7 +218,8 @@ fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured
     }
     assert!(offered&&r.reconciled);assert_eq!(r.wake,1);assert_eq!(r.rows,27);assert_eq!(r.requested,r.completed);
     assert_eq!(r.results.len(),r.completed as usize);assert!(result.is_none());
-    if measured{assert_eq!(r.samples.len()+r.censored,r.completed as usize);assert!(sample_start.is_none()&&expected_sample.is_none()&&pending_estimate.is_none());}
+    if measured{assert_eq!(r.samples.len()+r.censored+r.skipped,r.completed as usize);assert!(sample_start.is_none()&&expected_sample.is_none()&&pending_estimate.is_none());}
+    if sparse{assert_eq!(r.sample_ordinals,(1..=r.completed).step_by(SAMPLE_PERIOD as usize).collect::<Vec<_>>());}
     assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
     r.final_credit=w.process(1).unwrap().credits;
     assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wake);
@@ -251,4 +300,44 @@ fn u31o_measured_standby_composition(){
         }
     }
     println!("U31O NATIVE cases=10 observed_cost=true paid_standby=true emergency_guard={EMERGENCY_GUARD}");
+}
+
+#[test]
+fn u31p_sparse_cost_profiling(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,capital,silent,delay,drift) in [
+        ("high_paid",CAPITAL,false,0,false),("low_paid",39000,false,0,false),
+        ("initial_insufficient",38600,false,0,false),("medium_silent",42000,true,0,false),
+        ("low_delayed",39000,false,450,false),("controlled_shift",CAPITAL,false,0,true)]{
+        let a=run_standby_profile(&rows,capital,silent,delay,true,false,drift);
+        let b=run_standby_profile(&rows,capital,silent,delay,true,true,drift);
+        let prefix=a.results.len().min(b.results.len());
+        assert_eq!(a.results[..prefix],b.results[..prefix]);assert_eq!(a.paid,b.paid);
+        assert_eq!(a.buyer,b.buyer);assert_eq!(a.receipt,b.receipt);
+        println!("U31P CASE name={name} capital={capital} full_tasks={} sparse_tasks={} full_steps={} sparse_steps={} full_final={} sparse_final={} pause_ordinal={} pauses={} resumes={} senses={} sampled={:?} skipped={} censored={} estimate={} at_stop={} reason={:?} common_prefix={prefix} cells={} units={}",
+            a.completed,b.completed,a.seller,b.seller,a.final_credit,b.final_credit,b.pause_ordinal,b.pauses,b.resumes,b.senses,b.sample_values,b.skipped,b.censored,b.estimate,b.at_stop,b.reason,b.cells,b.units);
+        assert!(b.at_stop>=18000&&b.final_credit>=18000);
+        if b.senses>0{assert!(b.min_sense>=18000);}
+        match name{
+            "high_paid"|"controlled_shift"=>{
+                assert_eq!((b.completed,b.pauses,b.resumes),(40,0,0));assert_eq!(a.results,b.results);
+                assert_eq!(b.sample_ordinals,vec![1,9,17,25,33]);assert_eq!(b.skipped,35);
+                assert!(b.seller<a.seller);
+                if drift{assert!(b.sample_values[1].1>b.sample_values[0].1);}
+            },
+            "low_paid"|"initial_insufficient"=>{
+                assert_eq!((b.completed,b.pauses,b.resumes),(40,1,1));
+                assert!(b.pause_step<b.fee_step&&b.fee_step<b.resume_step);
+                assert_eq!(b.reason,Some(1));assert_eq!(b.snapshot,Some(1));
+                if name=="low_paid"{assert!(b.pause_ordinal>=1);}
+            },
+            "medium_silent"|"low_delayed"=>{
+                assert_eq!((b.pauses,b.resumes),(1,0));assert_eq!(b.reason,Some(-3));assert_eq!(b.snapshot,Some(0));
+                if name=="medium_silent"{assert_eq!(b.paid,0);}else{assert!(b.stop_step<b.fee_step);}
+            },
+            _=>unreachable!(),
+        }
+    }
+    println!("U31P NATIVE cases=12 sparse_period={SAMPLE_PERIOD} controlled_shift=true");
 }
