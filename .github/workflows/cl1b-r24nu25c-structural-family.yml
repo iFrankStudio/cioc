@@ -28,6 +28,7 @@ jobs:
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31e_nonblocking_knowledge_dissemination -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31f_settlement_driven_dormancy -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31g_public_pool_competition -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31h_delegated_custody_restitution -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
