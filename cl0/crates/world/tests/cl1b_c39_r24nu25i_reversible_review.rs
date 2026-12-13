@@ -56,8 +56,9 @@ fn mismatch(c:&mut Vec<Op>,label:i64,pred:i64,loss:i64,next:usize)->usize{
 }
 pub(crate) fn graph()->(Vec<Op>,usize){let (c,e,_,_)=graph_with_modes(false);(c,e)}
 pub(crate) fn graph_with_modes(modes:bool)->(Vec<Op>,usize,usize,usize){graph_with_shared(modes,false)}
-pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){
-    let (mut c,entry,pe,pr)=adoption::graph_with_shared(modes,shared);
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,usize){graph_with_scope(modes,shared,false)}
+pub(crate) fn graph_with_scope(modes:bool,shared:bool,tier:bool)->(Vec<Op>,usize,usize,usize){
+    let (mut c,entry,pe,pr)=adoption::graph_with_scope(modes,shared,tier);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     // Locate the actual native positive output commit, not initialization.
@@ -89,7 +90,8 @@ pub(crate) fn graph_with_shared(modes:bool,shared:bool)->(Vec<Op>,usize,usize,us
     // A partial switch never has a valid adoption. Unknown invalidates
     // adoption but retains old descriptor and all historical records.
     let done=constant(&mut c,REVIEW_DONE,1,halt);
-    let revoke=constant(&mut c,ADOPT,0,done);
+    let unknown=if tier{let request=constant(&mut c,201,1,done);equal(&mut c,114,1,request,done)}else{done};
+    let revoke=constant(&mut c,ADOPT,0,unknown);
     let recommit=constant(&mut c,ADOPT,1,done);
     let old=copy(&mut c,OLD,MODEL,recommit);
     let old=constant(&mut c,FAMILY,1,old);
@@ -307,8 +309,9 @@ fn u25i_native_reversible_review(){
 const POST_REQ:i64=273;const POST_RESULT:i64=274;const POST_VALID:i64=275;
 const POST_INPUT:[i64;3]=[12,-5,12];
 fn post_graph()->(Vec<Op>,usize){post_graph_shared(false)}
-fn post_graph_shared(shared:bool)->(Vec<Op>,usize){
-    let (mut c,mut entry,pe,pr)=graph_with_shared(true,shared);
+fn post_graph_shared(shared:bool)->(Vec<Op>,usize){post_graph_scope(shared,false)}
+fn post_graph_scope(shared:bool,tier:bool)->(Vec<Op>,usize){
+    let (mut c,mut entry,pe,pr)=graph_with_scope(true,shared,tier);
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let halt=emit(&mut c,Op::Halt);
