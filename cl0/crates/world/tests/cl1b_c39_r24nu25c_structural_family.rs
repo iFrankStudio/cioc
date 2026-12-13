@@ -594,3 +594,182 @@ fn u31c_native_model_certificate_exchange(){
     }
     println!("U31C NATIVE cases=4 price={KNOWLEDGE_PRICE} capital_each={CAPITAL}");
 }
+
+const BUYERS:usize=5;
+fn buyer_offset(i:usize)->i64{3000*(i as i64+1)}
+fn buyer_key(i:usize,key:i64)->i64{key+buyer_offset(i)}
+fn batch_buyer(i:usize)->(Vec<Op>,usize){
+    let (mut c,e)=buyer_graph();
+    // Only address literals feeding Read/Write, plus the two pointer
+    // values and the end-of-evidence bound, require relocation.
+    // Preserve the shared offer and descriptor addresses.
+    let delta=buyer_offset(i);
+    let original=c.clone();
+    for op in &mut c{
+        if let Op::Const{dst,value,next}=op{
+            if *dst==3&&((220..=241).contains(value)){
+                assert!(matches!(&original[*next],Op::Read{address:3,..}|Op::Write{address:3,..}));
+                *value+=delta;
+            }else if (*dst==0&&*value==V_BEGIN)||(*dst==1&&*value==V_END){
+                *value+=delta;
+            }
+        }
+    }
+    (c,e)
+}
+fn batch_seller()->(Vec<Op>,usize,usize){
+    let (mut c,e,a)=first_fit_graph(false);
+    let halt=emit(&mut c,Op::Halt);
+    let mut next=halt;
+    for i in (0..BUYERS).rev(){
+        let poll=emit(&mut c,Op::Halt);
+        let nonzero=emit(&mut c,Op::Branch{test:0,nonzero:next,zero:poll});
+        let read_receipt=read(&mut c,buyer_key(i,RECEIPT),0,nonzero);
+        c[poll]=Op::Const{dst:3,value:0,next:read_receipt};
+        let wake=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:poll});
+        let one=emit(&mut c,Op::Const{dst:3,value:1,next:wake});
+        next=emit(&mut c,Op::Const{dst:2,value:(i+2) as i64,next:one});
+    }
+    c[0]=Op::Const{dst:3,value:0,next};
+    // Read defaults to zero for absent cells? Do not rely on that:
+    // initialize each receipt natively before any buyer is woken.
+    let mut entry=e;
+    for i in 0..BUYERS{entry=constant(&mut c,buyer_key(i,RECEIPT),0,entry);}
+    (c,entry,a)
+}
+#[derive(Default)]
+struct BatchExchange{
+    seller:u64,buyer:[u64;BUYERS],paid:[u64;BUYERS],wakes:[u64;BUYERS],
+    rows:[usize;BUYERS],receipt:[Option<i64>;BUYERS],offer:Option<i64>,
+    cells:usize,units:usize,nodes:usize,
+}
+fn batch_exchange(seller_rows:&[[i64;4]],buyers:&[Vec<[i64;4]>;BUYERS])->BatchExchange{
+    let (sc,se,admit)=batch_seller();
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,sc.clone(),CAPITAL);p.pc=se;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,seller_rows);
+    let mut codes=vec![];
+    let mut r=BatchExchange::default();r.nodes=sc.len();
+    for i in 0..BUYERS{
+        let (bc,be)=batch_buyer(i);
+        let mut p=Process::new(2+i as u64,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
+        install_rows(&mut w,buyer_key(i,V_BEGIN),&buyers[i]);
+        r.nodes+=bc.len();codes.push(bc);
+    }
+    assert!(r.nodes<=4096);
+    let (ids,fits)=expected(seller_rows);let mut seen=vec![];
+    let mut total=0_u64;
+    loop{
+        let before=w.process(1).unwrap().credits;
+        let cb:[u64;BUYERS]=std::array::from_fn(|i|w.process(2+i as u64).unwrap().credits);
+        if !w.step(){break;}
+        total+=1;
+        let ev=w.events().last().unwrap().clone();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        assert_eq!(w.total_compute_inventory(),Some((BUYERS as u64+1)*CAPITAL-total));
+        r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
+        if ev.process==1{
+            r.seller+=1;
+            if ev.pc==admit{seen.push(w.cell(ID).unwrap());}
+            for i in 0..BUYERS{
+                let now=w.process(2+i as u64).unwrap().credits;
+                if now>cb[i]{
+                    assert_eq!((cb[i],now),(0,1));
+                    assert_eq!(before-w.process(1).unwrap().credits,2);
+                    assert!(r.offer.is_some()&&r.receipt[..i].iter().all(Option::is_some));
+                    r.wakes[i]+=1;assert_eq!(r.wakes[i],1);
+                }
+            }
+            match &ev.kind{
+                EventKind::CellRead{key,..}=>assert!((G..=OFFER).contains(key)||(BEGIN..END).contains(key)
+                    ||(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT))),
+                EventKind::CellWritten{key,value}=>{
+                    assert!((G..=OFFER).contains(key)||(*value==0&&(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT))));
+                    if *key==OFFER&&*value!=0{
+                        assert!(r.offer.replace(*value).is_none());
+                        assert_eq!(w.cell(LAST),Some(fits.first().copied().unwrap_or(-1)));
+                    }
+                },
+                _=>{},
+            }
+        }else{
+            let i=(ev.process-2) as usize;assert!(i<BUYERS);r.buyer[i]+=1;
+            let gain=w.process(1).unwrap().credits-before;
+            if gain>0{
+                assert_eq!(gain,KNOWLEDGE_PRICE as u64);assert_eq!(r.rows[i],27);
+                assert!(r.receipt[i].is_none());r.paid[i]+=gain;
+            }
+            match &ev.kind{
+                EventKind::CellRead{key,..}=>{
+                    assert!([LAST,OFFER].contains(key)||(buyer_key(i,220)..=buyer_key(i,241)).contains(key)
+                        ||(buyer_key(i,V_BEGIN)..buyer_key(i,V_END)).contains(key));
+                    if [LAST,OFFER].contains(key){assert!(r.offer.is_some()&&r.wakes[i]==1);}
+                },
+                EventKind::CellWritten{key,value}=>{
+                    assert!((buyer_key(i,220)..=buyer_key(i,234)).contains(key)
+                        ||[buyer_key(i,RECEIPT),buyer_key(i,V_PTR)].contains(key));
+                    if *key==buyer_key(i,S_VALID)&&*value==1{
+                        let id=w.cell(buyer_key(i,S_NEW)).unwrap() as usize;
+                        let ptr=w.cell(buyer_key(i,V_PTR)).unwrap();
+                        assert_eq!(ptr,buyer_key(i,V_BEGIN)+4*r.rows[i] as i64);
+                        let row=buyers[i][r.rows[i]];
+                        assert_eq!(w.cell(buyer_key(i,S_OUT)),Some(oracle(id/81,(id%81)/9,id%9,[row[0],row[1],row[2]])));
+                        r.rows[i]+=1;
+                    }
+                    if *key==buyer_key(i,RECEIPT){assert!(r.receipt[i].replace(*value).is_none());}
+                },
+                _=>{},
+            }
+        }
+    }
+    let want=fits.first().copied();
+    let length=want.map_or(ids.len(),|id|ids.iter().position(|&x|x==id).unwrap()+1);
+    assert_eq!(seen,ids[..length]);assert_eq!(r.wakes,[1;BUYERS]);
+    assert_eq!(r.offer,Some(if want.is_some(){1}else{-1}));
+    assert_eq!(w.cell(LAST),Some(want.unwrap_or(-1)));
+    assert_eq!(w.available_compute_pool(),0);
+    assert_eq!(w.process(1).unwrap().credits,CAPITAL+r.paid.iter().sum::<u64>()-r.seller-BUYERS as u64);
+    assert!(w.process(1).unwrap().stopped);assert_eq!(w.process(1).unwrap().code.nodes,sc);
+    for i in 0..BUYERS{
+        let accepted=want.is_some_and(|id|expected(&buyers[i]).1.contains(&id));
+        assert_eq!(r.receipt[i],Some(if accepted{1}else{-1}));
+        assert_eq!(r.paid[i],if accepted{KNOWLEDGE_PRICE as u64}else{0});
+        let p=w.process(2+i as u64).unwrap();
+        assert!(p.stopped);assert_eq!(p.code.nodes,codes[i]);
+        assert_eq!(p.credits,CAPITAL+1-r.paid[i]-r.buyer[i]);
+        check_rows(&w,buyer_key(i,V_BEGIN),&buyers[i]);
+    }
+    check_rows(&w,BEGIN,seller_rows);
+    assert_eq!(total,r.seller+r.buyer.iter().sum::<u64>());
+    r
+}
+#[test]
+fn u31d_shared_knowledge_amortization(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    for name in ["conditional","alternate","one_incompatible"]{
+        let seller=inputs.iter().map(|&v|{
+            let [a,x,y]=v;
+            [a,x,y,if name=="conditional"{if a==y{x}else{a}}else{oracle(2,3,6,v)}]
+        }).collect::<Vec<_>>();
+        let mut buyers:[Vec<[i64;4]>;BUYERS]=std::array::from_fn(|_|seller.clone());
+        if name=="one_incompatible"{buyers[2][26][3]+=1000;}
+        let r=batch_exchange(&seller,&buyers);
+        let mut reference=0_u64;let mut accepted=0;let mut buyer_savings=0_i64;
+        for i in 0..BUYERS{
+            let (direct,id)=self_search(&buyers[i]);
+            let cost=r.buyer[i]+r.paid[i]-r.wakes[i];
+            if r.receipt[i]==Some(1){
+                assert!(id.is_some());assert_eq!(r.rows[i],27);assert!(cost<direct);
+                reference+=direct;accepted+=1;buyer_savings+=direct as i64-cost as i64;
+            }else{assert_eq!(name,"one_incompatible");assert_eq!(i,2);assert_eq!(r.paid[i],0);}
+            println!("U31D BUYER name={name} pid={} receipt={:?} direct_steps={direct} cost={cost} paid={} rows={}",i+2,r.receipt[i],r.paid[i],r.rows[i]);
+        }
+        let paid=r.paid.iter().sum::<u64>();
+        let spent=r.seller+r.buyer.iter().sum::<u64>();
+        let net=paid as i64-r.seller as i64-BUYERS as i64;
+        if name!="one_incompatible"{assert_eq!(accepted,BUYERS);assert!(net>0);assert!(spent<reference);}
+        else{assert_eq!(accepted,BUYERS-1);}
+        println!("U31D CASE name={name} accepted={accepted} seller_steps={} receipts={paid} seller_net={net} buyer_savings={buyer_savings} successful_self_search_reference={reference} world_spent={spent} nodes={} cells={} units={}",r.seller,r.nodes,r.cells,r.units);
+    }
+    println!("U31D NATIVE cases=3 buyers={BUYERS} price={KNOWLEDGE_PRICE}");
+}
