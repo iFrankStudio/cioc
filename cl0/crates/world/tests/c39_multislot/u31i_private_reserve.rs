@@ -3,9 +3,10 @@ use super::*;
 const OWN_TASK:i64=480;const OWN_RESULT:i64=481;const OWN_DONE:i64=482;
 const WAITCOUNT:i64=483;const WAITSTATUS:i64=484;
 const WAIT_LIMIT:i64=200;const RESERVE_GUARD:i64=20500;
+const LAST_PROGRESS:i64=485;const STALL_COUNT:i64=486;const STALL_LIMIT:i64=8;
 const FRESH_INPUT:[i64;3]=[12,-5,12];
 
-fn seller_graph()->(Vec<Op>,usize){
+fn seller_graph(adaptive:bool)->(Vec<Op>,usize){
     let (mut c,e,_)=first_fit_graph(false);
     let (pred,pe,_)=shared_prediction::graph_with_core(true);
     let base=c.len();
@@ -38,7 +39,17 @@ fn seller_graph()->(Vec<Op>,usize){
     let reserve=constant(&mut c,WAITSTATUS,-3,model);
     let poll=emit(&mut c,Op::Halt);
     let count=inc_limit(&mut c,WAITCOUNT,WAIT_LIMIT,poll,timeout);
-    let b=emit(&mut c,Op::Branch{test:2,nonzero:reserve,zero:count});
+    let progress=if adaptive{
+        let stalled=constant(&mut c,WAITSTATUS,-4,model);
+        let unchanged=inc_limit(&mut c,STALL_COUNT,STALL_LIMIT,count,stalled);
+        let reset=constant(&mut c,STALL_COUNT,0,count);
+        let changed=write(&mut c,LAST_PROGRESS,0,reset);
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:changed,zero:unchanged});
+        let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
+        let previous=read(&mut c,LAST_PROGRESS,1,diff);
+        read(&mut c,V_PTR,0,previous)
+    }else{count};
+    let b=emit(&mut c,Op::Branch{test:2,nonzero:reserve,zero:progress});
     let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let limit=emit(&mut c,Op::Const{dst:1,value:RESERVE_GUARD,next:cmp});
     let sense=emit(&mut c,Op::SenseOwnCredits{dst:0,next:limit});
@@ -53,15 +64,27 @@ fn seller_graph()->(Vec<Op>,usize){
     c[0]=Op::Const{dst:3,value:0,next:gate};
     let mut entry=e;
     for key in [RECEIPT,WAITCOUNT,WAITSTATUS,OWN_TASK,OWN_DONE]{entry=constant(&mut c,key,0,entry);}
+    if adaptive{for key in [V_PTR,LAST_PROGRESS,STALL_COUNT]{entry=constant(&mut c,key,0,entry);}}
     (c,entry)
 }
 
-fn buyer(silent:bool)->(Vec<Op>,usize){
+fn buyer(silent:bool,delay:i64)->(Vec<Op>,usize){
     let (mut c,e)=buyer_graph();
     if silent{
         let transfers=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::TransferCompute{..}).then_some(i)).collect::<Vec<_>>();
         assert_eq!(transfers.len(),1);
         c[transfers[0]]=Op::Halt;
+    }
+    if delay>0{
+        let draws=c.iter().enumerate().filter_map(|(i,op)|matches!(op,Op::DrawCompute{..}).then_some(i)).collect::<Vec<_>>();
+        assert_eq!(draws.len(),1);let draw=draws[0];
+        let next=match c[draw]{Op::DrawCompute{next,..}=>next,_=>unreachable!()};
+        let head=emit(&mut c,Op::Halt);
+        let b=emit(&mut c,Op::Branch{test:2,nonzero:head,zero:next});
+        c[head]=Op::Sub{dst:2,lhs:2,rhs:1,next:b};
+        let one=emit(&mut c,Op::Const{dst:1,value:1,next:head});
+        let start=emit(&mut c,Op::Const{dst:2,value:delay,next:one});
+        c[draw]=Op::DrawCompute{amount:0,next:start};
     }
     (c,e)
 }
@@ -71,9 +94,13 @@ struct Run{
     seller:u64,buyer:u64,paid:u64,wake:u64,rows:usize,wait:i64,status:i64,
     receipt:Option<i64>,done:bool,task:bool,late_fee:bool,at_done:u64,final_credit:u64,
     status_step:u64,fee_step:u64,nodes:usize,cells:usize,units:usize,
+    observed:i64,observations:usize,stall:i64,buyer_ptr:i64,
 }
 fn run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool)->Run{
-    let (sc,se)=seller_graph();let (bc,be)=buyer(silent);
+    run_policy(rows,buyer_rows,capital,silent,false,0)
+}
+fn run_policy(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,adaptive:bool,delay:i64)->Run{
+    let (sc,se)=seller_graph(adaptive);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
@@ -98,6 +125,12 @@ fn run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool)->Run{
                 match *key{
                     OFFER if *value==1=>{assert!(!offered);offered=true;assert_eq!(w.cell(LAST),Some(90));},
                     WAITCOUNT=>{if *value>0{assert_eq!(*value,r.wait+1);}r.wait=*value;assert!(r.wait<=WAIT_LIMIT);},
+                    LAST_PROGRESS=>{
+                        assert!(adaptive);if *value>0{
+                            assert!(*value>r.observed&&*value<=r.buyer_ptr);r.observations+=1;
+                        }r.observed=*value;
+                    },
+                    STALL_COUNT=>{assert!(adaptive);if *value>0{assert_eq!(*value,r.stall+1);}r.stall=*value;assert!(r.stall<=STALL_LIMIT);},
                     WAITSTATUS if *value!=0=>{
                         assert_eq!(r.status,0);r.status=*value;r.status_step=r.seller+r.buyer;
                         match r.status{
@@ -105,6 +138,7 @@ fn run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool)->Run{
                             -1=>{assert_eq!(r.receipt,Some(-1));assert_eq!(r.paid,0);},
                             -2=>{assert_eq!(r.wait,WAIT_LIMIT);assert!(r.receipt.is_none());},
                             -3=>{assert!(before<RESERVE_GUARD as u64);assert!(r.receipt.is_none());},
+                            -4=>{assert!(adaptive);assert_eq!(r.stall,STALL_LIMIT);assert!(r.receipt.is_none());},
                             _=>panic!("invalid wait status"),
                         }
                     },
@@ -133,6 +167,9 @@ fn run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool)->Run{
                 r.paid=gain;r.fee_step=r.seller+r.buyer;r.late_fee=r.status!=0;
             }
             if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==V_PTR{
+                    assert_eq!(*value,if r.buyer_ptr==0{V_BEGIN}else{r.buyer_ptr+4});r.buyer_ptr=*value;
+                }
                 if *key==S_VALID&&*value==1{
                     assert_eq!(w.cell(V_PTR),Some(V_BEGIN+4*r.rows as i64));
                     assert_eq!(w.cell(S_OUT),Some(rows[r.rows][3]));r.rows+=1;
@@ -173,4 +210,32 @@ fn u31i_private_reserve_bounded_continuation(){
         println!("U31I CASE name={name} capital={capital} status={} rounds={} paid={} late_fee={} seller_steps={} buyer_steps={} at_done={} final_credit={} own_result=-5 nodes={} cells={} units={}",r.status,r.wait,r.paid,r.late_fee,r.seller,r.buyer,r.at_done,r.final_credit,r.nodes,r.cells,r.units);
     }
     println!("U31I NATIVE cases=4 private_reserve=true paid_wait=true bounded_continuation=true");
+}
+
+#[test]
+fn u31j_progress_conditioned_waiting(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut mismatch=rows.clone();mismatch[26][3]+=1000;
+    for (name,capital,reject,silent,delay,expected_fixed,expected_adaptive) in [
+        ("accepted",CAPITAL,false,false,0,1,1),
+        ("rejected",CAPITAL,true,false,0,-1,-1),
+        ("silent",CAPITAL,false,true,0,-2,-4),
+        ("reserve_exit",39000,false,false,0,-3,-3),
+        ("delayed",CAPITAL,false,false,450,1,-4)]{
+        let history=if reject{&mismatch}else{&rows};
+        let a=run_policy(&rows,history,capital,silent,false,delay);
+        let b=run_policy(&rows,history,capital,silent,true,delay);
+        assert_eq!(a.rows,27);assert_eq!(b.rows,27);
+        assert_eq!(a.receipt,b.receipt);assert_eq!(a.paid,b.paid);assert_eq!(a.buyer,b.buyer);
+        assert!(a.done&&b.done);
+        println!("U31J CASE name={name} capital={capital} fixed_status={} adaptive_status={} fixed_rounds={} adaptive_rounds={} progress_observations={} stall={} fixed_steps={} adaptive_steps={} buyer_steps={} paid={} fixed_late={} adaptive_late={} fixed_at_done={} adaptive_at_done={} fixed_final={} adaptive_final={} nodes={} cells={} units={}",
+            a.status,b.status,a.wait,b.wait,b.observations,b.stall,a.seller,b.seller,b.buyer,b.paid,a.late_fee,b.late_fee,a.at_done,b.at_done,a.final_credit,b.final_credit,b.nodes,b.cells,b.units);
+        assert_eq!(a.status,expected_fixed);assert_eq!(b.status,expected_adaptive);
+        if name=="accepted"||name=="rejected"{assert!(b.observations>0&&!b.late_fee);}
+        if name=="silent"{assert!(b.seller<a.seller);assert!(b.observations>0);assert_eq!(b.stall,STALL_LIMIT);}
+        if name=="reserve_exit"{assert!(b.at_done>=20000&&b.at_done<RESERVE_GUARD as u64);assert!(b.late_fee);}
+        if name=="delayed"{assert!(!a.late_fee&&b.late_fee);assert_eq!(b.observations,0);}
+    }
+    println!("U31J NATIVE cases=10 progress_conditioned=true fixed_thresholds=true trusted_progress=false");
 }
