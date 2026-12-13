@@ -130,11 +130,15 @@ struct Run{
     commits:Vec<(u64,i64,i64)>,revoke:Option<u64>,review:Option<u64>,
     final_adopt:i64,family:i64,model:i64,loss:[i64;2],
     post_request:Option<u64>,post_commit:Option<u64>,post_result:Option<i64>,post_reads:[usize;2],post_writes:[usize;2],
+    shallow:bool,scope:bool,full:bool,escalate:Option<u64>,
 }
 fn run(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Reply,error:Option<usize>,budget:u64)->Run{
     run_variant(code,entry,history,initial,later,error,budget,false)
 }
 fn run_variant(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Reply,error:Option<usize>,budget:u64,post:bool)->Run{
+    run_scoped(code,entry,history,initial,later,error,budget,post,false)
+}
+fn run_scoped(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Reply,error:Option<usize>,budget:u64,post:bool,tier:bool)->Run{
     let mut w=World::with_strict_capacity(272,1800,2072);
     let mut p=Process::new(1,code.to_vec(),budget);p.pc=entry;w.load(p).unwrap();
     for (i,row) in history.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
@@ -171,9 +175,25 @@ fn run_variant(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Rep
                 if *key==OPRED{r.post_writes[0]+=1;}
                 if *key==NPRED{r.post_writes[1]+=1;}
             }
+            if tier&&r.scope{
+                assert_eq!(w.cell(114),Some(i64::from(r.shallow)));
+                assert_eq!(w.cell(112),Some(i64::from(r.full)));
+                assert_eq!(w.cell(199),Some(i64::from(r.full)));
+                assert_eq!(w.cell(200),Some(1));
+                if r.shallow{assert_eq!(w.cell(113),Some(1));}
+            }
             match (*key,*value){
+                (114,1) if tier=>{assert_eq!(w.cell(113),Some(1));assert_eq!(w.cell(112),Some(0));assert!(!r.shallow);r.shallow=true;},
+                (199,1) if tier=>{assert_eq!(w.cell(112),Some(1));assert!(!r.shallow);r.full=true;},
+                (200,1) if tier=>{assert_ne!(r.shallow,r.full);assert_eq!(w.cell(197),Some(1));assert!(!r.scope);r.scope=true;},
+                (201,1) if tier=>{
+                    assert!(r.scope&&r.shallow&&!r.full);assert_eq!(w.cell(ADOPT),Some(0));
+                    assert_eq!(r.diag.len(),3);assert!(r.commits.is_empty()||r.revoke.is_some());
+                    assert!(r.escalate.replace(r.steps).is_none());
+                },
                 (POST_REQ,1)=>{
                     assert!(post&&r.review.is_some());assert_eq!(w.cell(ADOPT),Some(1));
+                    if tier{assert!(r.scope&&r.escalate.is_none());}
                     assert_eq!(w.cell(239),w.cell(FAMILY));assert_eq!(w.cell(POST_VALID),Some(0));
                     assert_eq!(w.cell(233),Some(0));assert!(!history.iter().any(|h|h[..3]==POST_INPUT));
                     for (key,value) in [(A,POST_INPUT[0]),(X,POST_INPUT[1]),(Y,POST_INPUT[2])]{w.intervene(Intervention::SetCell{key,value}).unwrap();}
@@ -189,6 +209,7 @@ fn run_variant(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Rep
                 },
                 (REQUEST,n) if n>0=>{
                     assert_eq!(n,r.diag.len() as i64+1);
+                    if tier{assert!(r.scope&&r.escalate.is_none());}
                     let base=OUTPUT+5*(n-1);
                     let row:[i64;5]=std::array::from_fn(|i|w.cell(base+i as i64).unwrap());
                     let v=truth(initial,[row[0],row[1],row[2]]);
@@ -201,6 +222,7 @@ fn run_variant(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Rep
                 },
                 (ADOPT,1)=>{
                     assert_eq!(w.cell(DIAG_DONE),Some(1));
+                    if tier{assert!(r.scope&&r.escalate.is_none());}
                     if !r.commits.is_empty(){assert!(r.revoke.is_some());}
                     let f=w.cell(FAMILY).unwrap();let m=w.cell(MODEL).unwrap();
                     assert_eq!(w.cell(if f==1{OLD}else{NEW}),Some(m));
@@ -260,6 +282,13 @@ fn run_variant(code:&[Op],entry:usize,history:&[[i64;4]],initial:Reply,later:Rep
     for (i,row) in r.logs.iter().enumerate(){for (j,&v) in row.iter().enumerate(){
         assert_eq!(w.cell(REVIEW_LOG+(6*i+j) as i64),Some(v));
     }}
+    if tier{
+        assert_eq!(w.cell(201).unwrap_or(0),i64::from(r.escalate.is_some()));
+        assert_eq!(w.cell(114).unwrap_or(0),i64::from(r.shallow));
+        assert_eq!(w.cell(199).unwrap_or(0),i64::from(r.full));
+        assert_eq!(w.cell(200).unwrap_or(0),i64::from(r.scope));
+        if r.escalate.is_some(){assert_eq!(w.cell(ADOPT),Some(0));assert!(r.post_request.is_none());}
+    }
     r.final_adopt=w.cell(ADOPT).unwrap_or(0);r.family=w.cell(FAMILY).unwrap_or(0);r.model=w.cell(MODEL).unwrap_or(-1);
     r.loss=[w.cell(OLD_LOSS).unwrap_or(0),w.cell(NEW_LOSS).unwrap_or(0)];
     assert_eq!(w.cell(REVIEW_DONE).unwrap_or(0),i64::from(r.review.is_some()));
@@ -406,4 +435,46 @@ fn u28f_shared_reviewed_prediction(){
     compare(Reply::New,Reply::Outsider,None);compare(Reply::Outsider,Reply::Old,None);
     assert_eq!(cases,22);
     println!("U28F NATIVE cases={cases} baseline_nodes={} shared_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.len(),code.len());
+}
+
+#[test]
+fn u30c_scoped_review_and_escalation(){
+    let (base,be)=post_graph_shared(true);let (code,entry)=post_graph_scope(true,true);
+    assert!(code.len()<=1800);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut cases=0;let mut peak=0;let mut cells=0;let mut units=0;
+    let mut compare=|initial,later,error|{
+        let a=run_variant(&base,be,&history,initial,later,error,BUDGET,true);
+        let r=run_scoped(&code,entry,&history,initial,later,error,BUDGET,true,true);
+        matched_review(&a,&r);
+        assert!(r.shallow&&r.scope&&!r.full);
+        let unknown=initial==Reply::Outsider||later==Reply::Outsider;
+        assert_eq!(r.escalate.is_some(),unknown);
+        assert_eq!(r.post_commit.is_some(),!unknown);
+        assert!(r.steps<a.steps);
+        peak=peak.max(r.steps);cells=cells.max(r.cells);units=units.max(r.units);cases+=1;
+        println!("U30C CASE initial={initial:?} later={later:?} error={error:?} adopt={} family={} result={:?} escalation={} full=false baseline_steps={} scoped_steps={} units={}",
+            r.final_adopt,r.family,r.post_result,unknown,a.steps,r.steps,r.units);
+        if error.is_none(){
+            if let (Some(ca),Some(cb))=(a.post_commit,r.post_commit){
+                let x=run_variant(&base,be,&history,initial,later,error,ca-1,true);
+                let y=run_scoped(&code,entry,&history,initial,later,error,cb-1,true,true);
+                matched_review(&x,&y);assert_eq!(y.steps,cb-1);
+                assert!(y.shallow&&y.scope&&!y.full&&y.escalate.is_none());
+                assert!(y.post_request.is_some()&&y.post_commit.is_none());cases+=1;
+            }
+            if let Some(t)=r.escalate{
+                let cut=run_scoped(&code,entry,&history,initial,later,error,t-1,true,true);
+                assert_eq!(cut.steps,t-1);assert!(cut.escalate.is_none()&&cut.post_request.is_none());
+                assert_eq!(cut.final_adopt,0);assert!(cut.shallow&&cut.scope&&!cut.full);cases+=1;
+            }
+        }
+    };
+    for initial in [Reply::Old,Reply::New]{for later in [Reply::Old,Reply::New]{
+        for error in [None,Some(0),Some(1),Some(2)]{compare(initial,later,error);}
+    }}
+    compare(Reply::New,Reply::Outsider,None);compare(Reply::Outsider,Reply::Old,None);
+    assert_eq!(cases,24);
+    println!("U30C NATIVE cases={cases} baseline_nodes={} scoped_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.len(),code.len());
 }
