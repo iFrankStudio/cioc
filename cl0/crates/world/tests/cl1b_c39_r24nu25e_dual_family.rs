@@ -50,25 +50,35 @@ fn relocate(op:Op,base:usize)->Op{
     }
 }
 pub(crate) fn graph()->(Vec<Op>,usize,usize,usize){let (c,e,o,n,_,_)=graph_with_external(false);(c,e,o,n)}
-pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize,usize){
-    let (mut c,old_entry,old_admit,_,_)=old::graph();
+pub(crate) fn graph_with_external(external:bool)->(Vec<Op>,usize,usize,usize,usize,usize){graph_with_scope(external,false)}
+pub(crate) fn graph_with_scope(external:bool,tier:bool)->(Vec<Op>,usize,usize,usize,usize,usize){
+    let (mut c,old_entry,old_admit,_,_)=old::graph_tier(tier);
     let (new,new_entry,new_admit,evaluate,label)=structural::graph_with_external(external);
     let base=c.len();
     c.extend(new.into_iter().map(|op|relocate(op,base)));
     assert!(matches!(&c[0],Op::Halt)&&matches!(&c[base],Op::Halt));
     c[0]=Op::Const{dst:3,value:0,next:base+new_entry};
     let halt=emit(&mut c,Op::Halt);
-    let done=constant(&mut c,BOTH_DONE,1,halt);
+    let done=if tier{
+        let scope=constant(&mut c,200,1,halt);
+        let full=constant(&mut c,BOTH_DONE,1,scope);
+        equal(&mut c,OLD_DONE,1,full,scope)
+    }else{constant(&mut c,BOTH_DONE,1,halt)};
     let ready=constant(&mut c,PAIR_READY,1,done);
     let count=equal(&mut c,NEW_COUNT,1,ready,done);
     let near=equal(&mut c,OLD_NEAR,1,count,done);
     let exact=equal(&mut c,OLD_EXACT,0,near,done);
     // If either census is incomplete, do not commit BOTH_DONE at all.
     let new_done=equal(&mut c,NEW_DONE,1,exact,halt);
-    let old_done=equal(&mut c,OLD_DONE,1,new_done,halt);
+    let fallback=if tier{
+        let tentative=equal(&mut c,114,1,new_done,halt);
+        equal(&mut c,113,1,tentative,halt)
+    }else{halt};
+    let old_done=equal(&mut c,OLD_DONE,1,new_done,fallback);
     c[base]=Op::Const{dst:3,value:0,next:old_done};
     let init=constant(&mut c,PAIR_READY,0,old_entry);
-    let entry=constant(&mut c,BOTH_DONE,0,init);
+    let mut entry=constant(&mut c,BOTH_DONE,0,init);
+    if tier{entry=constant(&mut c,200,0,entry);}
     (c,entry,old_admit,base+new_admit,base+evaluate,base+label)
 }
 pub(crate) fn old_recipes()->Vec<Vec<i64>>{
