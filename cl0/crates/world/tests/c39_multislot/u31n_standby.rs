@@ -2,8 +2,9 @@
 use super::*;
 const PAUSES:i64=494;const RESUMES:i64=495;const EMERGENCY_GUARD:i64=18050;
 const NEXT_SAMPLE:i64=496;const SAMPLE_PERIOD:i64=8;
-fn standby_graph(measured:bool,sparse:bool,drift:bool)->(Vec<Op>,usize,usize,usize,Option<usize>,Option<usize>){
-    assert!(!sparse||measured);assert!(!drift||measured);
+const PROFILE_PERIOD:i64=497;const CHANGE_LIMIT:i64=8;
+fn standby_graph(measured:bool,sparse:bool,drift:bool,adaptive:bool)->(Vec<Op>,usize,usize,usize,Option<usize>,Option<usize>){
+    assert!(!sparse||measured);assert!(!drift||measured);assert!(!adaptive||sparse);
     let (mut c,mut e,guard,mut sample)=workload_graph(true,40,true,measured);
     let guard=guard.unwrap();
     let (stop,_,_)=const_write(&c,STOP_REASON,-3);
@@ -49,7 +50,7 @@ fn standby_graph(measured:bool,sparse:bool,drift:bool)->(Vec<Op>,usize,usize,usi
         }).collect::<Vec<_>>();
         assert_eq!(post.len(),1);
         let op=c[old].clone();let actual=emit(&mut c,op);
-        let due=inc(&mut c,NEXT_SAMPLE,SAMPLE_PERIOD,actual);
+        let due=if adaptive{actual}else{inc(&mut c,NEXT_SAMPLE,SAMPLE_PERIOD,actual)};
         let skip=emit(&mut c,Op::Const{dst:3,value:0,next:post[0]});
         let b=emit(&mut c,Op::Branch{test:2,nonzero:skip,zero:due});
         let cmp=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:b});
@@ -58,6 +59,49 @@ fn standby_graph(measured:bool,sparse:bool,drift:bool)->(Vec<Op>,usize,usize,usi
         c[old]=Op::Const{dst:3,value:0,next:ordinal};
         sample=Some(actual);skip_pc=Some(skip);
         e=constant(&mut c,NEXT_SAMPLE,1,e);
+        if adaptive{
+            // Schedule only after a real sample or censor outcome. The old
+            // allowance remains visible until the interval decision commits.
+            let post=post[0];
+            let writer=|c:&[Op],key:i64,next:Option<usize>|->(usize,usize){
+                let hits=c.iter().filter_map(|op|{
+                    if let Op::Const{dst:3,value,next:w}=op{
+                        if *value==key{if let Op::Write{address:3,value:0,next:n}=&c[*w]{
+                            if next.is_none()||next==Some(*n){return Some((*w,*n));}
+                        }}
+                    }None
+                }).collect::<Vec<_>>();assert_eq!(hits.len(),1,"profile writer {key}");hits[0]
+            };
+            let (estimate_w,_)=writer(&c,COST_EST,Some(post));
+            let (censored_w,_)=writer(&c,COST_CENSORED,Some(post));
+            let (sample_w,margin)=writer(&c,COST_SAMPLE,None);
+            let save_next=write(&mut c,NEXT_SAMPLE,0,post);
+            let add=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:1,next:save_next});
+            let period=read(&mut c,PROFILE_PERIOD,1,add);
+            let schedule=read(&mut c,OWN_DONE,0,period);
+            c[estimate_w]=Op::Write{address:3,value:0,next:schedule};
+            let censored=constant(&mut c,PROFILE_PERIOD,4,schedule);
+            c[censored_w]=Op::Write{address:3,value:0,next:censored};
+            let reload=read(&mut c,COST_SAMPLE,0,margin);
+            let stable=constant(&mut c,PROFILE_PERIOD,16,reload);
+            let changed=constant(&mut c,PROFILE_PERIOD,2,reload);
+            let first=constant(&mut c,PROFILE_PERIOD,8,reload);
+            // d = new allowance - old allowance; change iff |d| >=8.
+            let b=emit(&mut c,Op::Branch{test:0,nonzero:changed,zero:stable});
+            let cmp=emit(&mut c,Op::LessThan{dst:0,lhs:2,rhs:1,next:b});
+            let minus=emit(&mut c,Op::Const{dst:1,value:1-CHANGE_LIMIT,next:cmp});
+            let b=emit(&mut c,Op::Branch{test:0,nonzero:minus,zero:changed});
+            let cmp=emit(&mut c,Op::LessThan{dst:0,lhs:2,rhs:1,next:b});
+            let plus=emit(&mut c,Op::Const{dst:1,value:CHANGE_LIMIT,next:cmp});
+            let diff=emit(&mut c,Op::Sub{dst:2,lhs:0,rhs:1,next:plus});
+            let prev=read(&mut c,COST_EST,1,diff);
+            let add=emit(&mut c,Op::Add{dst:0,lhs:0,rhs:2,next:prev});
+            let margin_value=emit(&mut c,Op::Const{dst:2,value:MARGIN,next:add});
+            let current=read(&mut c,COST_SAMPLE,0,margin_value);
+            let b=dispatch(&mut c,500,first,current);
+            let choose=read(&mut c,COST_EST,0,b);
+            c[sample_w]=Op::Write{address:3,value:0,next:choose};
+        }
     }
     for key in [PAUSES,RESUMES]{e=constant(&mut c,key,0,e);}
     (c,e,guard,retry,sample,skip_pc)
@@ -72,6 +116,7 @@ struct Run{
     reconciled:bool,final_credit:u64,cells:usize,units:usize,
     allowances:Vec<u64>,samples:Vec<u64>,censored:usize,estimate:u64,last_allowance:u64,
     skipped:usize,sample_ordinals:Vec<i64>,sample_values:Vec<(i64,i64)>,next_sample:i64,
+    periods:Vec<(i64,i64)>,profile_period:i64,
 }
 fn run_standby(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64)->Run{
     run_standby_policy(rows,capital,silent,delay,false)
@@ -80,7 +125,10 @@ fn run_standby_policy(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured
     run_standby_profile(rows,capital,silent,delay,measured,false,false)
 }
 fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured:bool,sparse:bool,drift:bool)->Run{
-    let (sc,se,guard,retry,sample,skip_pc)=standby_graph(measured,sparse,drift);let (bc,be)=buyer(silent,delay);
+    run_standby_adaptive(rows,capital,silent,delay,measured,sparse,drift,false)
+}
+fn run_standby_adaptive(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measured:bool,sparse:bool,drift:bool,adaptive:bool)->Run{
+    let (sc,se,guard,retry,sample,skip_pc)=standby_graph(measured,sparse,drift,adaptive);let (bc,be)=buyer(silent,delay);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
     let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
@@ -90,6 +138,7 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
     let mut sample_start:Option<(u64,u64,u64)>=None;
     let mut expected_sample:Option<i64>=None;
     let mut pending_estimate:Option<u64>=None;
+    let mut expected_period:Option<i64>=None;
     loop{
         let before=w.process(1).unwrap().credits;let cb=w.process(2).unwrap().credits;
         let pool=w.available_compute_pool();
@@ -116,7 +165,7 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
                 r.last_allowance=if measured{w.cell(COST_EST).unwrap() as u64}else{500};
             }
             if skip_pc==Some(ev.pc){
-                assert!(sparse&&r.completed==r.requested);assert_ne!((r.completed-1)%SAMPLE_PERIOD,0);
+                assert!(sparse&&r.completed==r.requested);if adaptive{assert_ne!(r.completed,r.next_sample);}else{assert_ne!((r.completed-1)%SAMPLE_PERIOD,0);}
                 assert!(sample_start.take().is_some());assert!(expected_sample.is_none()&&pending_estimate.is_none());
                 assert_eq!(w.cell(COST_EST),Some(r.estimate as i64));r.skipped+=1;
             }
@@ -128,7 +177,8 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
                 assert_eq!(observed,spent as i64-inflow as i64);
                 assert!(spent>0&&spent<KNOWLEDGE_PRICE as u64);
                 assert_eq!(observed<0,inflow>0);expected_sample=Some(observed);
-                if sparse{assert_eq!((r.completed-1)%SAMPLE_PERIOD,0);assert_eq!(r.next_sample,r.completed+SAMPLE_PERIOD);}
+                if adaptive{assert_eq!(r.next_sample,r.completed);assert!(expected_period.is_none());}
+                else if sparse{assert_eq!((r.completed-1)%SAMPLE_PERIOD,0);assert_eq!(r.next_sample,r.completed+SAMPLE_PERIOD);}
                 r.sample_ordinals.push(r.completed);r.sample_values.push((r.completed,observed));
             }
             if let EventKind::CellRead{key,..}=&ev.kind{
@@ -174,13 +224,20 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
                     },
                     NEXT_SAMPLE=>{
                         assert!(sparse);if r.next_sample==0{assert_eq!(*value,1);}else{
-                            assert_eq!(r.completed,r.next_sample);assert_eq!(*value,r.next_sample+SAMPLE_PERIOD);
+                            assert_eq!(r.completed,r.next_sample);
+                            assert_eq!(*value,r.next_sample+if adaptive{r.profile_period}else{SAMPLE_PERIOD});
                         }r.next_sample=*value;
+                    },
+                    PROFILE_PERIOD=>{
+                        assert!(adaptive);assert_eq!(expected_period.take(),Some(*value));
+                        r.profile_period=*value;r.periods.push((r.completed,*value));
                     },
                     COST_START=>{assert!(measured);assert_eq!(*value,sample_start.unwrap().2 as i64);},
                     COST_SAMPLE=>{
                         assert!(measured);assert_eq!(expected_sample.take(),Some(*value));assert!(*value>0);
-                        r.samples.push(*value as u64);pending_estimate=Some(*value as u64+MARGIN as u64);
+                        r.samples.push(*value as u64);let allowance=*value as u64+MARGIN as u64;
+                        if adaptive{expected_period=Some(if r.estimate==500{8}else if (allowance as i64-r.estimate as i64).abs()>=CHANGE_LIMIT{2}else{16});}
+                        pending_estimate=Some(allowance);
                     },
                     COST_EST=>{
                         assert!(measured);if r.estimate==0{assert_eq!(*value,500);}else{assert_eq!(pending_estimate.take(),Some(*value as u64));}
@@ -190,6 +247,7 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
                         assert!(measured);if *value>0{
                             assert!(expected_sample.take().unwrap()<0);assert_eq!(*value,r.censored as i64+1);
                             r.censored+=1;assert_eq!(w.cell(COST_EST),Some(r.estimate as i64));
+                            if adaptive{expected_period=Some(4);}
                         }else{assert_eq!(r.censored,0);}
                     },
                     STOP_REASON=>{
@@ -219,7 +277,12 @@ fn run_standby_profile(rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,measure
     assert!(offered&&r.reconciled);assert_eq!(r.wake,1);assert_eq!(r.rows,27);assert_eq!(r.requested,r.completed);
     assert_eq!(r.results.len(),r.completed as usize);assert!(result.is_none());
     if measured{assert_eq!(r.samples.len()+r.censored+r.skipped,r.completed as usize);assert!(sample_start.is_none()&&expected_sample.is_none()&&pending_estimate.is_none());}
-    if sparse{assert_eq!(r.sample_ordinals,(1..=r.completed).step_by(SAMPLE_PERIOD as usize).collect::<Vec<_>>());}
+    if adaptive{
+        assert!(expected_period.is_none());assert_eq!(r.periods.len(),r.sample_ordinals.len());
+        let mut due=1;
+        for &(ordinal,period) in &r.periods{assert_eq!(ordinal,due);due+=period;}
+        assert_eq!(r.next_sample,due);assert!(due>r.completed);
+    }else if sparse{assert_eq!(r.sample_ordinals,(1..=r.completed).step_by(SAMPLE_PERIOD as usize).collect::<Vec<_>>());}
     assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
     r.final_credit=w.process(1).unwrap().credits;
     assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wake);
@@ -340,4 +403,44 @@ fn u31p_sparse_cost_profiling(){
         }
     }
     println!("U31P NATIVE cases=12 sparse_period={SAMPLE_PERIOD} controlled_shift=true");
+}
+
+#[test]
+fn u31q_feedback_controlled_sampling(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    for (name,capital,silent,delay,drift) in [
+        ("high_paid",CAPITAL,false,0,false),("low_paid",39000,false,0,false),
+        ("initial_insufficient",38600,false,0,false),("medium_silent",42000,true,0,false),
+        ("low_delayed",39000,false,450,false),("controlled_shift",CAPITAL,false,0,true)]{
+        let a=run_standby_profile(&rows,capital,silent,delay,true,true,drift);
+        let b=run_standby_adaptive(&rows,capital,silent,delay,true,true,drift,true);
+        let prefix=a.results.len().min(b.results.len());
+        assert_eq!(a.results[..prefix],b.results[..prefix]);assert_eq!(a.paid,b.paid);
+        assert_eq!(a.buyer,b.buyer);assert_eq!(a.receipt,b.receipt);
+        println!("U31Q CASE name={name} initial={capital} fixed_tasks={} adaptive_tasks={} fixed_steps={} adaptive_steps={} fixed_samples={:?} adaptive_samples={:?} periods={:?} skipped={} censored={} allowance={} pauses={} resumes={} pause_ordinal={} at_stop={} fixed_final={} adaptive_final={} common_prefix={prefix} cells={} units={}",
+            a.completed,b.completed,a.seller,b.seller,a.sample_values,b.sample_values,b.periods,b.skipped,b.censored,b.estimate,b.pauses,b.resumes,b.pause_ordinal,b.at_stop,a.final_credit,b.final_credit,b.cells,b.units);
+        assert!(b.at_stop>=18000&&b.final_credit>=18000);
+        if b.senses>0{assert!(b.min_sense>=18000);}
+        match name{
+            "high_paid"|"controlled_shift"=>{
+                assert_eq!((b.completed,b.pauses,b.resumes),(40,0,0));assert_eq!(a.results,b.results);
+                if drift{
+                    assert!(b.sample_values[1].1>b.sample_values[0].1);
+                    assert_eq!(b.periods[..3],[(1,8),(9,2),(11,16)]);
+                }
+            },
+            "low_paid"|"initial_insufficient"=>{
+                assert_eq!((b.completed,b.pauses,b.resumes),(40,1,1));
+                assert!(b.pause_step<b.fee_step&&b.fee_step<b.resume_step);
+                assert_eq!(b.reason,Some(1));assert_eq!(b.snapshot,Some(1));
+            },
+            "medium_silent"|"low_delayed"=>{
+                assert_eq!((b.pauses,b.resumes),(1,0));assert_eq!(b.reason,Some(-3));assert_eq!(b.snapshot,Some(0));
+                if name=="medium_silent"{assert_eq!(b.paid,0);}else{assert!(b.stop_step<b.fee_step);}
+            },
+            _=>unreachable!(),
+        }
+    }
+    println!("U31Q NATIVE cases=12 feedback_period=true change_limit={CHANGE_LIMIT} fixed_policy_rules=true");
 }
