@@ -617,16 +617,18 @@ fn batch_buyer(i:usize)->(Vec<Op>,usize){
     }
     (c,e)
 }
-fn batch_seller()->(Vec<Op>,usize,usize){
+fn batch_seller(dispatch_only:bool)->(Vec<Op>,usize,usize){
     let (mut c,e,a)=first_fit_graph(false);
     let halt=emit(&mut c,Op::Halt);
     let mut next=halt;
     for i in (0..BUYERS).rev(){
-        let poll=emit(&mut c,Op::Halt);
-        let nonzero=emit(&mut c,Op::Branch{test:0,nonzero:next,zero:poll});
-        let read_receipt=read(&mut c,buyer_key(i,RECEIPT),0,nonzero);
-        c[poll]=Op::Const{dst:3,value:0,next:read_receipt};
-        let wake=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:poll});
+        let resume=if dispatch_only{next}else{
+            let poll=emit(&mut c,Op::Halt);
+            let nonzero=emit(&mut c,Op::Branch{test:0,nonzero:next,zero:poll});
+            let read_receipt=read(&mut c,buyer_key(i,RECEIPT),0,nonzero);
+            c[poll]=Op::Const{dst:3,value:0,next:read_receipt};poll
+        };
+        let wake=emit(&mut c,Op::TransferCompute{recipient:2,amount:3,next:resume});
         let one=emit(&mut c,Op::Const{dst:3,value:1,next:wake});
         next=emit(&mut c,Op::Const{dst:2,value:(i+2) as i64,next:one});
     }
@@ -634,7 +636,7 @@ fn batch_seller()->(Vec<Op>,usize,usize){
     // Read defaults to zero for absent cells? Do not rely on that:
     // initialize each receipt natively before any buyer is woken.
     let mut entry=e;
-    for i in 0..BUYERS{entry=constant(&mut c,buyer_key(i,RECEIPT),0,entry);}
+    if !dispatch_only{for i in 0..BUYERS{entry=constant(&mut c,buyer_key(i,RECEIPT),0,entry);}}
     (c,entry,a)
 }
 #[derive(Default)]
@@ -643,8 +645,8 @@ struct BatchExchange{
     rows:[usize;BUYERS],receipt:[Option<i64>;BUYERS],offer:Option<i64>,
     cells:usize,units:usize,nodes:usize,
 }
-fn batch_exchange(seller_rows:&[[i64;4]],buyers:&[Vec<[i64;4]>;BUYERS])->BatchExchange{
-    let (sc,se,admit)=batch_seller();
+fn batch_exchange(seller_rows:&[[i64;4]],buyers:&[Vec<[i64;4]>;BUYERS],dispatch_only:bool)->BatchExchange{
+    let (sc,se,admit)=batch_seller(dispatch_only);
     let mut w=World::with_strict_capacity(1024,4096,5120);
     let mut p=Process::new(1,sc.clone(),CAPITAL);p.pc=se;w.load(p).unwrap();
     install_rows(&mut w,BEGIN,seller_rows);
@@ -676,15 +678,16 @@ fn batch_exchange(seller_rows:&[[i64;4]],buyers:&[Vec<[i64;4]>;BUYERS])->BatchEx
                 if now>cb[i]{
                     assert_eq!((cb[i],now),(0,1));
                     assert_eq!(before-w.process(1).unwrap().credits,2);
-                    assert!(r.offer.is_some()&&r.receipt[..i].iter().all(Option::is_some));
+                    assert!(r.offer.is_some()&&r.wakes[..i].iter().all(|&n|n==1));
+                    if !dispatch_only{assert!(r.receipt[..i].iter().all(Option::is_some));}
                     r.wakes[i]+=1;assert_eq!(r.wakes[i],1);
                 }
             }
             match &ev.kind{
                 EventKind::CellRead{key,..}=>assert!((G..=OFFER).contains(key)||(BEGIN..END).contains(key)
-                    ||(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT))),
+                    ||(!dispatch_only&&(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT)))), 
                 EventKind::CellWritten{key,value}=>{
-                    assert!((G..=OFFER).contains(key)||(*value==0&&(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT))));
+                    assert!((G..=OFFER).contains(key)||(!dispatch_only&&*value==0&&(0..BUYERS).any(|i|*key==buyer_key(i,RECEIPT))));
                     if *key==OFFER&&*value!=0{
                         assert!(r.offer.replace(*value).is_none());
                         assert_eq!(w.cell(LAST),Some(fits.first().copied().unwrap_or(-1)));
@@ -753,7 +756,7 @@ fn u31d_shared_knowledge_amortization(){
         }).collect::<Vec<_>>();
         let mut buyers:[Vec<[i64;4]>;BUYERS]=std::array::from_fn(|_|seller.clone());
         if name=="one_incompatible"{buyers[2][26][3]+=1000;}
-        let r=batch_exchange(&seller,&buyers);
+        let r=batch_exchange(&seller,&buyers,false);
         let mut reference=0_u64;let mut accepted=0;let mut buyer_savings=0_i64;
         for i in 0..BUYERS{
             let (direct,id)=self_search(&buyers[i]);
@@ -767,9 +770,52 @@ fn u31d_shared_knowledge_amortization(){
         let paid=r.paid.iter().sum::<u64>();
         let spent=r.seller+r.buyer.iter().sum::<u64>();
         let net=paid as i64-r.seller as i64-BUYERS as i64;
-        if name!="one_incompatible"{assert_eq!(accepted,BUYERS);assert!(net>0);assert!(spent<reference);}
-        else{assert_eq!(accepted,BUYERS-1);}
         println!("U31D CASE name={name} accepted={accepted} seller_steps={} receipts={paid} seller_net={net} buyer_savings={buyer_savings} successful_self_search_reference={reference} world_spent={spent} nodes={} cells={} units={}",r.seller,r.nodes,r.cells,r.units);
+        // Historical U31d failed the alternate positivity gate. Preserve
+        // that falsification as an explicit negative regression, not a pass
+        // for the original protocol's economic claim.
+        if name!="one_incompatible"{assert_eq!(accepted,BUYERS);assert!(spent<reference);assert_eq!(net>0,name=="conditional");}
+        else{assert_eq!(accepted,BUYERS-1);}
     }
-    println!("U31D NATIVE cases=3 buyers={BUYERS} price={KNOWLEDGE_PRICE}");
+    println!("U31D NATIVE cases=3 buyers={BUYERS} price={KNOWLEDGE_PRICE} alternate_recovery=false");
+}
+
+#[test]
+fn u31e_nonblocking_knowledge_dissemination(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    for name in ["conditional","alternate","one_incompatible"]{
+        let seller=inputs.iter().map(|&v|{
+            let [a,x,y]=v;
+            [a,x,y,if name=="conditional"{if a==y{x}else{a}}else{oracle(2,3,6,v)}]
+        }).collect::<Vec<_>>();
+        let mut buyers:[Vec<[i64;4]>;BUYERS]=std::array::from_fn(|_|seller.clone());
+        if name=="one_incompatible"{buyers[2][26][3]+=1000;}
+        let a=batch_exchange(&seller,&buyers,false);
+        let b=batch_exchange(&seller,&buyers,true);
+        assert_eq!(a.offer,b.offer);assert_eq!(a.receipt,b.receipt);assert_eq!(a.rows,b.rows);
+        assert_eq!(a.paid,b.paid);assert_eq!(a.wakes,b.wakes);assert_eq!(a.buyer,b.buyer);
+        assert!(b.seller<a.seller);assert!(b.nodes<a.nodes);
+        let mut reference=0_u64;let mut savings=0_i64;let mut accepted=0;
+        for i in 0..BUYERS{
+            let (direct,id)=self_search(&buyers[i]);
+            if b.receipt[i]==Some(1){
+                assert!(id.is_some());assert_eq!(b.rows[i],27);
+                let cost=b.buyer[i]+b.paid[i]-b.wakes[i];
+                assert!(cost<direct);reference+=direct;savings+=direct as i64-cost as i64;accepted+=1;
+            }else{assert_eq!(name,"one_incompatible");assert_eq!(i,2);assert_eq!(b.paid[i],0);}
+        }
+        let paid=b.paid.iter().sum::<u64>();
+        let serial_net=paid as i64-a.seller as i64-BUYERS as i64;
+        let dispatch_net=paid as i64-b.seller as i64-BUYERS as i64;
+        let serial_spent=a.seller+a.buyer.iter().sum::<u64>();
+        let dispatch_spent=b.seller+b.buyer.iter().sum::<u64>();
+        assert_eq!(serial_spent-dispatch_spent,a.seller-b.seller);
+        println!("U31E CASE name={name} accepted={accepted} receipts={paid} serial_seller_steps={} dispatch_seller_steps={} serial_net={serial_net} dispatch_net={dispatch_net} buyer_savings={savings} successful_self_search_reference={reference} serial_world_spent={serial_spent} dispatch_world_spent={dispatch_spent} nodes={} cells={} units={}",
+            a.seller,b.seller,b.nodes,b.cells,b.units);
+        if name!="one_incompatible"{
+            assert_eq!(accepted,BUYERS);assert!(dispatch_net>0);assert!(dispatch_spent<reference);
+            assert_eq!(serial_net>0,name=="conditional");
+        }else{assert_eq!(accepted,BUYERS-1);}
+    }
+    println!("U31E NATIVE cases=3 buyers={BUYERS} price={KNOWLEDGE_PRICE} seller_stopped=true");
 }
