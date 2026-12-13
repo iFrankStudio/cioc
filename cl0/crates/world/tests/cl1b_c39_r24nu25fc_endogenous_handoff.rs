@@ -53,11 +53,13 @@ fn relocate(op:Op,base:usize)->Op{
         _=>panic!("unexpected selector opcode"),
     }
 }
-pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) prediction_entry:usize,pub(crate) prediction_return:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize,shared_core:Option<usize>}
+pub(crate) struct Graph{pub(crate) code:Vec<Op>,pub(crate) entry:usize,pub(crate) prediction_entry:usize,pub(crate) prediction_return:usize,oa:usize,na:usize,selector_base:usize,selector_end:usize,shared_core:Option<usize>,tier:bool}
 pub(crate) fn graph()->Graph{graph_with_modes(false)}
 pub(crate) fn graph_with_modes(modes:bool)->Graph{graph_with_shared(modes,false)}
-pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{
-    let (mut c,ce,oa,na,evaluate,label)=census::graph_with_external(shared);
+pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{graph_with_scope(modes,shared,false)}
+pub(crate) fn graph_with_scope(modes:bool,shared:bool,tier:bool)->Graph{
+    let scope=if tier{200}else{BOTH_DONE};
+    let (mut c,ce,oa,na,evaluate,label)=census::graph_with_scope(shared,tier);
     let exits=c.iter().enumerate().filter_map(|(i,op)|(matches!(op,Op::Halt)&&(!shared||i!=evaluate)).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let base=c.len();
@@ -69,7 +71,7 @@ pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{
     let w=write(&mut c,OLD,0,n);
     let o=read(&mut c,OLD_LAST,0,w);
     let ready=equal(&mut c,PAIR_READY,1,o,halt);
-    let both=equal(&mut c,BOTH_DONE,1,ready,halt);
+    let both=equal(&mut c,scope,1,ready,halt);
     c[exits[0]]=Op::Const{dst:3,value:0,next:both};
     let init=constant(&mut c,COUNT,0,ce);
     let entry=constant(&mut c,DONE,0,init);
@@ -77,7 +79,7 @@ pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{
         let original=c[base].clone();let original=emit(&mut c,original);
         let result=read(&mut c,NPRED,0,label);
         let valid=equal(&mut c,VALID,1,result,halt);
-        let route=equal(&mut c,BOTH_DONE,1,original,valid);
+        let route=equal(&mut c,scope,1,original,valid);
         c[base]=Op::Const{dst:3,value:0,next:route};
         let mut next=constant(&mut c,VALID,0,base+core);
         for (offset,key) in [(0,A),(1,X),(2,Y)].into_iter().rev(){
@@ -92,7 +94,7 @@ pub(crate) fn graph_with_shared(modes:bool,shared:bool)->Graph{
         }
         assert!(matches!(&c[evaluate],Op::Halt));c[evaluate]=Op::Const{dst:3,value:0,next};
     }
-    Graph{code:c,entry,prediction_entry:base+pe,prediction_return:base,oa,na,selector_base:base,selector_end:end,shared_core:shared.then_some(base+core)}
+    Graph{code:c,entry,prediction_entry:base+pe,prediction_return:base,oa,na,selector_base:base,selector_end:end,shared_core:shared.then_some(base+core),tier}
 }
 fn old_prediction(mut id:i64,v:[i64;3])->i64{
     let mut digits=vec![];
@@ -116,6 +118,7 @@ struct Run{
     steps:u64,cells:usize,units:usize,
     old_ids:Vec<i64>,new_ids:Vec<i64>,old_fits:Vec<(i64,i64)>,new_fits:Vec<i64>,
     old_done:Option<u64>,new_done:Option<u64>,ready:Option<u64>,both:Option<u64>,
+    short:Option<u64>,tentative:Option<u64>,full_both:Option<u64>,
     old_copy:Option<u64>,new_copy:Option<u64>,first_prediction:Option<u64>,select_done:Option<u64>,
     calls:usize,rows:Vec<[i64;5]>,selector_entered:bool,census_calls:usize,
 }
@@ -137,7 +140,7 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
         r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
         let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
         if ev.pc==g.oa{assert!(r.old_done.is_none());r.old_ids.push(w.cell(OLD_ID).unwrap());}
-        if ev.pc==g.na{assert!(r.old_done.is_some()&&r.new_done.is_none());r.new_ids.push(w.cell(NEW_ID).unwrap());}
+        if ev.pc==g.na{assert!((r.old_done.is_some()||r.tentative.is_some())&&r.new_done.is_none());r.new_ids.push(w.cell(NEW_ID).unwrap());}
         if g.shared_core.is_some()&&r.both.is_none(){
             assert_ne!(ev.pc,g.prediction_entry,"full decoder entered during census");
             if g.shared_core==Some(ev.pc){
@@ -156,19 +159,32 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
         }
         if let EventKind::CellWritten{key,value}=&ev.kind{
             assert!((100..=112).contains(key)||(120..125).contains(key)||(190..=199).contains(key)
-                ||(220..=238).contains(key)||(g.shared_core.is_some()&&*key==239)||(OUTPUT..OUTPUT+15).contains(key));
+                ||(220..=238).contains(key)||(g.shared_core.is_some()&&*key==239)||(OUTPUT..OUTPUT+15).contains(key)
+                ||(g.tier&&[113,114,200].contains(key)));
             match (*key,*value){
                 (OLD_LAST,v) if v>=0=>r.old_fits.push((v,w.cell(OLD_BAD).unwrap())),
                 (NEW_LAST,v) if v>=0=>r.new_fits.push(v),
                 (OLD_DONE,1)=>{assert!(r.old_done.replace(r.steps).is_none());},
-                (NEW_DONE,1)=>{assert!(r.old_done.is_some());assert!(r.new_done.replace(r.steps).is_none());},
+                (113,1) if g.tier=>{assert_eq!(r.old_ids.len(),35);assert!(r.short.replace(r.steps).is_none());},
+                (114,1) if g.tier=>{
+                    assert!(r.short.is_some()&&r.old_done.is_none());assert_eq!(w.cell(OLD_DONE),Some(0));
+                    assert_eq!(w.cell(OLD_NEAR),Some(1));assert_eq!(w.cell(OLD_EXACT),Some(0));
+                    assert!(r.tentative.replace(r.steps).is_none());
+                },
+                (NEW_DONE,1)=>{assert!(r.old_done.is_some()||r.tentative.is_some());assert!(r.new_done.replace(r.steps).is_none());},
                 (PAIR_READY,1)=>{
-                    assert!(r.old_done.is_some()&&r.new_done.is_some());
+                    assert!((r.old_done.is_some()||r.tentative.is_some())&&r.new_done.is_some());
                     assert_eq!(w.cell(OLD_EXACT),Some(0));assert_eq!(w.cell(OLD_NEAR),Some(1));assert_eq!(w.cell(NEW_COUNT),Some(1));
                     assert!(r.ready.replace(r.steps).is_none());
                 },
                 (BOTH_DONE,1)=>{
                     assert!(r.old_done.is_some()&&r.new_done.is_some());
+                    assert!(r.full_both.replace(r.steps).is_none());
+                    if !g.tier{assert!(r.both.replace(r.steps).is_none());}
+                },
+                (200,1) if g.tier=>{
+                    assert!(r.new_done.is_some());assert_ne!(r.old_done.is_some(),r.tentative.is_some());
+                    assert_eq!(r.full_both.is_some(),r.old_done.is_some());
                     assert!(r.both.replace(r.steps).is_none());
                 },
                 (OLD,v)=>{
@@ -215,7 +231,13 @@ fn run(g:&Graph,records:&[[i64;4]],budget:u64)->Run{
     }}
     assert_eq!(w.cell(DONE).unwrap_or(0),i64::from(r.select_done.is_some()));
     assert_eq!(w.cell(COUNT).unwrap_or(0),r.rows.len() as i64);
-    if r.old_done.is_some(){
+    if g.tier{
+        assert_eq!(w.cell(200).unwrap_or(0),i64::from(r.both.is_some()));
+        assert_eq!(w.cell(BOTH_DONE).unwrap_or(0),i64::from(r.full_both.is_some()));
+        assert_eq!(w.cell(OLD_DONE).unwrap_or(0),i64::from(r.old_done.is_some()));
+        if r.tentative.is_some(){assert!(r.old_done.is_none()&&r.full_both.is_none());assert_eq!(r.old_ids.len(),35);}
+    }
+    if r.old_done.is_some()||r.tentative.is_some(){
         assert_eq!(w.cell(OLD_NEAR),Some(r.old_fits.len() as i64));
         assert_eq!(w.cell(OLD_EXACT),Some(r.old_fits.iter().filter(|x|x.1==-1).count() as i64));
         assert_eq!(w.cell(OLD_LAST),Some(r.old_fits.last().map_or(-1,|x|x.0)));
@@ -299,4 +321,72 @@ fn audit_handoff(shared:bool){
     }
     println!("U25FC NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",g.code.len());
     if shared{println!("U28E NATIVE cases={cases} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",g.code.len());}
+}
+
+#[test]
+fn u30b_scoped_endogenous_handoff(){
+    let g=graph_with_scope(true,true,true);let base=graph_with_shared(true,true);
+    assert!(g.code.len()<=1200);
+    let recipes=census::old_recipes();
+    let old_ids=recipes.iter().map(|p|census::pack(p)).collect::<Vec<_>>();
+    let shallow=recipes.iter().take_while(|p|p.len()<=2).count();assert_eq!(shallow,35);
+    let mut family=vec![];
+    for g in 0..3{for t in 0..9{for f in 0..9{if t!=f{family.push((g,t,f));}}}}
+    let new_ids=family.iter().map(|&(g,t,f)|(g*81+t*9+f) as i64).collect::<Vec<_>>();
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let mut cases=0;let mut peak=0;let mut cells=0;let mut units=0;
+    for (name,target) in [("clean_in_grammar",vec![5,0,0,4,4]),("single_bad_probe",vec![5,0,0,4,4]),
+        ("clean_multiply",vec![6]),("clean_parity",vec![7]),("clean_product_minus",vec![8]),
+        ("clean_conditional",vec![9]),("alternate_structure",vec![])]{
+        let records=inputs.iter().enumerate().map(|(i,&v)|{
+            let [a,x,y]=v;
+            let label=if name=="alternate_structure"{if x==y{a+x}else{a-y}}
+                else{fixture::label(&target,v)+i64::from(name=="single_bad_probe"&&i==26)};
+            [a,x,y,label]
+        }).collect::<Vec<_>>();
+        let full_fits=recipes.iter().filter_map(|p|{
+            let bad=records.iter().enumerate().filter(|(_,r)|fixture::old(p,[r[0],r[1],r[2]])!=r[3])
+                .map(|(i,_)|BEGIN+4*i as i64).collect::<Vec<_>>();
+            (bad.len()<=1).then(||(census::pack(p),*bad.first().unwrap_or(&-1)))
+        }).collect::<Vec<_>>();
+        let short_fits=full_fits.iter().copied().filter(|(id,_)|old_ids[..shallow].contains(id)).collect::<Vec<_>>();
+        let early=short_fits.len()==1&&short_fits[0].1!=-1;
+        let fits=if early{&short_fits}else{&full_fits};
+        let new_fits=family.iter().filter_map(|&(g,t,f)|{
+            records.iter().all(|r|census::predict(g,t,f,[r[0],r[1],r[2]])==r[3]).then_some((g*81+t*9+f) as i64)
+        }).collect::<Vec<_>>();
+        let r=run(&g,&records,BUDGET);let a=run(&base,&records,BUDGET);
+        assert!(r.short.is_some()&&r.both.is_some());
+        assert_eq!(r.old_done.is_some(),!early);assert_eq!(r.full_both.is_some(),!early);
+        assert_eq!(r.tentative.is_some(),early);
+        assert_eq!(r.old_ids,if early{&old_ids[..shallow]}else{&old_ids[..]});
+        assert_eq!(&r.old_fits,fits);assert_eq!(r.new_ids,new_ids);assert_eq!(r.new_fits,new_fits);
+        let eligible=fits.len()==1&&fits[0].1!=-1&&new_fits.len()==1;
+        assert_eq!(r.ready.is_some(),eligible);assert_eq!(r.selector_entered,eligible);
+        assert_eq!(r.select_done.is_some(),eligible);
+        let want=if eligible{expected(fits[0].0,new_fits[0],&records)}else{vec![]};
+        assert_eq!(r.rows,want);assert_eq!(r.rows,a.rows);
+        let calls=family.iter().map(|&(g,t,f)|records.iter().position(|v|census::predict(g,t,f,[v[0],v[1],v[2]])!=v[3]).map_or(records.len(),|i|i+1)).sum::<usize>();
+        assert_eq!(r.census_calls,calls);assert_eq!(r.calls,a.calls);
+        if eligible{assert!(early);assert_eq!(r.calls,9);assert_eq!(r.rows.len(),3);}
+        else{assert!(r.old_copy.is_none()&&r.new_copy.is_none());}
+        peak=peak.max(r.steps);cells=cells.max(r.cells);units=units.max(r.units);cases+=1;
+        println!("U30B CASE name={name} shallow={early} old_admitted={} full_done={} rows={:?} baseline_steps={} scoped_steps={} nodes={} cells={} units={}",
+            r.old_ids.len(),r.full_both.is_some(),r.rows,a.steps,r.steps,g.code.len(),r.cells,r.units);
+        if eligible{
+            for (label,budget) in [("scope",r.both.unwrap()-1),("handoff",r.old_copy.unwrap()-1),
+                ("first_prediction",r.first_prediction.unwrap()-1),("select_commit",r.select_done.unwrap()-1)]{
+                let cut=run(&g,&records,budget);
+                assert_eq!(cut.steps,budget);assert!(cut.select_done.is_none());
+                assert!(cut.tentative.is_some()&&cut.old_done.is_none()&&cut.full_both.is_none());
+                assert_eq!(cut.both.is_some(),label!="scope");
+                if label=="scope"||label=="handoff"{assert!(cut.old_copy.is_none()&&!cut.selector_entered);}
+                if label!="select_commit"{assert!(cut.rows.is_empty());assert_eq!(cut.calls,0);}
+                assert!(want.starts_with(&cut.rows));cases+=1;
+                println!("U30B CUT name={label} budget={budget} scope={} full=false rows={}",cut.both.is_some(),cut.rows.len());
+            }
+        }
+    }
+    assert_eq!(cases,11);
+    println!("U30B NATIVE cases={cases} baseline_nodes={} scoped_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.code.len(),g.code.len());
 }
