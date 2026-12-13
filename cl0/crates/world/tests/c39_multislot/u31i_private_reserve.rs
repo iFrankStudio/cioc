@@ -239,3 +239,6 @@ fn u31j_progress_conditioned_waiting(){
     }
     println!("U31J NATIVE cases=10 progress_conditioned=true fixed_thresholds=true trusted_progress=false");
 }
+
+#[path="u31k_useful_overlap.rs"]
+mod u31k_useful_overlap;
