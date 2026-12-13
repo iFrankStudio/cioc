@@ -3,9 +3,11 @@ use super::*;
 const EPOCH:i64=116;const MODEL_ONE:i64=117;const MODEL_TWO:i64=118;
 const CAPITAL_BEFORE:i64=119;const NET_CHANGE:i64=120;const POSITIVE_RETURN:i64=121;
 const MODEL_THREE:i64=122;
+const EXPLORATION_RESERVE:i64=17000;
 const SECOND_BUDGET:i64=50000;const START_CAPITAL:u64=25000;
-fn seller(budget:i64,feedback:bool,mode:u8)->(Vec<Op>,usize,usize){
+fn seller(budget:i64,feedback:bool,mode:u8)->(Vec<Op>,usize,usize,Option<usize>){
     let (mut c,entry,admit)=first_fit_graph(false);
+    let original=c.clone();
     let halt=emit(&mut c,Op::Halt);
     let dispatch_all=|c:&mut Vec<Op>,mut next:usize|{
         for i in (0..BUYERS).rev(){
@@ -18,6 +20,31 @@ fn seller(budget:i64,feedback:bool,mode:u8)->(Vec<Op>,usize,usize){
     let close=constant(&mut c,EPOCH,-1,close_wake);
     let mut reset=entry;
     for i in 0..BUYERS{reset=constant(&mut c,buyer_key(i,RECEIPT),0,reset);}
+    let (third_reset,trial_entry,trial_admit)=if mode>=5{
+        let base=c.len();
+        for op in original{
+            c.push(match op{
+                Op::Halt=>Op::Halt,
+                Op::Const{dst,value,next}=>Op::Const{dst,value,next:base+next},
+                Op::Read{dst,address,next}=>Op::Read{dst,address,next:base+next},
+                Op::Write{address,value,next}=>Op::Write{address,value,next:base+next},
+                Op::Add{dst,lhs,rhs,next}=>Op::Add{dst,lhs,rhs,next:base+next},
+                Op::Sub{dst,lhs,rhs,next}=>Op::Sub{dst,lhs,rhs,next:base+next},
+                Op::LessThan{dst,lhs,rhs,next}=>Op::LessThan{dst,lhs,rhs,next:base+next},
+                Op::Branch{test,nonzero,zero}=>Op::Branch{test,nonzero:base+nonzero,zero:base+zero},
+                _=>panic!("unsupported exploratory search opcode"),
+            });
+        }
+        let op=c[base+admit].clone();
+        let actual=emit(&mut c,op);
+        let branch=emit(&mut c,Op::Branch{test:2,nonzero:close,zero:actual});
+        let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:branch});
+        let limit=emit(&mut c,Op::Const{dst:1,value:EXPLORATION_RESERVE,next:cmp});
+        c[base+admit]=Op::SenseOwnCredits{dst:0,next:limit};
+        let mut start=base+entry;
+        for i in 0..BUYERS{start=constant(&mut c,buyer_key(i,RECEIPT),0,start);}
+        (start,Some(base),Some(actual))
+    }else{(reset,None,None)};
     let second=constant(&mut c,EPOCH,2,reset);
     let admitted=if feedback{write(&mut c,CAPITAL_BEFORE,0,second)}else{second};
     let b=emit(&mut c,Op::Branch{test:2,nonzero:close,zero:admitted});
@@ -26,7 +53,7 @@ fn seller(budget:i64,feedback:bool,mode:u8)->(Vec<Op>,usize,usize){
     let sense=emit(&mut c,Op::SenseOwnCredits{dst:0,next:limit});
     let finish=if feedback{
         let after=if mode!=0{
-            let third=constant(&mut c,EPOCH,3,reset);
+            let third=constant(&mut c,EPOCH,3,third_reset);
             let b=emit(&mut c,Op::Branch{test:2,nonzero:close,zero:third});
             let cmp=emit(&mut c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
             let limit=emit(&mut c,Op::Const{dst:1,value:budget,next:cmp});
@@ -63,7 +90,8 @@ fn seller(budget:i64,feedback:bool,mode:u8)->(Vec<Op>,usize,usize){
     let epoch=read(&mut c,EPOCH,0,check);
     c[0]=Op::Const{dst:3,value:0,next:epoch};
     let first=constant(&mut c,EPOCH,1,reset);
-    (c,first,admit)
+    if let Some(base)=trial_entry{c[base]=Op::Const{dst:3,value:0,next:epoch};}
+    (c,first,admit,trial_admit)
 }
 fn customer(i:usize,fee:i64,mode:u8)->(Vec<Op>,usize,usize){
     let (mut c,e)=batch_buyer(i);
@@ -98,12 +126,13 @@ struct Episode{
 fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
     let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
     let histories:[Vec<[i64;4]>;3]=std::array::from_fn(|i|inputs.iter().map(|&v|{
-        let [a,x,y]=v;[a,x,y,if i==0{if a==y{x}else{a}}else if i==1{oracle(2,3,6,v)}else if mode>=3{oracle(1,4,3,v)}else{oracle(2,3,5,v)}]
+        let [a,x,y]=v;[a,x,y,if i==0{if a==y{x}else{a}}else if i==1{oracle(2,3,6,v)}else if mode==3||mode==4||mode==5{oracle(1,4,3,v)}else{oracle(2,3,5,v)}]
     }).collect());
     let direct:[u64;3]=std::array::from_fn(|i|self_search(&histories[i]).0);
     for &(fee,budget,renew) in cases{
-        let third=mode!=0&&(fee==10000||((mode==2||mode==4)&&fee==9500));
-        let (sc,se,admit)=seller(budget,feedback,mode);
+        let third=mode!=0&&(fee==10000||((mode==2||mode==4||mode==5)&&fee==9500));
+        let attempt=third||mode==6;
+        let (sc,se,admit,trial_admit)=seller(budget,feedback,mode);
         let mut w=World::with_strict_capacity(1024,4096,5120);
         let mut p=Process::new(1,sc.clone(),START_CAPITAL);p.pc=se;w.load(p).unwrap();
         let mut codes=vec![];let mut draws=vec![];
@@ -114,7 +143,7 @@ fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
         let mut episodes:[Episode;3]=std::array::from_fn(|_|Episode::default());
         let mut epoch=0_i64;let mut active=0_usize;
         let mut seller_steps=0_u64;let mut buyer_steps=[0_u64;BUYERS];
-        let mut close_wakes=[0_u64;BUYERS];let mut cells=0;let mut units=0;let mut second_balance=None;let mut gate_balance=None;let mut second_min=None::<u64>;let mut first_second_receipt=None::<u64>;let mut final_sample=None::<u64>;let mut net_change=None::<i64>;let mut profit_flag=None::<i64>;let mut profit_read=false;let mut third_start=None::<u64>;
+        let mut close_wakes=[0_u64;BUYERS];let mut cells=0;let mut units=0;let mut second_balance=None;let mut gate_balance=None;let mut second_min=None::<u64>;let mut first_second_receipt=None::<u64>;let mut final_sample=None::<u64>;let mut net_change=None::<i64>;let mut profit_flag=None::<i64>;let mut profit_read=false;let mut third_start=None::<u64>;let mut trial_samples=0;let mut last_trial_sample=None::<u64>;let mut abort_balance=None::<u64>;
         loop{
             let before=w.process(1).unwrap().credits;
             let pool=w.available_compute_pool();
@@ -149,11 +178,12 @@ fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
                     assert!(final_sample.replace(before).is_none());
                 }
                 if let EventKind::CellRead{key,..}=&ev.kind{if *key==POSITIVE_RETURN{assert!(mode!=0&&epoch==2&&!profit_read);assert!(profit_flag.is_some());profit_read=true;}}
-                if ev.pc==admit{assert!(epoch>0);episodes[active].seen.push(w.cell(ID).unwrap());}
+                if mode>=5&&epoch==3&&matches!(sc[ev.pc],Op::SenseOwnCredits{..}){trial_samples+=1;last_trial_sample=Some(before-1);}
+                if ev.pc==admit||trial_admit==Some(ev.pc){assert!(epoch>0);episodes[active].seen.push(w.cell(ID).unwrap());}
                 if let EventKind::CellWritten{key,value}=&ev.kind{
                     match *key{
                         EPOCH=>{
-                            assert!(matches!((epoch,*value),(0,1)|(1,2)|(1,-1)|(2,3)|(2,-1)));
+                            assert!(matches!((epoch,*value),(0,1)|(1,2)|(1,-1)|(2,3)|(2,-1)|(3,-1)));
                             if epoch==1{
                                 assert!(episodes[0].receipt.iter().all(|x|*x==Some(1)));
                                 for i in 0..BUYERS{
@@ -166,12 +196,13 @@ fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
                                 else{assert!(!renew);assert!(before<budget as u64);}
                             }
                             if epoch==2{
-                                assert!(mode!=0&&profit_read);assert_eq!(*value,if third{3}else{-1});
+                                assert!(mode!=0&&profit_read);assert_eq!(*value,if attempt{3}else{-1});
                                 assert!(episodes[1].receipt.iter().all(|x|*x==Some(1)));
                                 for i in 0..BUYERS{let p=w.process(2+i as u64).unwrap();assert_eq!(p.credits,0);assert!(!p.stopped);assert_eq!(p.pc,draws[i]);check_rows(&w,buyer_key(i,V_BEGIN),&histories[1]);}
                                 check_rows(&w,BEGIN,&histories[1]);
-                                if third{third_start=Some(before-1);assert!(before>=budget as u64-10);if mode==1||mode==3{assert_eq!(profit_flag,Some(1));}}
+                                if attempt{third_start=Some(before-1);assert!(before>=budget as u64-10);if mode==1||mode==3{assert_eq!(profit_flag,Some(1));}}
                             }
+                            if epoch==3{assert_eq!(mode,6);assert_eq!(*value,-1);assert!(episodes[2].offer.is_none());assert!(last_trial_sample.unwrap()<EXPLORATION_RESERVE as u64);abort_balance=Some(before-1);for i in 0..BUYERS{let p=w.process(2+i as u64).unwrap();assert_eq!(p.credits,0);assert_eq!(p.pc,draws[i]);}}
                             epoch=*value;
                             if epoch>0{
                                 active=(epoch-1) as usize;
@@ -247,6 +278,13 @@ fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
         assert_eq!(seller_final,START_CAPITAL+total_paid-seller_steps-total_wakes);
         if mode==4{assert!(seller_final as i64>third_start.unwrap() as i64);assert!(seller_final>50089);}
         if mode==3{assert_eq!(seller_final,50089);}
+        if mode>=5{
+            let (ids,_)=expected(&histories[2]);assert_eq!(episodes[2].seen,ids[..episodes[2].seen.len()]);
+            assert!(trial_samples>0);assert!(seller_final>=15000);
+            if mode==5{assert!(seller_final>50089);assert!(abort_balance.is_none());assert_eq!(trial_samples,episodes[2].seen.len());}
+            else{assert!(abort_balance.is_some());assert_eq!(trial_samples,episodes[2].seen.len()+1);assert_eq!(episodes[2].paid,[0;BUYERS]);assert_eq!(episodes[2].wakes,[0;BUYERS]);assert_eq!(episodes[2].rows,[0;BUYERS]);assert!(episodes[2].receipt.iter().all(Option::is_none));}
+            println!("U32G TRIAL mode={mode} samples={trial_samples} admitted={} last_sample={last_trial_sample:?} abort_balance={abort_balance:?} final={seller_final}",episodes[2].seen.len());
+        }
         if mode!=0{println!("U32E DECISION mode={mode} fee={fee} third={third} profit_read={profit_read} third_start={third_start:?} third_net={:?} final={seller_final}",third_start.map(|start|seller_final as i64-start as i64));}
         assert!(w.process(1).unwrap().stopped);assert_eq!(w.process(1).unwrap().code.nodes,sc);
         let mut buyer_costs=[0_u64;BUYERS];
@@ -256,16 +294,16 @@ fn renewal_cases(cases:&[(i64,i64,bool)],feedback:bool,mode:u8){
             let wakes=episodes.iter().map(|ep|ep.wakes[i]).sum::<u64>()+close_wakes[i];
             assert_eq!(p.credits,CAPITAL+wakes-paid-buyer_steps[i]);buyer_costs[i]=CAPITAL-p.credits;
             assert!(buyer_costs[i]<direct[..rounds].iter().sum::<u64>());
-            check_rows(&w,buyer_key(i,V_BEGIN),&histories[rounds-1]);
+            check_rows(&w,buyer_key(i,V_BEGIN),&histories[if attempt{2}else{rounds-1}]);
         }
-        check_rows(&w,BEGIN,&histories[rounds-1]);
+        check_rows(&w,BEGIN,&histories[if attempt{2}else{rounds-1}]);
         let spent=seller_steps+buyer_steps.iter().sum::<u64>();let reference=BUYERS as u64*direct[..rounds].iter().sum::<u64>();
         assert!(spent<reference);
         println!("U32 RENEWAL CASE fee={fee} budget={budget} renew={renew} rounds={rounds} gate_balance={gate_balance:?} models={:?} second_balance={second_balance:?} second_min={second_min:?} first_second_receipt={first_second_receipt:?} gate_to_receipt_spend={:?} seller_steps={seller_steps} paid={total_paid} seller_final={seller_final} buyer_steps={buyer_steps:?} buyer_costs={buyer_costs:?} direct={direct:?} world_spent={spent} self_search_reference={reference} cells={cells} units={units}",episodes.iter().map(|ep|ep.model).collect::<Vec<_>>(),gate_balance.zip(first_second_receipt).map(|(g,r)|g-r));
         assert_eq!(total_paid,fee as u64*BUYERS as u64*rounds as u64);
         assert_eq!(second_balance.is_some(),renew);
         if fee==0{assert!(seller_final<START_CAPITAL);}
-        if renew{assert!(seller_final>START_CAPITAL);assert!(second_min.unwrap()>0);assert!(first_second_receipt.is_some());}else{assert!(second_min.is_none());assert!(first_second_receipt.is_none());}
+        if renew{if mode!=6{assert!(seller_final>START_CAPITAL);}assert!(second_min.unwrap()>0);assert!(first_second_receipt.is_some());}else{assert!(second_min.is_none());assert!(first_second_receipt.is_none());}
     }
     println!("U32 RENEWAL NATIVE cases={} repeated_seller=true repeated_buyers=true host_topup=false",cases.len());
 }
@@ -300,4 +338,10 @@ fn u32e_realized_feedback_controls_third_episode(){
 fn u32f_task_shift_counterexample(){
     renewal_cases(&[(9500,49000,true)],true,3);
     renewal_cases(&[(9500,49000,true)],true,4);
+}
+
+#[test]
+fn u32g_bounded_paid_exploration(){
+    renewal_cases(&[(9500,49000,true)],true,5);
+    renewal_cases(&[(9500,49000,true)],true,6);
 }
