@@ -1361,3 +1361,6 @@ fn u31h_delegated_custody_restitution(){
     }
     println!("U31H NATIVE cases=5 protected_reserve=false trust_required=true");
 }
+
+#[path="c39_multislot/u31i_private_reserve.rs"]
+mod u31i_private_reserve;
