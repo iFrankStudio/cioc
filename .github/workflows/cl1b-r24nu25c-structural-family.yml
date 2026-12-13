@@ -33,6 +33,7 @@ jobs:
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31i_private_reserve::u31j_progress_conditioned_waiting -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31i_private_reserve::u31k_useful_overlap::u31k_useful_work_overlaps_settlement -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31i_private_reserve::u31k_useful_overlap::u31l_resource_conditioned_task_admission -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
+          cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31i_private_reserve::u31k_useful_overlap::u31n_standby::u31n_bounded_standby_continuation -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
           cargo test --locked --release -p cl0-world --test cl1b_c39_r24nu25c_structural_family u31i_private_reserve::u31k_useful_overlap::u31m_observed_cost_admission -- --exact --nocapture | tee -a "$RUNNER_TEMP/native.log"
       - uses: actions/upload-artifact@v4
         if: always()
