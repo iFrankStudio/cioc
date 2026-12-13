@@ -51,7 +51,7 @@ fn pos_less_len(c:&mut Vec<Op>,yes:usize,no:usize)->usize{
 }
 const SHORT_DONE:i64=113;const TENTATIVE:i64=114;
 pub(crate) fn graph()->(Vec<Op>,usize,usize,usize,usize){graph_tier(false)}
-fn graph_tier(tier:bool)->(Vec<Op>,usize,usize,usize,usize){
+pub(crate) fn graph_tier(tier:bool)->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let candidate=emit(&mut c,Op::Halt);
