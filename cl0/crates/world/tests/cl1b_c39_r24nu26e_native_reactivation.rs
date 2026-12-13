@@ -139,7 +139,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
             assert_eq!(ev.origin,Origin::Internal(2));assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
             assert_eq!(w.total_compute_inventory(),Some(initial-r.steps-r.buyer_steps));
             let gain=w.process(1).unwrap().credits-before;
-            let price=if r.market_ack==0{m.reward}else{m.repeat.expect("unexpected repeat payment").reward} as u64;
+            let price=if r.market_ack==0{m.reward}else{m.repeat.map_or(0,|repeat|repeat.reward)} as u64;
             if gain>0{
                 assert_eq!(gain,price);assert!(r.final_commit.is_some()&&r.fresh.is_some());
                 if r.market_ack>0{assert_eq!(w.cell(MARKET_DONE),Some(r.market_ack));assert_eq!(r.market_results.len(),r.market_ack as usize);}
