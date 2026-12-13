@@ -1,0 +1,189 @@
+//! U31k: compare productive overlap and serial waiting on matched workloads.
+use super::*;
+const SNAPSHOT:i64=487;const RECONCILED:i64=488;
+fn task_input(n:i64)->[i64;3]{
+    if n==1{return FRESH_INPUT;}
+    let a=100+n;[a,-n,if n%2==0{a}else{a-1}]
+}
+fn const_write(c:&[Op],key:i64,value:i64)->(usize,usize,usize){
+    let hits=c.iter().enumerate().filter_map(|(pc,op)|{
+        if let Op::Const{dst:0,value:v,next:a}=op{
+            if *v==value{
+                if let Op::Const{dst:3,value:k,next:w}=&c[*a]{
+                    if *k==key{if let Op::Write{address:3,value:0,next}=&c[*w]{return Some((pc,*w,*next));}}
+                }
+            }
+        }
+        None
+    }).collect::<Vec<_>>();
+    assert_eq!(hits.len(),1,"ambiguous constant write {key}={value}");
+    hits[0]
+}
+fn workload_graph(overlap:bool,tasks:i64)->(Vec<Op>,usize){
+    let (mut c,e)=seller_graph(false);
+    let (req,_,predict)=const_write(&c,OWN_TASK,1);
+    let (done,_,halt)=const_write(&c,OWN_DONE,1);
+    assert!(matches!(c[halt],Op::Halt));
+    let commit=constant(&mut c,RECONCILED,1,halt);
+    let snapshot=write(&mut c,SNAPSHOT,0,commit);
+    let reconcile=read(&mut c,RECEIPT,0,snapshot);
+    let request=inc(&mut c,OWN_TASK,1,predict);
+    let clear=constant(&mut c,513,0,request);
+    c[req]=Op::Const{dst:3,value:0,next:clear};
+    let advance=inc_limit(&mut c,OWN_DONE,tasks,req,reconcile);
+    c[done]=Op::Const{dst:3,value:0,next:advance};
+    if overlap{
+        // Reuse the existing model-load continuation after WAITSTATUS.
+        let (_,_,model)=const_write(&c,WAITSTATUS,-2);
+        let start=constant(&mut c,WAITSTATUS,-5,model);
+        let wakes=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::TransferCompute{..}).then_some(i)).collect::<Vec<_>>();
+        assert_eq!(wakes.len(),1);
+        c[wakes[0]]=Op::TransferCompute{recipient:2,amount:3,next:start};
+    }
+    let entry=constant(&mut c,RECONCILED,0,e);
+    (c,entry)
+}
+#[derive(Default,Debug)]
+struct WorkRun{
+    seller:u64,buyer:u64,paid:u64,wakes:u64,rows:usize,
+    wait:i64,status:i64,receipt:Option<i64>,snapshot:Option<i64>,reconciled:bool,
+    requested:i64,completed:i64,results:Vec<i64>,at_done:u64,final_credit:u64,
+    first_task:u64,last_task:u64,fee_step:u64,receipt_step:u64,before_fee:i64,
+    first_task_seller:u64,last_task_seller:u64,nodes:usize,cells:usize,units:usize,
+}
+fn work_run(rows:&[[i64;4]],buyer_rows:&[[i64;4]],capital:u64,silent:bool,delay:i64,overlap:bool,tasks:i64)->WorkRun{
+    let (sc,se)=workload_graph(overlap,tasks);let (bc,be)=buyer(silent,delay);
+    let mut w=World::with_strict_capacity(1024,4096,5120);
+    let mut p=Process::new(1,sc.clone(),capital);p.pc=se;w.load(p).unwrap();
+    let mut p=Process::new(2,bc.clone(),CAPITAL);p.pc=be;w.load(p).unwrap();
+    install_rows(&mut w,BEGIN,rows);install_rows(&mut w,V_BEGIN,buyer_rows);
+    let mut r=WorkRun::default();r.nodes=sc.len()+bc.len();
+    let mut offered=false;let mut last_receipt_read=None;
+    let mut current_result=None;
+    loop{
+        let before=w.process(1).unwrap().credits;
+        let buyer_before=w.process(2).unwrap().credits;
+        let pool=w.available_compute_pool();
+        if !w.step(){break;}
+        let ev=w.events().last().unwrap().clone();
+        assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
+        if ev.process==1{
+            r.seller+=1;assert_eq!(pool,w.available_compute_pool());
+            let gain=w.process(2).unwrap().credits.saturating_sub(buyer_before);
+            if gain>0{assert!(offered);assert_eq!(gain,1);r.wakes+=gain;}
+            assert_eq!(w.process(1).unwrap().credits,before-1-gain);
+            if let EventKind::CellRead{key,..}=&ev.kind{
+                if *key==RECEIPT{
+                    if overlap{assert_eq!(r.completed,tasks);}
+                    last_receipt_read=w.cell(RECEIPT);
+                }
+                assert!(!(V_BEGIN..V_END).contains(key));
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                match *key{
+                    OFFER if *value==1=>{assert!(!offered);offered=true;assert_eq!(w.cell(LAST),Some(90));},
+                    WAITCOUNT=>{if *value>0{assert!(!overlap);assert_eq!(*value,r.wait+1);}r.wait=*value;assert!(r.wait<=WAIT_LIMIT);},
+                    WAITSTATUS if *value!=0=>{
+                        assert_eq!(r.status,0);r.status=*value;
+                        if overlap{assert_eq!(*value,-5);}else{
+                            match *value{
+                                1=>{assert_eq!(r.receipt,Some(1));assert_eq!(r.paid,KNOWLEDGE_PRICE as u64);},
+                                -1=>{assert_eq!(r.receipt,Some(-1));assert_eq!(r.paid,0);},
+                                -2=>assert_eq!(r.wait,WAIT_LIMIT),
+                                -3=>assert!(before<RESERVE_GUARD as u64),
+                                _=>panic!("invalid wait status"),
+                            }
+                        }
+                    },
+                    OWN_TASK if *value>0=>{
+                        assert_eq!(*value,r.requested+1);assert_eq!(r.requested,r.completed);assert!(r.status!=0);
+                        assert_eq!(w.cell(501),Some(90));assert_eq!(w.cell(513),Some(0));
+                        let input=task_input(*value);
+                        assert!(!rows.iter().any(|row|row[..3]==input));
+                        for (i,&v) in input.iter().enumerate(){w.intervene(Intervention::SetCell{key:502+i as i64,value:v}).unwrap();}
+                        r.requested=*value;assert!(current_result.is_none());
+                        if *value==1{r.first_task=r.seller+r.buyer;r.first_task_seller=r.seller;}
+                    },
+                    OWN_RESULT=>{
+                        assert_eq!(r.requested,r.completed+1);assert_eq!(w.cell(513),Some(1));
+                        assert!(current_result.replace(*value).is_none());
+                        let [a,x,y]=task_input(r.requested);assert_eq!(*value,if a==y{x}else{a});
+                    },
+                    OWN_DONE if *value>0=>{
+                        assert_eq!(*value,r.completed+1);assert_eq!(*value,r.requested);
+                        let result=current_result.take().unwrap();assert_eq!(w.cell(OWN_RESULT),Some(result));
+                        r.results.push(result);r.completed=*value;
+                        if r.paid==0{r.before_fee+=1;}
+                        r.last_task=r.seller+r.buyer;r.last_task_seller=r.seller;r.at_done=w.process(1).unwrap().credits;
+                    },
+                    SNAPSHOT=>{
+                        assert_eq!(r.completed,tasks);assert!(r.snapshot.replace(*value).is_none());
+                        assert_eq!(Some(*value),last_receipt_read);
+                    },
+                    RECONCILED if *value==1=>{assert!(r.snapshot.is_some()&&!r.reconciled);r.reconciled=true;},
+                    _=>{},
+                }
+            }
+        }else{
+            assert_eq!(ev.process,2);r.buyer+=1;
+            let gain=w.process(1).unwrap().credits-before;
+            if gain>0{
+                assert_eq!(gain,KNOWLEDGE_PRICE as u64);assert_eq!(r.paid,0);assert_eq!(r.rows,27);
+                assert!(r.receipt.is_none());r.paid=gain;r.fee_step=r.seller+r.buyer;
+            }
+            if let EventKind::CellWritten{key,value}=&ev.kind{
+                if *key==S_VALID&&*value==1{
+                    assert_eq!(w.cell(V_PTR),Some(V_BEGIN+4*r.rows as i64));
+                    assert_eq!(w.cell(S_OUT),Some(rows[r.rows][3]));r.rows+=1;
+                }
+                if *key==RECEIPT{
+                    assert!(r.receipt.replace(*value).is_none());assert_eq!(r.rows,27);
+                    assert_eq!(r.paid,if *value==1{KNOWLEDGE_PRICE as u64}else{0});
+                    r.receipt_step=r.seller+r.buyer;
+                }
+            }
+        }
+        assert_eq!(w.total_compute_inventory(),Some(capital+CAPITAL-r.seller-r.buyer));
+    }
+    assert!(offered&&r.reconciled);assert_eq!(r.wakes,1);assert_eq!(r.requested,tasks);assert_eq!(r.completed,tasks);
+    assert_eq!(r.results.len(),tasks as usize);assert!(current_result.is_none());
+    assert_eq!(w.cell(LAST),Some(90));assert_eq!(w.available_compute_pool(),0);
+    r.final_credit=w.process(1).unwrap().credits;
+    assert_eq!(r.final_credit,capital+r.paid-r.seller-r.wakes);
+    assert_eq!(w.process(2).unwrap().credits,CAPITAL+r.wakes-r.paid-r.buyer);
+    assert!(w.process(1).unwrap().stopped&&w.process(2).unwrap().stopped);
+    assert_eq!(w.process(1).unwrap().code.nodes,sc);assert_eq!(w.process(2).unwrap().code.nodes,bc);
+    check_rows(&w,BEGIN,rows);check_rows(&w,V_BEGIN,buyer_rows);
+    r
+}
+#[test]
+fn u31k_useful_work_overlaps_settlement(){
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let rows=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut mismatch=rows.clone();mismatch[26][3]+=1000;
+    for (name,capital,reject,silent,delay,tasks,snapshot) in [
+        ("accepted",CAPITAL,false,false,0,40,1),
+        ("rejected",CAPITAL,true,false,0,40,-1),
+        ("silent",CAPITAL,false,true,0,40,0),
+        ("delayed",CAPITAL,false,false,450,40,1),
+        ("low_capital",39000,false,false,0,1,0)]{
+        let history=if reject{&mismatch}else{&rows};
+        let a=work_run(&rows,history,capital,silent,delay,false,tasks);
+        let b=work_run(&rows,history,capital,silent,delay,true,tasks);
+        assert_eq!(a.results,b.results);assert_eq!(a.paid,b.paid);assert_eq!(a.buyer,b.buyer);
+        assert_eq!(a.receipt,b.receipt);assert_eq!(b.rows,27);
+        println!("U31K CASE name={name} tasks={tasks} serial_steps={} overlap_steps={} serial_rounds={} overlap_rounds={} buyer_steps={} paid={} serial_snapshot={:?} overlap_snapshot={:?} final_receipt={:?} first_task={} last_task={} fee_step={} receipt_step={} tasks_before_fee={} at_done={} serial_final={} overlap_final={} nodes={} cells={} units={}",
+            a.seller,b.seller,a.wait,b.wait,b.buyer,b.paid,a.snapshot,b.snapshot,b.receipt,b.first_task,b.last_task,b.fee_step,b.receipt_step,b.before_fee,b.at_done,a.final_credit,b.final_credit,b.nodes,b.cells,b.units);
+        assert_eq!(b.wait,0);assert_eq!(b.status,-5);assert!(b.seller<a.seller);
+        assert!(b.first_task_seller<a.first_task_seller);assert_eq!(b.snapshot,Some(snapshot));
+        if name=="accepted"||name=="delayed"{
+            assert!(b.first_task<b.fee_step&&b.receipt_step<b.last_task);
+            assert!(b.before_fee>0&&b.before_fee<tasks);
+        }
+        if name=="low_capital"{
+            assert!(b.at_done>=20000);assert!(b.last_task<b.fee_step);assert_eq!(b.before_fee,1);
+        }
+    }
+    println!("U31K NATIVE cases=10 matched_workload=true seller_polling_overlap=0 fixed_task_horizon=true");
+}
