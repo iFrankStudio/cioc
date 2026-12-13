@@ -110,7 +110,7 @@ struct PhaseTrace{
 #[derive(Default)]
 struct Run{steps:u64,edits:usize,rolled:bool,first_reapply:Option<u64>,final_commit:Option<u64>,
     outputs:Vec<i64>,fresh:Option<i64>,responses:Vec<i64>,intent:bool,adopt:i64,ready:i64,
-    loss:[i64;2],cells:usize,units:usize,phases:Vec<PhaseTrace>,buyer_steps:u64,paid:u64,wakes:u64,market_result:Option<i64>,market_ack:i64,seller_credit:u64,buyer_credit:u64,market_requests:usize,market_results:Vec<i64>,settlements:Vec<(i64,u64,u64)>,market_closed:bool}
+    loss:[i64;2],cells:usize,units:usize,phases:Vec<PhaseTrace>,buyer_steps:u64,paid:u64,wakes:u64,market_result:Option<i64>,market_ack:i64,seller_credit:u64,buyer_credit:u64,market_requests:usize,market_results:Vec<i64>,settlements:Vec<(i64,u64,u64)>,market_closed:bool,scoped:bool,deep_request:Option<u64>}
 fn run(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Option<usize>,budget:u64)->Run{
     run_observed(g,history,later,recheck,error,budget,false)
 }
@@ -181,6 +181,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
         }
         match &ev.kind{
             EventKind::ExecutableEdgePatched{node,before,after}=>{
+                if r.scoped{assert_eq!(w.cell(201),Some(0));assert_eq!(w.cell(114),Some(1));assert_eq!(w.cell(199),Some(0));}
                 assert!(r.edits<9);let j=r.edits%3;assert_eq!(*node,g.edges[j]);
                 assert!(matches!(&expected[*node],Op::Const{next,..} if *next==*before));
                 if (3..6).contains(&r.edits){
@@ -197,7 +198,15 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
             },
             EventKind::CellWritten{key,value}=>{
                 assert!(![251,268,412,RESP].contains(key));
+                if r.scoped{for (k,v) in [(113,1),(114,1),(112,0),(199,0),(200,1)]{assert_eq!(w.cell(k),Some(v));}}
                 match (*key,*value){
+                    (200,1)=>{
+                        assert!(!r.scoped);assert_eq!(w.cell(114),Some(1));assert_eq!(w.cell(112),Some(0));assert_eq!(w.cell(199),Some(0));r.scoped=true;
+                    },
+                    (201,1)=>{
+                        assert!(r.scoped&&r.rolled);assert_eq!(r.edits,6);assert_eq!(w.cell(ADOPT),Some(0));assert_eq!(w.cell(READY),Some(0));
+                        assert_eq!(r.responses.len(),3);assert!(r.deep_request.replace(r.steps).is_none());
+                    },
                     (250,n) if n>0=>{
                         let base=3000+5*(n-1);let row:[i64;5]=std::array::from_fn(|i|w.cell(base+i as i64).unwrap());
                         let v=truth(Reply::New,[row[0],row[1],row[2]]);
@@ -234,6 +243,7 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
                     },
                     (MARKET_CLOSE,1)=>{assert!(repeated&&!r.market_closed);r.market_closed=true;}
                     (VALID,1)=>{
+                        if r.scoped{assert_eq!(w.cell(201),Some(0));}
                         let p=w.cell(RESULT).unwrap();
                         if market.is_some()&&w.cell(MARKET_TASK).unwrap_or(0)>0{
                             assert_eq!(p,truth(Reply::New,MARKET_INPUTS[r.market_requests-1]));assert_eq!(w.cell(ADOPT),Some(1));
@@ -294,6 +304,10 @@ fn run_configured(g:&Graph,history:&[[i64;4]],later:Reply,recheck:Reply,error:Op
         assert_eq!(w.total_compute_inventory(),Some(initial-r.steps-r.buyer_steps));
         assert_eq!(r.market_ack,w.cell(MARKET_ACK).unwrap_or(0));
         if repeated{assert!(r.market_closed);assert!(w.process(1).unwrap().stopped&&w.process(2).unwrap().stopped);}
+    }
+    if r.scoped{
+        for (k,v) in [(113,1),(114,1),(112,0),(199,0),(200,1)]{assert_eq!(w.cell(k),Some(v));}
+        assert_eq!(w.cell(201),Some(i64::from(r.deep_request.is_some())));
     }
     r.adopt=w.cell(ADOPT).unwrap_or(0);r.ready=w.cell(READY).unwrap_or(0);
     r.loss=[w.cell(OL).unwrap_or(0),w.cell(NL).unwrap_or(0)];
@@ -722,4 +736,46 @@ fn u29b_repeated_native_sales(){
             r.paid,r.steps,r.buyer_steps,r.settlements,r.market_results,r.cells,r.units);
     }
     println!("U29B NATIVE cases=4 seller_nodes={}",g.code.len());
+}
+
+#[test]
+fn u30d_scoped_executable_evolution(){
+    let base=graph_with_shared(true,true);let scoped=graph_with_scope(true,true,true);
+    assert!(scoped.code.len()<=2400);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let history=inputs.iter().map(|&[a,x,y]|[a,x,y,if a==y{x}else{a}]).collect::<Vec<_>>();
+    let mut cases=0;let mut peak=0;let mut cells=0;let mut units=0;
+    let mut compare=|later,recheck,error|{
+        let a=run(&base,&history,later,recheck,error,BUDGET);
+        let b=run(&scoped,&history,later,recheck,error,BUDGET);
+        same_evolution_outcome(&a,&b);assert!(b.scoped&&!a.scoped);
+        assert!(b.steps<200_000);
+        assert_eq!(b.deep_request.is_some(),recheck==Reply::Outsider);
+        if b.deep_request.is_some(){assert_eq!((b.adopt,b.ready,b.edits),(0,0,6));}
+        peak=peak.max(b.steps);cells=cells.max(b.cells);units=units.max(b.units);cases+=1;
+        println!("U30D CASE later={later:?} recheck={recheck:?} error={error:?} full=false edits={} fresh={:?} escalation={} baseline_steps={} scoped_steps={} base_units={} scoped_units={}",b.edits,b.fresh,b.deep_request.is_some(),a.steps,b.steps,a.units,b.units);
+        if later==Reply::Old&&recheck==Reply::New&&error.is_none(){
+            for (ca,cb) in [(a.first_reapply.unwrap()-1,b.first_reapply.unwrap()-1),(a.final_commit.unwrap()-1,b.final_commit.unwrap()-1)]{
+                let x=run(&base,&history,later,recheck,error,ca);
+                let y=run(&scoped,&history,later,recheck,error,cb);
+                assert_eq!(x.steps,ca);assert_eq!(y.steps,cb);assert!(y.scoped);
+                assert!(x.final_commit.is_none()&&y.final_commit.is_none());
+                same_evolution_outcome(&x,&y);cases+=1;
+            }
+        }
+        if let Some(t)=b.deep_request{
+            let cut=run(&scoped,&history,later,recheck,error,t-1);
+            assert_eq!(cut.steps,t-1);assert!(cut.scoped&&cut.rolled);assert_eq!((cut.adopt,cut.ready,cut.edits),(0,0,6));
+            assert!(cut.deep_request.is_none()&&cut.final_commit.is_none());cases+=1;
+        }
+    };
+    for recheck in [Reply::New,Reply::Old,Reply::Outsider]{
+        for error in [None,Some(0),Some(1),Some(2)]{
+            if recheck==Reply::Outsider&&error.is_some(){continue;}
+            compare(Reply::Old,recheck,error);
+        }
+    }
+    compare(Reply::New,Reply::New,None);
+    assert_eq!(cases,13);
+    println!("U30D NATIVE cases={cases} baseline_nodes={} scoped_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.code.len(),scoped.code.len());
 }
