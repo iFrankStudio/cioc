@@ -49,12 +49,23 @@ fn pos_less_len(c:&mut Vec<Op>,yes:usize,no:usize)->usize{
     let d=emit(c,Op::LessThan{dst:2,lhs:0,rhs:1,next:b});
     let n=read(c,LEN,1,d);read(c,POS,0,n)
 }
-pub(crate) fn graph()->(Vec<Op>,usize,usize,usize,usize){
+const SHORT_DONE:i64=113;const TENTATIVE:i64=114;
+pub(crate) fn graph()->(Vec<Op>,usize,usize,usize,usize){graph_tier(false)}
+fn graph_tier(tier:bool)->(Vec<Op>,usize,usize,usize,usize){
     let mut c=vec![Op::Halt];
     let done=constant(&mut c,DONE,1,0);
     let candidate=emit(&mut c,Op::Halt);
     // Radix-6 odometer; carry from the least significant active digit.
     let next_len_check=less(&mut c,LEN,6,candidate,done);
+    let next_len_check=if tier{
+        let tentative=constant(&mut c,TENTATIVE,1,0);
+        let exact=less(&mut c,EXACT,1,tentative,next_len_check);
+        let near=less(&mut c,NEAR,2,exact,next_len_check);
+        let near=less(&mut c,NEAR,1,next_len_check,near);
+        let short=constant(&mut c,SHORT_DONE,1,near);
+        let scope=less(&mut c,LEN,4,short,next_len_check);
+        less(&mut c,LEN,3,next_len_check,scope)
+    }else{next_len_check};
     let next_len=inc(&mut c,LEN,1,next_len_check);
     let carry=emit(&mut c,Op::Halt);
     let carry_check=less(&mut c,POS,0,next_len,carry);
@@ -181,6 +192,7 @@ pub(crate) fn graph()->(Vec<Op>,usize,usize,usize,usize){
         entry=constant(&mut c,key,value,entry);
     }
     for i in 0..5{entry=constant(&mut c,DIG+i,0,entry);}
+    if tier{entry=constant(&mut c,TENTATIVE,0,entry);entry=constant(&mut c,SHORT_DONE,0,entry);}
     (c,entry,admit,candidate,prune)
 }
 fn recipes()->Vec<Vec<i64>>{
@@ -288,4 +300,125 @@ fn u25d_paid_old_family(){
         }
     }
     println!("U25DR2 NATIVE cases={cases} envelope_failures={envelope_failures} nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",code.len());
+}
+
+#[derive(Default)]
+struct TierRun{
+    steps:u64,short:Option<u64>,tentative:Option<u64>,full:Option<u64>,
+    admitted:Vec<i64>,fits:Vec<(i64,i64)>,short_admissions:usize,short_fits:usize,
+    cells:usize,units:usize,
+}
+fn run_tier(g:&(Vec<Op>,usize,usize,usize,usize),records:&[[i64;4]],budget:u64)->TierRun{
+    let (code,entry,admit,_,_)=g;
+    let mut w=World::with_strict_capacity(192,512,704);
+    let mut p=Process::new(1,code.clone(),budget);p.pc=*entry;w.load(p).unwrap();
+    for (i,row) in records.iter().enumerate(){for (j,&value) in row.iter().enumerate(){
+        w.intervene(Intervention::SetCell{key:BEGIN+(4*i+j) as i64,value}).unwrap();
+    }}
+    let table=fixture::table();
+    for row in 0..7{for d in 0..6{
+        w.intervene(Intervention::SetCell{key:RULE+(row*6+d) as i64,
+            value:i64::from(table[row*8..row*8+6].contains(&(d as i64)))}).unwrap();
+    }}
+    let mut r=TierRun::default();
+    while w.step(){
+        r.steps+=1;assert_eq!(w.total_compute_inventory(),Some(budget-r.steps));
+        r.cells=r.cells.max(w.used_cells());r.units=r.units.max(w.occupied_units());
+        let ev=w.events().last().unwrap();assert!(!matches!(&ev.kind,EventKind::Trapped(_)));
+        if ev.pc==*admit{
+            let len=w.cell(LEN).unwrap();assert_eq!(r.short.is_some(),len>=3);
+            r.admitted.push(w.cell(ID).unwrap());
+        }
+        if let EventKind::CellWritten{key,value}=&ev.kind{
+            assert!((LEN..=TENTATIVE).contains(key)||(DIG..DIG+5).contains(key));
+            match (*key,*value){
+                (LAST,v) if v>=0=>r.fits.push((v,w.cell(LAST_BAD).unwrap())),
+                (SHORT_DONE,1)=>{
+                    assert_eq!(w.cell(LEN),Some(3));assert_eq!(r.admitted.len(),35);
+                    assert_eq!(w.cell(DONE),Some(0));assert!(r.short.replace(r.steps).is_none());
+                    r.short_admissions=r.admitted.len();r.short_fits=r.fits.len();
+                },
+                (TENTATIVE,1)=>{
+                    assert!(r.short.is_some()&&r.full.is_none());assert_eq!(w.cell(DONE),Some(0));
+                    assert_eq!(w.cell(NEAR),Some(1));assert_eq!(w.cell(EXACT),Some(0));
+                    assert!(r.tentative.replace(r.steps).is_none());
+                },
+                (DONE,1)=>{
+                    assert!(r.short.is_some()&&r.tentative.is_none());assert_eq!(w.cell(LEN),Some(6));
+                    assert!(r.full.replace(r.steps).is_none());
+                },
+                _=>{},
+            }
+        }
+        if matches!(&ev.kind,EventKind::Halted){break;}
+    }
+    assert_eq!(w.cell(SHORT_DONE).unwrap_or(0),i64::from(r.short.is_some()));
+    assert_eq!(w.cell(TENTATIVE).unwrap_or(0),i64::from(r.tentative.is_some()));
+    assert_eq!(w.cell(DONE).unwrap_or(0),i64::from(r.full.is_some()));
+    for (i,row) in records.iter().enumerate(){for (j,&value) in row.iter().enumerate(){
+        assert_eq!(w.cell(BEGIN+(4*i+j) as i64),Some(value));
+    }}
+    for row in 0..7{for d in 0..6{
+        assert_eq!(w.cell(RULE+(row*6+d) as i64),Some(i64::from(table[row*8..row*8+6].contains(&(d as i64)))));
+    }}
+    assert_eq!(w.process(1).unwrap().code.nodes,*code);
+    if r.full.is_some()||r.tentative.is_some(){
+        assert_eq!(w.cell(NEAR),Some(r.fits.len() as i64));
+        assert_eq!(w.cell(EXACT),Some(r.fits.iter().filter(|x|x.1==-1).count() as i64));
+        assert_eq!(r.steps,r.full.or(r.tentative).unwrap()+1);
+    }else{assert_eq!(r.steps,budget);}
+    r
+}
+#[test]
+fn u30a_scoped_shallow_first(){
+    let g=graph_tier(true);let (base,be,ba,bc,bp)=graph();
+    let all=recipes();let ids=all.iter().map(|p|pack(p)).collect::<Vec<_>>();
+    let shallow=all.iter().take_while(|p|p.len()<=2).count();assert_eq!(shallow,35);
+    let mut inputs=fixture::train().to_vec();inputs.extend([[9,1,-6],[-9,1,-9],[9,1,-5]]);
+    let mut cases=0;let mut stopped=0;let mut peak=0;let mut cells=0;let mut units=0;
+    let mut fallback_cut=false;
+    for (name,target) in [("clean_in_grammar",vec![5,0,0,4,4]),("single_bad_probe",vec![5,0,0,4,4]),
+        ("clean_multiply",vec![6]),("clean_parity",vec![7]),("clean_product_minus",vec![8]),
+        ("clean_conditional",vec![9]),("alternate_structure",vec![])]{
+        let records=inputs.iter().enumerate().map(|(i,&v)|{
+            let [a,x,y]=v;
+            let label=if name=="alternate_structure"{if x==y{a+x}else{a-y}}
+                else{fixture::label(&target,v)+i64::from(name=="single_bad_probe"&&i==26)};
+            [a,x,y,label]
+        }).collect::<Vec<_>>();
+        let fits=all.iter().filter_map(|p|{
+            let bad=records.iter().enumerate().filter(|(_,r)|fixture::old(p,[r[0],r[1],r[2]])!=r[3])
+                .map(|(i,_)|BEGIN+4*i as i64).collect::<Vec<_>>();
+            (bad.len()<=1).then(||(pack(p),*bad.first().unwrap_or(&-1)))
+        }).collect::<Vec<_>>();
+        let short_fits=fits.iter().copied().filter(|(id,_)|ids[..shallow].contains(id)).collect::<Vec<_>>();
+        let early=short_fits.len()==1&&short_fits[0].1!=-1;
+        let a=run(&base,be,ba,bc,bp,&records,BUDGET);
+        assert_eq!(a.admitted,ids);assert_eq!(a.fits,fits);assert!(a.commit.is_some());
+        let r=run_tier(&g,&records,BUDGET);
+        assert!(r.short.is_some());assert_eq!(r.short_admissions,shallow);assert_eq!(r.short_fits,short_fits.len());
+        assert_eq!(r.tentative.is_some(),early);assert_eq!(r.full.is_some(),!early);
+        assert_eq!(r.admitted,if early{&ids[..shallow]}else{&ids[..]});
+        assert_eq!(r.fits,if early{&short_fits[..]}else{&fits[..]});
+        if early{stopped+=1;}
+        cases+=1;peak=peak.max(r.steps);cells=cells.max(r.cells);units=units.max(r.units);
+        println!("U30A CASE name={name} short_fits={short_fits:?} full_fits={} early={early} admitted={} baseline_steps={} tier_steps={} full_competitors_not_searched={}",
+            fits.len(),r.admitted.len(),a.steps,r.steps,if early{fits.len()-short_fits.len()}else{0});
+        if name=="clean_conditional"{
+            assert!(early);assert_eq!(short_fits,vec![(1,2100)]);
+            for (label,budget,short) in [("short",r.short.unwrap()-1,false),("tentative",r.tentative.unwrap()-1,true)]{
+                let cut=run_tier(&g,&records,budget);
+                assert_eq!(cut.short.is_some(),short);assert!(cut.tentative.is_none()&&cut.full.is_none());
+                println!("U30A CUT name={label} budget={budget} short={short} tentative=false full=false");cases+=1;
+            }
+        }
+        if !early&&!fallback_cut{
+            let budget=r.full.unwrap()-1;let cut=run_tier(&g,&records,budget);
+            assert!(cut.short.is_some()&&cut.full.is_none()&&cut.tentative.is_none());
+            assert_eq!(cut.admitted,ids);assert_eq!(cut.fits,fits);fallback_cut=true;cases+=1;
+            println!("U30A CUT name=deep_commit budget={budget} short=true tentative=false full=false");
+        }
+    }
+    assert!(stopped>0&&fallback_cut);
+    println!("U30A NATIVE cases={cases} early_histories={stopped} baseline_nodes={} tier_nodes={} peak_cells={cells} peak_units={units} peak_paid_steps={peak}",base.len(),g.0.len());
 }
