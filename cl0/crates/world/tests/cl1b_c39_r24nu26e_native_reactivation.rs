@@ -47,8 +47,9 @@ fn mismatch(c:&mut Vec<Op>,response:i64,pred:i64,loss:i64,next:usize)->usize{
 struct Graph{code:Vec<Op>,entry:usize,edges:[usize;3],bases:[usize;3]}
 fn graph()->Graph{graph_with_quotient(false)}
 fn graph_with_quotient(compact:bool)->Graph{graph_with_shared(compact,false)}
-fn graph_with_shared(compact:bool,shared:bool)->Graph{
-    let g=revocation::graph_with_shared(compact,shared);let mut c=g.code;
+fn graph_with_shared(compact:bool,shared:bool)->Graph{graph_with_scope(compact,shared,false)}
+pub(crate) fn graph_with_scope(compact:bool,shared:bool,tier:bool)->Graph{
+    let g=revocation::graph_with_scope(compact,shared,tier);let mut c=g.code;
     let exits=c.iter().enumerate().filter_map(|(i,o)|matches!(o,Op::Halt).then_some(i)).collect::<Vec<_>>();
     assert_eq!(exits.len(),1);
     let commits=c.iter().filter_map(|op|{
@@ -71,7 +72,12 @@ fn graph_with_shared(compact:bool,shared:bool)->Graph{
     let intent=constant(&mut c,INTENT,1,phase);
     let copy=write(&mut c,400,0,intent);let model=read(&mut c,221,0,copy);
     let old_bad=compare(&mut c,OL,2,true,final_commit,model);
-    let mut next=compare(&mut c,NL,2,true,old_bad,final_commit);
+    let unsupported=if tier{
+        let request=constant(&mut c,201,1,final_commit);
+        let scoped=compare(&mut c,114,1,false,request,final_commit);
+        compare(&mut c,OL,2,true,final_commit,scoped)
+    }else{final_commit};
+    let mut next=compare(&mut c,NL,2,true,old_bad,unsupported);
     for i in (0..3_i64).rev(){
         let base=3000+5*i;
         let n=mismatch(&mut c,LOG+i,base+4,NL,next);
